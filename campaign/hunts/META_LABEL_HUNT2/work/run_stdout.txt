@@ -1,0 +1,39 @@
+pins: 14/14 GREEN (run-time sha16 verification)
+seal sha256 = 6e808d5b9e23f218125cf7e55c87356cc705d3f401054612dd8a95191755f7b8
+seal sha256 MATCH — measuring against the sealed spec
+run_hunt.py sha256[:16] = 49efdddbad8036b9 (recorded at execution, §7)
+G-1 identity: max|b==1 book - champion CSV| = 6.870e-16 (threshold 1e-12) -> GREEN
+grid: 4806 rows 2008-03-31..2026-08-28 | IS 2286 | OOS 2520
+live sleeves: 11/12 (CFX4 relw pinned 0 -> b == 1 by construction)
+IRLS: n_train=22656 n_iter=5 final_grad_inf=1.178e-13 converged=True
+  beta[intercept] = -0.640597
+  beta[vol63] = +0.063576
+  beta[sharpe126] = +0.029672
+  beta[dd252] = -0.054328
+  beta[win21] = +0.844217
+  beta[mom21] = -0.226585
+arms built: M (tail-only treatment), V (vol-target twin), P (time-reversed control), N (iid control, seed 20261114)
+IS classifier: accuracy 0.6782 AUC 0.7179 (n_train=22656, in-sample by design)
+
+========================================================================
+META_LABEL_HUNT2 — frozen single run (FINDINGS_PRECOMMIT sealed 2026-11-26)
+========================================================================
+champion : SR 3.784489 CAGR 23.8610% MDD -3.3048% to 4.1917 bp/yr
+arm M   : SR 3.749167 CAGR 23.6744% MDD -3.2892% to 32.9152 bp/yr | OOS SR 3.638192 (dSR -0.019400)
+arm V   : SR 3.819813 CAGR 21.5599% MDD -3.0411% to 14.9915 bp/yr | OOS SR 3.724083 (dSR +0.066490)
+arm P   : SR 3.762598 CAGR 23.0240% MDD -3.5727% to 31.9739 bp/yr | OOS SR 3.633531 (dSR -0.024062)
+arm N   : SR 2.893589 CAGR 17.9086% MDD -3.4852% to 497.4480 bp/yr | OOS SR 2.889250 (dSR -0.768342)
+G-1 identity max|diff| = 6.870e-16 (< 1e-12) PASS
+G0 drawdown pre-screen: n_better = 1/3 -> PASS
+G1 OOS dSR(M) = -0.019400 (>= +0.15) -> FAIL
+G2 CAGR sacrifice = +0.1866 pp (<= 0.5) -> PASS
+G3 MDD(M) = -3.2892% (<= champ+1pp) -> PASS
+G4 incr cost = 28.7235 bp/yr (<= 50) -> PASS
+G5 max roll-252 incr cost = 48.4108 bp (<= 75) -> PASS
+G6 controls OOS dSR: P -0.024062 N -0.768342 (both < +0.15) -> PASS
+G7 OOS dSR(M-V) = -0.085890 (>= +0.05) -> FAIL
+activity band (report-only): 29.15% (band [2%, 60%])
+tail activation (report-only): lo 21.34% hi 7.87% (body-inert by construction)
+V vol-target follow-up (report-only): no (V OOS dSR +0.066490)
+------------------------------------------------------------------------
+VERDICT: NEGATIVE -> campaign/results/DEAD_IDEAS.csv row 82
