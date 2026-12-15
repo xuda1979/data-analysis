@@ -111,6 +111,45 @@ def test_controller_causality_future_perturbation():
     assert c1.seen == c2.seen
 
 
+@pytest.mark.parametrize("variant", ["A4", "A4-loo-vol", "A4-loo-dd", "A4-loo-monitor"])
+def test_a4_family_decisions_use_only_past_data(variant):
+    """The combined-controller family (incl. the daily-monitor path that the
+    generic Recorder test does not exercise) must not read future prices:
+    perturbing closes after the cut must leave every decision up to the cut
+    identical. Guards the A4-loo-* leave-one-out arms against leakage."""
+    import copy
+    from research.controllers import a4_combined
+
+    panel = load_panel()
+    i_cut = panel.idx("2011-12-30")   # last session of 2011; spans 2008 crisis + monitor
+    policy = a4_combined.build(variant)
+
+    base = []
+    for i in range(0, i_cut + 1):
+        base.append(policy.decide(panel, i, _FakeLedger(), nav=100_000.0,
+                                  marks={s: panel.close[s][i] for s in panel.close}))
+
+    p2 = copy.deepcopy(panel)
+    for s in p2.close:
+        for k in range(i_cut + 1, len(p2.sessions)):
+            p2.close[s][k] *= 1.5
+    fut = []
+    for i in range(0, i_cut + 1):
+        fut.append(policy.decide(p2, i, _FakeLedger(), nav=100_000.0,
+                                 marks={s: p2.close[s][i] for s in p2.close}))
+
+    assert base == fut, f"{variant} decision changed with future data"
+
+
+class _FakeLedger:
+    """Minimal read-only ledger surface for a decision call: empty book."""
+    class _Pos:
+        shares = 0.0
+    positions: dict = {}
+    settled_cash = 100_000.0
+    unsettled_proceeds: dict = {}
+
+
 # ---------------- hash-seed invariance (P3 record-integrity regression) -------
 
 
