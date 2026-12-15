@@ -210,6 +210,10 @@ def append_scorecard_rows(fh, panel, name: str, days_by_session: dict,
             "gross_exposure": round(d.gross_exposure, 6),
             "rf_daily": d.rf_daily,
             "settled_cash": round(d.settled_cash, 2),
+            "unsettled": round(d.unsettled, 2),
+            "positions": d.positions,
+            "cost_total": round(d.cost_total, 4),
+            "commission_total": round(d.commission_total, 4),
             "input_hash": input_hash,
             "session_input_hash": sess_hashes[s],
             "snapshot_hashes": snapshot_hashes,
@@ -231,6 +235,150 @@ def _refresh_panel(offline: bool) -> tuple:
         cmd.append("--offline")
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
     return r.returncode == 0, (r.stdout[-400:] + r.stderr[-400:]).strip()
+
+
+# ---------------- reconciliation (plan §10 Operational readiness) -------------
+
+def reconcile_run(panel, days: list, ledger) -> tuple:
+    """Fail-closed reconciliation of a paper-run (plan §10: "paper-run
+    positions, cash, costs and orders reconcile").
+
+    Recomputes the account independently from the ORDER RECORD (the ledger's
+    fill list, rejected fills included as sweep triggers) plus dividends, and
+    checks every recorded day. The recomputation models the ledger's ACTUAL
+    bookkeeping chronology (runner.py close note; plan §3.1 conservative
+    cash account):
+      - dividends credit settled_cash at the ex-date session BEFORE its fills,
+        to shares held entering the session;
+      - sell proceeds book into unsettled_proceeds at their fill session as
+        (gross - cost) and stay there until a LATER order session executes:
+        every execute() call first sweeps all dues with settle_date <= that
+        order session into settled_cash (execute()-lazy settling). Sessions
+        with no orders never sweep;
+      - buy fills draw settled_cash at their session (gross + all-in costs).
+    Checks per recorded session:
+      1. cash identity: recorded settled_cash == independently derived
+         settled cash under the exact lazy-sweep chronology above, and
+         recorded unsettled == the not-yet-swept sell proceeds;
+      2. NAV identity: recorded nav == settled_cash_calc + unsettled_calc +
+         market value of the session's recorded positions at its close;
+      3. cost ledger: each recorded session's cumulative cost/commission
+         delta equals the fill-level commissions+friction of that session's
+         ORDER RECORD (a dropped or double-counted order moves the ledger and
+         the record apart), and positions reconcile to the simulated book;
+      4. terminal state: the last day's positions and cumulative cost totals
+         equal the ledger's observed final state exactly.
+
+    Returns (ok: bool, errors: [str]). Called BEFORE a session is scored: a
+    failed reconciliation means the marks/cash/costs are not trusted to
+    append, regardless of hash stability.
+    """
+    if not days:
+        return True, []
+    errors = []
+    tol = lambda v: 1e-6 * max(1.0, abs(v))
+
+    # order-level ledger: per-session costs + sell settlement events
+    sess_cost = {}
+    sess_comm = {}
+    sell_events = []   # (trade_date, settles_on, net)
+    for f in ledger.fills:
+        if f.shares_filled <= 0:
+            continue
+        s = f.order.session.isoformat()
+        sess_cost[s] = sess_cost.get(s, 0.0) + f.commission_usd + f.friction_usd
+        sess_comm[s] = sess_comm.get(s, 0.0) + f.commission_usd
+        if f.order.side == "sell":
+            sell_events.append((f.order.session, f.settles_on,
+                                f.notional - f.commission_usd - f.friction_usd))
+    sell_events.sort(key=lambda e: e[0])
+    # order sessions drive sweeps: EVERY execute() call sweeps, rejected
+    # fills included (each execute appends a fill, rejected ones have zero
+    # shares but still run _receive_settlements first).
+    order_sessions = {f.order.session for f in ledger.fills}
+
+    sc_calc = ledger.initial_cash
+    pos_sim = {}            # symbol -> shares reconstructed from the order record
+    proceeds = {}           # settle_date -> net, mirroring unsettled_proceeds
+    for t, d in enumerate(days):
+        sdate = date.fromisoformat(d.session)
+        i = panel.idx(d.session)
+        marks = {sym: panel.close[sym][i] for sym in panel.close}
+        # 1. dividends: shares held ENTERING the session (pos_sim still the
+        #    previous close), credited before fills (runner _credit_dividends).
+        for sym, amt_map in panel.dividends.items():
+            amt = amt_map.get(i)
+            if amt and pos_sim.get(sym, 0.0) > 0:
+                sc_calc += amt * pos_sim[sym]
+        # 2. sweep, execute()-lazy: the first execute() of an order session
+        #    sweeps into settled_cash every pending proceed with settle_date
+        #    <= this session (settle-date sorted, mirroring
+        #    _receive_settlements). Sessions without fills never sweep, so
+        #    terminal proceeds stay unsettled past their settle date.
+        if sdate in order_sessions:
+            for settle in sorted(settle for settle in proceeds if settle <= sdate):
+                sc_calc += proceeds.pop(settle)
+        # 3. buy outflows at this session's fills (gross + all-in costs)
+        for f in ledger.fills:
+            if (f.shares_filled > 0 and f.order.side == "buy"
+                    and f.order.session == sdate):
+                sc_calc -= f.notional + f.commission_usd + f.friction_usd
+        # 4. positions: apply this session's fills to the simulated book;
+        #    sell proceeds book (gross - cost) at their settle date.
+        for f in ledger.fills:
+            if f.shares_filled <= 0 or f.order.session != sdate:
+                continue
+            sym = f.order.symbol
+            delta = f.shares_filled if f.order.side == "buy" else -f.shares_filled
+            pos_sim[sym] = pos_sim.get(sym, 0.0) + delta
+            if pos_sim[sym] <= 1e-9:
+                pos_sim.pop(sym, None)
+            if f.order.side == "sell":
+                proceeds[f.settles_on] = (proceeds.get(f.settles_on, 0.0)
+                                          + f.notional - f.commission_usd
+                                          - f.friction_usd)
+        unsettled_calc = sum(proceeds.values())
+
+        if pos_sim != d.positions:
+            errors.append(f"{d.session} positions: recorded {d.positions} vs "
+                          f"order record {pos_sim}")
+        if abs(sc_calc - d.settled_cash) > tol(d.settled_cash):
+            errors.append(f"{d.session} cash: recorded {d.settled_cash:.6f} vs "
+                          f"recomputed {sc_calc:.6f}")
+        if abs(unsettled_calc - d.unsettled) > tol(d.unsettled):
+            errors.append(f"{d.session} unsettled: recorded {d.unsettled:.6f} "
+                          f"vs recomputed {unsettled_calc:.6f}")
+        mv = sum(sh * marks[sym] for sym, sh in d.positions.items()
+                 if marks.get(sym))
+        nav_calc = sc_calc + unsettled_calc + mv
+        if abs(nav_calc - d.nav) > tol(d.nav):
+            errors.append(f"{d.session} NAV: recorded {d.nav:.6f} vs "
+                          f"recomputed {nav_calc:.6f}")
+        # per-session cost deltas must match the session's order record
+        if t > 0:
+            dcost = d.cost_total - days[t - 1].cost_total
+            dcomm = d.commission_total - days[t - 1].commission_total
+            oc = sess_cost.get(d.session, 0.0)
+            om = sess_comm.get(d.session, 0.0)
+            if abs(dcost - oc) > tol(dcost):
+                errors.append(f"{d.session} cost delta: recorded {dcost:.6f} "
+                              f"vs order record {oc:.6f}")
+            if abs(dcomm - om) > tol(dcomm):
+                errors.append(f"{d.session} commission delta: recorded "
+                              f"{dcomm:.6f} vs order record {om:.6f}")
+
+    last = days[-1]
+    held = {sym: p.shares for sym, p in ledger.positions.items() if p.shares > 0}
+    if held != last.positions:
+        errors.append(f"terminal positions: recorded {last.positions} vs "
+                      f"ledger {held}")
+    if abs(last.cost_total - ledger.cost_total) > tol(ledger.cost_total):
+        errors.append(f"terminal cost_total {last.cost_total:.6f} vs "
+                      f"ledger {ledger.cost_total:.6f}")
+    if abs(last.commission_total - ledger.commission_total) > tol(ledger.commission_total):
+        errors.append(f"terminal commission_total {last.commission_total:.6f} "
+                      f"vs ledger {ledger.commission_total:.6f}")
+    return not errors, errors
 
 
 def _rf_staleness_note(last_session: str) -> str:
@@ -288,12 +436,20 @@ def main() -> int:
         for name, cfg_factory in FROZEN.items():
             cfg = cfg_factory()
             r = run_strategy(panel, cfg)
+            # §10 operational readiness: positions/cash/costs/orders must
+            # reconcile BEFORE any scorecard append. A failed reconciliation
+            # is a bookkeeping break — refuse to score, never append.
+            ok, errors = reconcile_run(panel, r["days"], r["ledger"])
+            if not ok:
+                print(f"RECONCILE FAILED for {name}; refusing to score:",
+                      *(f"  - {e}" for e in errors), sep="\n", file=sys.stderr)
+                return 2
             by_session = {d.session: d for d in r["days"]}
             new_rows += append_scorecard_rows(
                 fh, panel, name, by_session, trailing, sess_hashes,
                 existing, snapshot_hashes, input_hash)
     print(f"scorecard: {new_rows} new row(s); panel through {last}; "
-          f"paths: {', '.join(FROZEN)}")
+          f"paths: {', '.join(FROZEN)}; reconcile: ok")
     stale = _rf_staleness_note(last)
     if stale:
         print(stale)

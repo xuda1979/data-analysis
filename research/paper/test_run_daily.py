@@ -155,6 +155,10 @@ def test_append_idempotent_skip_and_correction(tmp_path, monkeypatch):
             self.gross_exposure = 1.0
             self.rf_daily = 0.0001
             self.settled_cash = 0.0
+            self.unsettled = 0.0
+            self.positions = {}
+            self.cost_total = 0.0
+            self.commission_total = 0.0
 
     days = {"2026-11-03": D(100.0)}
     sess_hashes = {"2026-11-03": "hash-v1"}
@@ -203,3 +207,176 @@ def test_existing_sessions_reads_both_key_styles():
     finally:
         rd.SCORECARD = orig
         Path(name).unlink()
+
+
+# ---------------- §10 operational readiness: reconciliation --------------------
+
+def _run_path(panel, name):
+    """Full replay of a frozen path with its new reconciliation fields."""
+    from research.baselines.panel import load_panel
+    from research.baselines.runner import DEFAULT_CONFIGS, RunConfig, run_strategy
+    from research.controllers.h1_hold import H1Controller
+    cfg = {"B1": DEFAULT_CONFIGS["B1"],
+           "B4": RunConfig(strategy="B4",
+                           controller=H1Controller("b-cost-band"))}[name]
+    return run_strategy(panel, cfg)
+
+
+@pytest.fixture(scope="module")
+def recon_panel():
+    from research.baselines.panel import load_panel
+    return load_panel()
+
+
+def test_reconcile_pass_reference_paths(recon_panel):
+    """The two frozen reference paths reconcile against their own order
+    record for every session: cash, NAV, positions, and per-session cost
+    deltas (plan §10: positions, cash, costs and orders reconcile)."""
+    for name in ("B1", "B4"):
+        r = _run_path(recon_panel, name)
+        ok, errs = rd.reconcile_run(recon_panel, r["days"], r["ledger"])
+        assert ok, f"{name}: {errs[:3]}"
+
+
+def test_reconcile_field_coverage_roundtrip(recon_panel):
+    """Every newly recorded field is populated on a real path (no defaults
+    silently left at zero that the reconciliation would accept)."""
+    r = _run_path(recon_panel, "B1")
+    days = r["days"]
+    assert any(d.positions for d in days)              # positions recorded
+    # the seeded B1 was all-cash for the first months; position-free early
+    # days must still record settled==nav (cash bucket only, no fabrications)
+    assert all(d.settled_cash > 0 for d in days)
+    # monotone cost/commission accumulators (appended audits)
+    costs = [d.cost_total for d in days]
+    assert costs == sorted(costs)
+    # B1 rebalances rarely (31 fills in 4850 sessions), so exactly one big
+    # cost step per traded session > 0 at the end; the last record carries
+    # the full ledger totals (terminal reconciliation is exact).
+    assert days[-1].cost_total == pytest.approx(r["ledger"].cost_total)
+    assert days[-1].commission_total == pytest.approx(r["ledger"].commission_total)
+    assert sum(1 for a, b in zip(costs, costs[1:]) if b > a) > 0  # traded
+
+
+def test_reconcile_detects_tampered_nav(recon_panel):
+    """A corrupted recorded NAV is caught — the reconciliation is not
+    vacuous (it must peel at least one of the recorded invariants)."""
+    from dataclasses import replace
+    r = _run_path(recon_panel, "B1")
+    d0 = r["days"][100]
+    tampered = [replace(d, nav=d.nav * 1.05) if d.session == d0.session
+                else d for d in r["days"]]
+    ok, errs = rd.reconcile_run(recon_panel, tampered, r["ledger"])
+    assert not ok
+    assert any("NAV" in e and d0.session in e for e in errs)
+
+
+def test_reconcile_detects_tampered_positions(recon_panel):
+    r = _run_path(recon_panel, "B1")
+    d0 = r["days"][2000]
+    tampered = []
+    for d in r["days"]:
+        if d.session == d0.session:
+            dd = dict(d.__dict__)
+            dd["positions"] = dict(dd["positions"])
+            dd["positions"]["SPY"] = dd["positions"].get("SPY", 0) + 10.0
+            from dataclasses import replace
+            tampered.append(replace(d, positions=dd["positions"]))
+        else:
+            tampered.append(d)
+    ok, errs = rd.reconcile_run(recon_panel, tampered, r["ledger"])
+    assert not ok
+    assert any("positions" in e and d0.session in e for e in errs)
+
+
+def test_reconcile_detects_missing_fill_cost(recon_panel):
+    """Drop a filled order's cost from the record (as if the order record
+    lost a line): the session's cost delta stops matching the ledger."""
+    from dataclasses import replace
+    r = _run_path(recon_panel, "B4")   # B4 trades often, high turnover
+    days = r["days"]
+    # find a session with nonzero cost
+    t = next(t for t in range(1, len(days))
+             if days[t].cost_total > days[t - 1].cost_total)
+    dprev, dcur = days[t - 1], days[t]
+    tampered = []
+    for d in r["days"]:
+        if d.session == dcur.session:
+            # backdate the accumulated cost to just before this session
+            tampered.append(replace(d, cost_total=dprev.cost_total,
+                                    commission_total=dprev.commission_total))
+        else:
+            tampered.append(d)
+    ok, errs = rd.reconcile_run(recon_panel, tampered, r["ledger"])
+    assert not ok
+    assert any("cost delta" in e for e in errs)
+
+
+def test_rf_staleness_note_threshold(recon_panel):
+    """§5 stale data: the harness must warn once the risk-free reference
+    falls behind by more than RF_STALE_DAYS."""
+    last = recon_panel.sessions[-1]
+    note = rd._rf_staleness_note(last)
+    # panel ends 2026-11-03; DGS3MO snapshots cover it (post-refresh), so a
+    # fresh reference must NOT warn.
+    assert note == ""
+    # a deliberately stale reference warns, naming the gap
+    assert "WARNING" in rd._rf_staleness_note("2030-01-15")
+
+
+def test_restart_replay_in_process(recon_panel):
+    """§10 restarts: a full-history replay restarted in-process reproduces
+    the same per-session marks (the paper runner's restart-invariance
+    property, exercised here on the actual frozen path)."""
+    r1 = _run_path(recon_panel, "B1")
+    r2 = _run_path(recon_panel, "B1")   # replay the same panel from scratch
+    d1, d2 = r1["days"], r2["days"]
+    assert len(d1) == len(d2)
+    assert all(a.session == b.session and a.nav == b.nav and
+               a.cost_total == b.cost_total for a, b in zip(d1, d2))
+
+
+def test_duplicate_order_recovery_through_runner_ledger(recon_panel):
+    """§10 duplicate-order recovery exercised end-to-end: a runner-produced
+    ledger's order record rejects a resubmitted broker order id BEFORE any
+    mutation (no double fill, no double cash movement, no ledger drift).
+
+    Runner orders are id-less (order_id=None — the fake hasn't produced
+    broker ids yet), so the same guard is exercised by first registering a
+    real id on a runner-style order, then resubmitting that id.
+    """
+    from research.execution.ledger import LedgerError
+    r = _run_path(recon_panel, "B4")
+    led = r["ledger"]
+    assert led.fills
+    # a runner-produced buy fill (shares > 0) as the order template
+    f0 = next(f for f in led.fills if f.shares_filled > 0 and f.order.side == "buy")
+    template = f0.order
+    oid = 900_000 + template.session.toordinal()
+    first = type(template)(
+        symbol=template.symbol, side=template.side, shares=template.shares,
+        ref_price=template.ref_price, session=template.session,
+        origin=f"{template.origin}-ops", decision_session=template.decision_session,
+        order_id=oid)
+    f1 = led.execute(first, fill_price=f0.fill_price, adv_dollars=1e8,
+                     daily_vol=0.01, half_spread=0.0002, extra_slippage=0.0002)
+    # the id is registered BEFORE any mutation (executed_ids guard); the fill
+    # itself may reject on cash (the runner ledger sits in its final state),
+    # which is irrelevant to the dedup contract under test.
+    assert oid in led.executed_ids
+    cash_before, shares_before = led.settled_cash, \
+        led.positions[template.symbol].shares
+    fills_before, cost_before = len(led.fills), led.cost_total
+    duplicate = type(template)(
+        symbol=template.symbol, side=template.side, shares=template.shares,
+        ref_price=template.ref_price, session=template.session,
+        origin=f"{template.origin}-dup", decision_session=template.decision_session,
+        order_id=oid)
+    with pytest.raises(LedgerError, match="duplicate order id"):
+        led.execute(duplicate, fill_price=f0.fill_price, adv_dollars=1e8,
+                    daily_vol=0.01, half_spread=0.0002, extra_slippage=0.0002)
+    # nothing mutated
+    assert led.settled_cash == pytest.approx(cash_before)
+    assert led.positions[template.symbol].shares == pytest.approx(shares_before)
+    assert len(led.fills) == fills_before
+    assert led.cost_total == pytest.approx(cost_before)

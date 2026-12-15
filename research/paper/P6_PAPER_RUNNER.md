@@ -87,14 +87,17 @@ Sessions before T0 = 2026-11-04 are development-history anchors;
 
 ## Test coverage
 
-`research/paper/test_run_daily.py` (11): content hash stable across
+`research/paper/test_run_daily.py` (19): content hash stable across
 fetch metadata; sensitive to bar/dividend/split revisions; record blob
 excludes bookkeeping fields; per-session hash invariant to future
 appends; sensitive to past revisions; ET guard basic/none/DST-boundary
 cases (EST 21:00 UTC vs EDT 20:00 UTC); idempotent skip; correction-row
 semantics (original row intact, exactly one appended correction);
-scorecard key reads per-session hash. Full suite: 111 passed
-(100 prior + 11).
+scorecard key reads per-session hash; §10 reconciliation: reference
+paths pass, field-coverage roundtrip, tampered NAV / positions /
+missing-fill-cost detection, rf-staleness note threshold, in-process
+restart replay invariance, duplicate-order guard through the runner
+ledger. Full suite: 182 passed (174 prior + 8).
 
 ## Operations log (appended notes, never rewrites)
 
@@ -123,3 +126,20 @@ scorecard key reads per-session hash. Full suite: 111 passed
   **identical** before/after (blank rows never enter the loader's rf
   sequence), so the committed 2026-11-03 correction rows remain valid
   against the final file.
+- **2026-12-15 — §10 operational readiness: reconciliation + fail-closed
+  scoring (plan §10 "paper-run positions, cash, costs and orders
+  reconcile").** DayRecord now records, per session, closing `positions`
+  (symbol → shares), `unsettled` proceeds, and cumulative `cost_total` /
+  `commission_total` (defaulted fields — reads-only; frozen frontier NAVs
+  bit-exact, B1 $320,685.50 / B4 $284,877.13 unchanged). Scorecard rows
+  gain the four fields (append-only preserved; skip key unchanged —
+  verified offline 0 new rows). `run_daily.reconcile_run` independently
+  recomputes the account from the ORDER RECORD under the ledger's exact
+  execute()-lazy settlement chronology (sweep only at order sessions,
+  dividends pre-fill, sell costs netted at fill) and checks cash/NAV/
+  cost/positions identities every session; `main()` **refuses to score on
+  failure (exit 2)**. Stale data, missed sessions, restarts and
+  duplicate-order recovery were already exercised (rf-staleness note;
+  16:00 ET guard + fail-closed panel loader; whole-history replay +
+  per-session hash skip; `executed_ids` duplicate guard) and are now
+  locked by tests. 182 tests, FREEZE VERIFY GREEN.

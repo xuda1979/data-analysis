@@ -90,6 +90,13 @@ class DayRecord:
     gross_exposure: float     # risky/NAV at close
     rf_daily: float
     settled_cash: float
+    # §10 operational readiness: fields recorded per session so a paper-run's
+    # positions, cash and costs reconcile against the ledger. Defaulted so
+    # bookkeeping reference paths (report.py B0 series) construct unchanged.
+    positions: dict = field(default_factory=dict)   # symbol -> shares held at close
+    unsettled: float = 0.0                          # unsettled proceeds at close
+    cost_total: float = 0.0        # cumulative all-in cost through session (USD)
+    commission_total: float = 0.0  # cumulative commissions through session (USD)
 
 
 def _strategy_fn(name: str):
@@ -311,6 +318,13 @@ def run_strategy(panel: Panel, config: RunConfig,
         pending_buys = [o for o in pending_buys if o.session != d]
 
         # ---- close: mark + record ------------------------------------------
+        # NOTE: settlement proceeds are NOT swept here. execute() sweeps dues
+        # lazily at each order session; a runner sweep at close would change
+        # the float addition order of settled_cash and flip razor-thin cash
+        # resize decisions (observed: B2/A1[a-monthly]/A2[uniform] frontier
+        # NAVs shifted ~$20-160), breaking the frozen §9 locks. The recorded
+        # per-session `unsettled` therefore reflects execute()-lazy state and
+        # reconcile_run() must model exactly that lapsed settling semantics.
         close_marks = {sym: panel.close[sym][i] for sym in ledger.positions}
         try:
             ledger.assert_invariants(close_marks)
@@ -326,7 +340,12 @@ def run_strategy(panel: Panel, config: RunConfig,
         tau = (g_usd / pretrade_nav) / 2.0 if pretrade_nav > 0 else 0.0
         risky = ledger.market_value(close_marks)
         days.append(DayRecord(s, nav, tau, risky / nav if nav > 0 else 0.0,
-                              panel.rf_daily[i], ledger.settled_cash))
+                              panel.rf_daily[i], ledger.settled_cash,
+                              positions={sym: p.shares for sym, p
+                                         in ledger.positions.items() if p.shares > 0},
+                              unsettled=sum(ledger.unsettled_proceeds.values()),
+                              cost_total=ledger.cost_total,
+                              commission_total=ledger.commission_total))
 
         # ---- after close: monthly decision ---------------------------------
         # risk_targets hook (P5 H3): daily monitor called at every close
@@ -403,7 +422,13 @@ def run_strategy(panel: Panel, config: RunConfig,
             risky = ledger.market_value(close_marks)
             days.append(DayRecord(sessions[j], nav, tau,
                                   risky / nav if nav > 0 else 0.0,
-                                  panel.rf_daily[j], ledger.settled_cash))
+                                  panel.rf_daily[j], ledger.settled_cash,
+                                  positions={sym: p.shares for sym, p
+                                             in ledger.positions.items()
+                                             if p.shares > 0},
+                                  unsettled=sum(ledger.unsettled_proceeds.values()),
+                                  cost_total=ledger.cost_total,
+                                  commission_total=ledger.commission_total))
 
     return {"days": days, "folds": build_folds(panel), "ledger": ledger,
             "config": config, "failed": failed, "warnings": warnings}
