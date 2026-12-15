@@ -168,6 +168,10 @@ class Ledger:
     whole_shares: bool = True             # IBKR Pro whole-share schedule (plan §6.2)
     participation_breaches: int = 0
     executed_ids: set = field(default_factory=set)  # broker order ids already seen
+    participation_used: dict = field(default_factory=dict)
+    # (symbol, session, side) -> shares already filled; the participation cap
+    # is aggregated per instrument/session so a parent order sliced into many
+    # children across sleeves cannot evade it (plan §6.3).
 
     def __post_init__(self):
         if self.initial_cash <= 0:
@@ -194,6 +198,9 @@ class Ledger:
         Partial fills: if the order exceeds max_participation * adv_dollars / price,
         only the cap-sized part fills (status="partial"); the remainder is NOT
         silently filled overnight — the caller re-submits or abandons it.
+        The cap is shared across all orders for the same (symbol, session, side):
+        a parent order sliced into children across sleeves cannot each take the
+        full cap (plan §6.3 "do not evade the cap by slicing one parent order").
         Rejects (status="rejected", zero shares): buys that would overdraw
         (notional + costs > spendable cash) or exceed the 1x gross exposure cap.
         """
@@ -215,9 +222,14 @@ class Ledger:
         binding: str | None = None   # constraint that shrank the order, if any
         if self.whole_shares:
             requested = math.floor(requested)
-        fillable = min(requested, cap_shares) if cap_shares > 0 else requested
-        if fillable < requested - 1e-9:
+        # session-aggregated participation: earlier same-(symbol, session, side)
+        # fills already consumed part of the cap.
+        key = (order.symbol, order.session, order.side)
+        used = self.participation_used.get(key, 0.0)
+        if cap_shares > 0 and requested > cap_shares - used + 1e-9:
             binding = "participation"
+        room = (cap_shares - used) if cap_shares > 0 else requested
+        fillable = min(requested, room) if cap_shares > 0 else requested
         if self.whole_shares:
             fillable = math.floor(fillable)
         if fillable <= 0:
@@ -298,6 +310,9 @@ class Ledger:
         self.cost_total += cost
         self.commission_total += commission_usd
         self.turnover_notional_total += fillable * order.ref_price
+        # accrue the session-shared participation cap (even for rejected/zero
+        # fills nothing is added: fillable is 0)
+        self.participation_used[key] = used + fillable
         return fill
 
     # ---- marking ------------------------------------------------------------------

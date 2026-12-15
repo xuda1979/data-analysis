@@ -468,3 +468,43 @@ def test_weekend_gap_settlement_spendable_only_on_next_session():
     assert f.notional + f.commission_usd + f.friction_usd > cash_reserved
     assert led.unsettled_proceeds == {}
     led.assert_invariants({"SPY": 100.0, "TLT": 90.0})
+
+
+# ---------------- §6.3 shared parent impact ----------------------------------
+# "Do not evade the cap by slicing one parent order into many children:
+# aggregate same-instrument orders across sleeves" (plan §6.3).
+
+def test_sliced_parent_shares_participation_cap():
+    # Two children of one parent on the same (symbol, session, side): the cap
+    # is shared, so the second child fills only the remaining room — the total
+    # never exceeds max_participation * ADV, no matter how many slices.
+    cap = dict(adv_dollars=10_000_000.0, daily_vol=0.01, half_spread=0.0002,
+               extra_slippage=0.0002, max_participation=0.001)  # $10k -> 100 sh
+    led = mk()
+    c1 = buy_order("SPY", 60, 100.0, origin="sleeve-a")
+    c2 = buy_order("SPY", 60, 100.0, origin="sleeve-b")
+    f1 = led.execute(c1, fill_price=100.0, **cap)
+    f2 = led.execute(c2, fill_price=100.0, **cap)
+    assert f1.status == "filled" and f1.shares_filled == pytest.approx(60.0)
+    # room after child 1 = 40 shares: child 2 is partial, never a second cap
+    assert f2.status == "partial" and f2.shares_filled == pytest.approx(40.0)
+    assert f2.resize_reason == "participation"
+    assert led.positions["SPY"].shares == pytest.approx(100.0)  # exactly one cap
+    assert sum(led.participation_used.values()) == pytest.approx(100.0)
+
+
+def test_participation_cap_is_not_shared_across_sessions():
+    # The cap aggregates per (symbol, session, side) only: an identical child
+    # on a different session gets the full cap again (the account's ADV is
+    # per-day; a parent cannot re-route to a later session mid-day, and a new
+    # day has new volume).
+    cap = dict(adv_dollars=10_000_000.0, daily_vol=0.01, half_spread=0.0002,
+               extra_slippage=0.0002, max_participation=0.001)  # $10k -> 100 sh
+    led = mk()
+    a = buy_order("SPY", 60, 100.0, session=date(2026, 1, 6), origin="sleeve-a")
+    b = buy_order("SPY", 60, 100.0, session=date(2026, 1, 7), origin="sleeve-b")
+    fa = led.execute(a, fill_price=100.0, **cap)
+    fb = led.execute(b, fill_price=100.0, **cap)
+    assert fa.status == "filled" and fa.shares_filled == pytest.approx(60.0)
+    assert fb.status == "filled" and fb.shares_filled == pytest.approx(60.0)
+    assert led.positions["SPY"].shares == pytest.approx(120.0)
