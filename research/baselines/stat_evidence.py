@@ -181,6 +181,87 @@ def _sharpe_vec(s_sum: np.ndarray, s_sq: np.ndarray, n: float) -> np.ndarray:
 # --------------------------------------------------------------------------- #
 # Stationary block bootstrap Sharpe interval
 # --------------------------------------------------------------------------- #
+def effective_sample_size(returns, max_lag: int = 126) -> dict:
+    """Autocorrelation-based effective sample size (plan §7: disclose ESS).
+
+    ESS = T / (1 + 2·Σ_{k=1..K} ρ_k), K = first lag where the sample
+    autocorrelation is no longer significantly positive (ρ_k ≤ 0) or `max_lag`.
+    A serially independent series gives ESS ≈ T; strong positive
+    autocorrelation (overlapping/trending daily excess returns) shrinks it."""
+    x = np.asarray(returns, dtype=float)
+    T = x.size
+    if T < 3:
+        raise ValueError("need >= 3 observations")
+    z = x - x.mean()
+    denom = float((z * z).sum())
+    if denom == 0:
+        return {"n": T, "ess": float(T), "sum_rho": 0.0, "k_used": 0}
+    K = min(max_lag, T - 1)
+    sum_rho = 0.0
+    k_used = 0
+    for k in range(1, K + 1):
+        rho = float((z[:-k] * z[k:]).sum()) / denom
+        if rho <= 0.0:
+            break
+        sum_rho += rho
+        k_used = k
+    factor = 1.0 + 2.0 * sum_rho
+    ess = T / factor if factor > 0 else float(T)
+    return {"n": T, "ess": float(ess), "sum_rho": sum_rho, "k_used": k_used}
+
+
+def paired_block_bootstrap_sharpe_diff(port, bench, mean_block: int = 21,
+                                       n_boot: int = 4000, alpha: float = 0.05,
+                                       seed: int = 20261104) -> dict:
+    """Paired stationary block bootstrap of the annualized Sharpe DIFFERENCE
+    (portfolio − benchmark) on the SAME resampled date blocks (plan §7:
+    'paired ... bootstrap on the same portfolio and benchmark dates').
+
+    port/bench are equal-length daily excess-return series. Pairing the block
+    indices preserves their contemporaneous covariance, so the CI is for the
+    Sharpe difference (excess-Sharpe edge), not two independent CIs read
+    together."""
+    a = np.asarray(port, dtype=float)
+    b = np.asarray(bench, dtype=float)
+    if a.size != b.size:
+        raise ValueError("port and bench must be equal length")
+    T = a.size
+    if T < 2:
+        raise ValueError("need >= 2 observations")
+    rng = np.random.default_rng(seed)
+    p = 1.0 / max(mean_block, 1)
+    diffs = np.empty(n_boot)
+    for k in range(n_boot):
+        idx = np.empty(T, dtype=int)
+        idx[0] = rng.integers(0, T)
+        i = 0
+        while i < T - 1:
+            if rng.random() < p:
+                idx[i + 1] = rng.integers(0, T)
+            else:
+                idx[i + 1] = (idx[i] + 1) % T
+            i += 1
+        sa = a[idx]; sb = b[idx]
+        sda = sa.std(ddof=1); sdb = sb.std(ddof=1)
+        ra = (sa.mean() / sda) if sda > 0 else 0.0
+        rb = (sb.mean() / sdb) if sdb > 0 else 0.0
+        diffs[k] = (ra - rb) * math.sqrt(252.0)
+    lo, hi = np.quantile(diffs, [alpha / 2.0, 1.0 - alpha / 2.0])
+    sa_full = _per_sample_sharpe(a) * math.sqrt(252.0)
+    sb_full = _per_sample_sharpe(b) * math.sqrt(252.0)
+    return {
+        "sharpe_port_ann": sa_full,
+        "sharpe_bench_ann": sb_full,
+        "sharpe_diff_ann": sa_full - sb_full,
+        "ci_low": float(lo),
+        "ci_high": float(hi),
+        "alpha": alpha,
+        "mean_block": mean_block,
+        "n_boot": n_boot,
+        "excludes_zero": bool(lo > 0.0 or hi < 0.0),
+    }
+
+
 def block_bootstrap_sharpe_ci(returns, mean_block: int = 21, n_boot: int = 2000,
                               alpha: float = 0.05, seed: int = 20261104) -> dict:
     """Politis-Romano stationary bootstrap CI for the annualized Sharpe.

@@ -61,12 +61,35 @@ one forecast/universe, the cross-sectional spread is too thin for CSCV to
 resolve a genuine edge; this is a power limit, reported honestly rather than
 over-read.
 
-## Block-bootstrap Sharpe CI (stationary, Politis–Romano)
+## Block-bootstrap Sharpe CI (stationary, Politis–Romano) — sensitivity 21/63/126
 
-Mean block 21 sessions, 4000 seeded resamples, 95% interval:
-**ann. Sharpe 0.655 [0.260, 1.050]**, excludes zero. The lower bound (0.26)
-is well under the §1 Sharpe gate (1.00) even at the point estimate, echoing the
-frontier verdict: the edge is real-vs-noise but far short of target.
+Seeded, 4000 resamples, 95% intervals. A1[a-monthly] daily excess returns show
+**no serial autocorrelation** (Σρ ≈ 0 over 0 lags), so the effective sample
+size is the full **4849 of 4849** and the interval is stable across block
+lengths:
+
+| mean block | ann. Sharpe | 95% CI | excludes 0 |
+|---|---|---|---|
+| 21 | 0.655 | [0.260, 1.050] | yes |
+| 63 | 0.655 | [0.286, 1.004] | yes |
+| 126 | 0.655 | [0.292, 1.008] | yes |
+
+The lower bound (~0.26–0.29) sits under the §1 Sharpe gate (1.00) even at the
+point estimate: the edge is real-vs-noise but far short of target.
+
+## Paired Sharpe-difference bootstrap vs the B4 control
+
+Plan §7 requires paired uncertainty on the **same** portfolio and benchmark
+dates, not two independent CIs. Resampling shared date blocks against B4 (the
+primary control, ann. Sharpe 0.531):
+
+**ΔSharpe = +0.124, 95% CI [−0.219, +0.458], excludes zero: no.**
+
+The best-in-sample config's Sharpe advantage over the simple B4 control is
+**not statistically distinguishable from zero**. Pairing preserves their
+contemporaneous covariance, so this is the honest test of whether the extra
+machinery (H1 hold threshold, monthly banding) actually beats the plain banded
+control — and on development history it does not, at this power.
 
 ## Verdict
 

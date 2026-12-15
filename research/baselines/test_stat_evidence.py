@@ -71,6 +71,32 @@ def test_pbo_requires_even_blocks_and_two_configs():
         se.pbo_cscv(np.zeros((100, 1)), n_blocks=8)
 
 
+def test_effective_sample_size_iid_and_autocorrelated():
+    rng = np.random.default_rng(5)
+    iid = rng.normal(0.0, 0.01, 1000)
+    # ESS ~ T for iid; a single draw can stop early on one noisy positive lag,
+    # so allow ordinary sampling slack rather than demanding ~exactly T.
+    assert 700 < se.effective_sample_size(iid)["ess"] <= 1000
+    x = np.zeros(1000)
+    for t in range(1, 1000):
+        x[t] = 0.5 * x[t - 1] + rng.normal(0.0, 0.01)
+    ess = se.effective_sample_size(x)["ess"]
+    assert ess < 450                                       # ~T/3 for AR(0.5)
+
+
+def test_paired_diff_centers_on_edge_and_zero_when_identical():
+    rng = np.random.default_rng(6)
+    bench = rng.normal(0.0, 0.01, 800)
+    port = bench + rng.normal(0.0008, 0.003, 800)          # same dates + edge
+    d = se.paired_block_bootstrap_sharpe_diff(port, bench, n_boot=600)
+    assert d["sharpe_diff_ann"] > 0 and d["excludes_zero"] and d["ci_low"] > 0
+    self_d = se.paired_block_bootstrap_sharpe_diff(bench, bench, n_boot=300)
+    assert self_d["sharpe_diff_ann"] == 0.0 and not self_d["excludes_zero"]
+    a = se.paired_block_bootstrap_sharpe_diff(port, bench, n_boot=200, seed=9)
+    b = se.paired_block_bootstrap_sharpe_diff(port, bench, n_boot=200, seed=9)
+    assert a == b
+
+
 def test_block_bootstrap_deterministic_and_excludes_zero_for_edge():
     rng = np.random.default_rng(3)
     x = rng.normal(0.002, 0.01, 800)

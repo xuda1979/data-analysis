@@ -78,7 +78,15 @@ def main() -> int:
     dsr_sens = {k: se.deflated_sharpe_ratio(R[:, best_j], k, var_sr)["dsr"]
                 for k in EFFECTIVE_TRIALS}
     pbo = se.pbo_cscv(R, n_blocks=PBO_BLOCKS)
-    ci = se.block_bootstrap_sharpe_ci(R[:, best_j], mean_block=21, n_boot=4000)
+    # Block-length sensitivity (plan §7: 21/63/126-session blocks).
+    ci_by_block = {mb: se.block_bootstrap_sharpe_ci(R[:, best_j], mean_block=mb, n_boot=4000)
+                   for mb in (21, 63, 126)}
+    ess = se.effective_sample_size(R[:, best_j])
+    # Paired portfolio-vs-benchmark Sharpe difference on the SAME resampled
+    # dates (plan §7). Benchmark = B4, the primary control (P3/P4).
+    bench_j = next(j for j, (lbl, _) in enumerate(labels) if lbl == "B4")
+    paired = se.paired_block_bootstrap_sharpe_diff(R[:, best_j], R[:, bench_j],
+                                                   mean_block=21, n_boot=4000)
 
     # ---- report ----
     print(f"panel: {T} daily excess-return obs across {R.shape[1]} configs "
@@ -107,10 +115,20 @@ def main() -> int:
                if abs(z) < 2 else "outside the null band")
     print(f"  verdict: {verdict}")
     print()
-    print("Block-bootstrap Sharpe CI (stationary, mean block 21, 4000 resamples)")
-    print(f"  ann Sharpe {ci['sharpe_annualized']:.3f} "
-          f"[{ci['ci_low']:.3f}, {ci['ci_high']:.3f}] at {100*(1-ci['alpha']):.0f}%; "
-          f"excludes 0: {ci['excludes_zero']}")
+    print("Block-bootstrap Sharpe CI (stationary, 4000 resamples) — block sensitivity")
+    for mb, c in ci_by_block.items():
+        print(f"  mean block {mb:>3}: ann Sharpe {c['sharpe_annualized']:.3f} "
+              f"[{c['ci_low']:.3f}, {c['ci_high']:.3f}] at {100*(1-c['alpha']):.0f}%; "
+              f"excludes 0: {c['excludes_zero']}")
+    print(f"  effective sample size (autocorr): {ess['ess']:.0f} of {ess['n']} "
+          f"(sum rho {ess['sum_rho']:.3f} over {ess['k_used']} lags)")
+
+    print()
+    print("Paired Sharpe-difference bootstrap vs B4 control (same resampled dates)")
+    print(f"  port {paired['sharpe_port_ann']:.3f} − bench {paired['sharpe_bench_ann']:.3f} "
+          f"= {paired['sharpe_diff_ann']:+.3f}, 95% CI "
+          f"[{paired['ci_low']:+.3f}, {paired['ci_high']:+.3f}]; "
+          f"excludes 0: {paired['excludes_zero']}")
 
     out = {
         "end": END, "n_obs": T, "n_configs": int(R.shape[1]),
@@ -121,7 +139,9 @@ def main() -> int:
         "dsr_effective": dsr_sens,
         "pbo": pbo,
         "pbo_null": {**null, "real_z": z},
-        "bootstrap_ci": ci,
+        "bootstrap_ci_by_block": {str(k): v for k, v in ci_by_block.items()},
+        "effective_sample_size": ess,
+        "paired_diff_vs_B4": paired,
     }
     Path(ROOT / "research/baselines/STAT_EVIDENCE.json").write_text(
         json.dumps(out, indent=1, sort_keys=True))
