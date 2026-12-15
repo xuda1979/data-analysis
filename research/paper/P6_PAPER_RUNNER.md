@@ -95,3 +95,23 @@ cases (EST 21:00 UTC vs EDT 20:00 UTC); idempotent skip; correction-row
 semantics (original row intact, exactly one appended correction);
 scorecard key reads per-session hash. Full suite: 111 passed
 (100 prior + 11).
+
+## Operations log (appended notes, never rewrites)
+
+- **2026-12-15 — DGS3MO rf reference refreshed via FRED.** On-disk
+  DGS3MO.csv ended 2026-11-02 (stale since seed, warning disclosed at
+  P6 start). Fresh `fredgraph.csv?id=DGS3MO` fetched directly (HTTP 200,
+  keyless egress); the 4,963 overlapping dates (2007-01-02..2026-11-02)
+  are **value-identical**, so no scored session's DGS3MO component changed
+  for pre-2026-11-03 sessions. A 27-row tail (2026-11-03..2026-12-11) was
+  **appended, preserving disk history verbatim** (FRED's pre-2007 rows
+  deliberately excluded so no earlier session hash shifts). Consequence:
+  the 2026-11-03 session genuinely gains a new FRED print, so its
+  per-session hash changed and the next offline run appended honest
+  `correction: true` rows for B1 and B4 (original rows untouched;
+  NAVs unchanged — rf carried identically from 4.21). This is the
+  documented late-print correction path, not a refabrication.
+  Panel head remains 2026-11-03 — **yahoo v8 chart egress is provider
+  blocked (HTTP 403, query1/query2, browser UA; matches DISCOVERY
+  §2/§9 record)**, so post-11-03 session accrual stays blocked at the
+  provider until egress for the P1 source is restored.
