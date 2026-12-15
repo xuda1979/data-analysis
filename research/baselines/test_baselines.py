@@ -495,3 +495,39 @@ def test_exdate_sell_receives_buy_at_exdate_open_does_not():
     led2.positions["SPY"].add(20, 100.0)         # ex-date open buy
     _credit_dividends(led2, panel, 4)            # next session: no dividend
     assert led2.settled_cash == 10_030.0
+
+
+# ---------------- §9 Operations: unavailable source / data holes ------------
+
+def test_unavailable_source_fails_closed_not_fabricated(tmp_path, monkeypatch):
+    """Plan §9 Operations: an unavailable source must raise, never yield a
+    silently fabricated bar. A missing symbol snapshot is a hard failure."""
+    from research.baselines import panel as panel_mod
+    monkeypatch.setattr(panel_mod, "PANEL_DIR", tmp_path)   # empty dir
+    with pytest.raises(FileNotFoundError) as ei:
+        panel_mod.load_panel()
+    assert "panel snapshot missing" in str(ei.value)
+    assert "SPY.json" in str(ei.value)
+
+
+def test_structural_data_hole_fails_closed(tmp_path, monkeypatch):
+    """Plan §9 Operations: a session present for one symbol but missing for
+    another must abort with an explicit hole report; no bar is interpolated."""
+    import json
+    from research.baselines import panel as panel_mod
+    sessions = ["2020-01-02", "2020-01-03", "2020-01-06"]
+    monkeypatch.setattr(panel_mod, "PANEL_DIR", tmp_path)
+    for sym in panel_mod.UNIVERSE:
+        bars = [{"record_id": s, "data": {"open": 100.0, "close": 100.0, "volume": 1e6}}
+                for s in sessions]
+        if sym == "GLD":            # drop the middle session only for GLD
+            bars = [b for b in bars if b["record_id"] != "2020-01-03"]
+        snap = {"bars": bars, "dividends": [], "splits": []}
+        (tmp_path / f"{sym}.json").write_text(json.dumps(snap))
+    # DGS3MO.csv present so the RF load is not the failing path
+    (tmp_path / "DGS3MO.csv").write_text("observation_date,DGS3MO\n2020-01-02,1.5\n")
+    with pytest.raises(ValueError) as ei:
+        panel_mod.load_panel(start="2020-01-02", end="2020-01-06")
+    msg = str(ei.value)
+    assert "GLD" in msg and "missing 1 common sessions" in msg
+    assert "refusing to fabricate bars" in msg
