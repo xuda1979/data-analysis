@@ -1,0 +1,145 @@
+"""Gate-3 robustness lock (plan §6.3 / §8 admission item 3).
+
+Recomputes the §6.3 stress grid on the reference paths B1/B4 and asserts:
+
+- the base cell reproduces the published terminal NAVs (P3/P6 records), so the
+  stress machinery is a no-op unless a scale is applied;
+- the high-cost gate holds: 2x commissions AND 2x friction/impact retains
+  positive excess CAGR and Sharpe >= 0.5 (§6.3);
+- the impact-coefficient cells move costs monotonically with Y;
+- halving volume tightens the participation cap (lower filled half-turn, more
+  abandoned residuals) without reversing the economics;
+- the joint volatility/liquidity shock is a SEPARATE tail diagnostic: its cost
+  exceeds every other cell's and the drawdown/tail loss is disclosed even
+  though the ordinary gates still pass (§6.3 "a separate tail diagnostic, not
+  a relabeled base run");
+- the nearby-band sweep (0.03 vs 0.08) changes turnover monotonically without
+  reversing the economic conclusion (§7 "nearby parameters");
+- no cell produces failed orders (every stress is executed, not silently
+  dropped).
+
+All cells are mechanical replays, outside the 24-config trial budget; results
+are development diagnostics on the verified window (T0 = 2026-11-04), never
+confirmation evidence.
+"""
+from __future__ import annotations
+
+import math
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from research.baselines.panel import load_panel
+from research.baselines.stress_grid import cells, run_cell
+
+PUBLISHED_NAV = {"B1": 320686, "B4": 284877}   # P3/P6 records, $1 tolerance
+
+
+@pytest.fixture(scope="module")
+def grid():
+    panel = load_panel()
+    return {name: run_cell(panel, name, overrides)
+            for name, overrides in cells().items()}
+
+
+@pytest.mark.parametrize("path", ["B1", "B4"])
+def test_base_cell_reproduces_published_nav(grid, path):
+    got = round(grid["base"][path]["nav_end"])
+    assert abs(got - PUBLISHED_NAV[path]) <= 1, \
+        f"{path} base ${got:,} != published ${PUBLISHED_NAV[path]:,}"
+
+
+@pytest.mark.parametrize("path", ["B1", "B4"])
+def test_stress_grid_zero_failures(grid, path):
+    for name in cells():
+        assert grid[name][path]["failed"] == 0, \
+            f"{name}/{path}: failed orders present"
+
+
+@pytest.mark.parametrize("path", ["B1", "B4"])
+def test_high_cost_gate_retains_sharpe_ge_0_5(grid, path):
+    cell = grid["high-cost-2x"][path]
+    # §6.3: "must retain positive excess CAGR and Sharpe >= 0.5"
+    assert cell["cagr"] > 0.0
+    assert cell["sharpe"] is not None and cell["sharpe"] >= 0.5
+
+
+@pytest.mark.parametrize("path", ["B1", "B4"])
+def test_high_cost_gate_more_expensive_than_base(grid, path):
+    hi = grid["high-cost-2x"][path]
+    base = grid["base"][path]
+    # both commission and friction doubled -> total cost roughly doubles
+    assert hi["commission_total"] > base["commission_total"] * 1.5
+    assert hi["cost_total"] > base["cost_total"] * 1.5
+
+
+@pytest.mark.parametrize("path", ["B1", "B4"])
+def test_impact_coefficient_costs_monotone_in_y(grid, path):
+    c05 = grid["impact-Y-0.5"][path]["cost_total"]
+    c20 = grid["impact-Y-2.0"][path]["cost_total"]
+    base = grid["base"][path]["cost_total"]
+    assert c05 < base < c20
+
+
+@pytest.mark.parametrize("path", ["B1", "B4"])
+def test_joint_shock_is_costliest_friction_cell(grid, path):
+    # friction = spread/slippage/impact (commission excluded) — the joint
+    # shock scales exactly those (3x spread/slippage + 2x vol impact), so it
+    # must be the costliest FRICTION cell even where high-cost-2x doubles
+    # commissions too.
+    friction = {name: grid[name][path]["cost_total"]
+                - grid[name][path]["commission_total"] for name in cells()}
+    joint = grid["joint-shock"][path]
+    assert joint["cost_total"] - joint["commission_total"] == max(friction.values())
+    # tail shown even when the ordinary gate passes: the worst-day loss and
+    # the drawdown are reported, not averaged away
+    assert grid["joint-shock"][path]["worst_day"] < 0.0
+    assert grid["joint-shock"][path]["maxdd"] > 0.15
+
+
+@pytest.mark.parametrize("path", ["B1", "B4"])
+def test_no_stress_reverses_base_sharpe_direction(grid, path):
+    """Robustness: delay/parameter/provider tests do not reverse the economic
+    conclusion (§8 item 3). Base Sharpe is 0.55/0.53; every stress cell keeps
+    a positive, same-order-of-magnitude Sharpe rather than collapsing."""
+    base_s = grid["base"][path]["sharpe"]
+    for name in cells():
+        s = grid[name][path]["sharpe"]
+        if name == "base":
+            continue
+        assert s is not None and s > 0.3, f"{name}/{path} Sharpe {s} collapsed"
+        assert s > base_s - 0.10, f"{name}/{path} Sharpe {s} reversed ({base_s})"
+
+
+@pytest.mark.parametrize("path", ["B1", "B4"])
+def test_volume_halved_tightens_participation(grid, path):
+    vh = grid["volume-halved"][path]
+    base = grid["base"][path]
+    # capped ADV halves the participation cap -> residuals abandoned -> fewer
+    # shares fill -> lower filled half-turn, disclosed not silently dropped
+    assert vh["ann_half_turn"] < base["ann_half_turn"]
+    # economics still positive (B1 5.8% / B4 5.5%, Sharpe >= 0.5)
+    assert vh["cagr"] > 0.0 and vh["sharpe"] >= 0.5
+
+
+@pytest.mark.parametrize("path", ["B1", "B4"])
+def test_nearby_band_sweep_monotone_turnover(grid, path):
+    b3 = grid["band-0.03"][path]
+    b8 = grid["band-0.08"][path]
+    # tighter band -> more rebalancing, higher turnover; wider band -> less
+    assert b3["ann_half_turn"] > b8["ann_half_turn"]
+    # and no reversal: both stay in the same Sharpe neighbourhood
+    assert b3["sharpe"] > 0.3 and b8["sharpe"] > 0.3
+
+
+def test_joint_shock_differs_from_base_not_relabeled(grid):
+    # §6.3: the joint shock is a separate diagnostic, not a relabeled base
+    for path in ("B1", "B4"):
+        b = grid["base"][path]
+        j = grid["joint-shock"][path]
+        assert not math.isclose(j["cagr"], b["cagr"], abs_tol=1e-4)
+        assert not math.isclose(j["nav_end"], b["nav_end"], rel_tol=1e-4)

@@ -150,9 +150,58 @@ disclosed not skipped). Per-fold §1 metrics slice the continuous path
 - **The 60/40 reference re-weights monthly at the close with no costs — an
   index, not a tradable path.**
 
-## Test coverage
+## Gate-3 robustness grid (plan §6.3 / §8 admission item 3, 2026-12-15)
 
-`research/baselines/test_baselines.py` +
+Mechanical replays on the reference paths B1/B4 (whole-path, all-in costs,
+$100k start; outside the 24-config trial budget). Covers the §6.3 cells the
+P5 grid left open on the reference paths; P5 already covered cost doubling,
+tripling, account size and +1-session execution delay on B4 and A4-loo-monitor.
+`research/baselines/stress_grid.py` (8 cells × B1/B4 →
+`.tmp/gate3_grid.json`); locked by `test_stress_grid.py` (19 tests).
+
+| cell | B1 NAV end | B1 CAGR / SR / MaxDD | B1 tau | B4 NAV end | B4 CAGR / SR / MaxDD | B4 tau |
+|---|---|---|---|---|---|---|
+| base | $320,686 | 6.23% / 0.550 / 24.29% | 0.054 | $284,877 | 5.58% / 0.531 / 21.92% | 0.063 |
+| high-cost-2x (2× comm + 2× friction) | $320,544 | 6.23% / 0.549 / 24.30% | 0.054 | $283,654 | 5.56% / 0.529 / 21.91% | 0.063 |
+| impact Y=0.5 | $320,696 | 6.23% / 0.550 / 24.29% | 0.054 | $283,812 | 5.56% / 0.529 / 21.94% | 0.063 |
+| impact Y=2.0 | $320,895 | 6.24% / 0.550 / 24.30% | 0.054 | $283,649 | 5.56% / 0.529 / 21.94% | 0.063 |
+| volume halved (cap 0.05% ADV) | $295,447 | 5.78% / 0.502 / 24.85% | 0.050 | $281,654 | 5.52% / 0.536 / 21.37% | 0.049 |
+| joint shock (2× vol, 0.5× volume, 3× spread/slip) | $295,043 | 5.77% / 0.501 / 24.81% | 0.050 | $283,731 | 5.56% / 0.541 / 21.34% | 0.049 |
+| band 0.03 | $316,289 | 6.16% / 0.532 / 26.39% | 0.068 | $281,325 | 5.51% / 0.523 / 22.72% | 0.064 |
+| band 0.08 | $282,945 | 5.54% / 0.509 / 22.85% | 0.040 | $261,927 | 5.12% / 0.504 / 21.90% | 0.057 |
+
+Readings (properties locked by tests):
+
+- **Base cell reproduces the published NAVs exactly** (B1 $320,686, B4
+  $284,877) — the stress machinery is a no-op unless a scale is applied
+  (the base cell is a bit-exact reference for every other cell).
+- **§6.3 high-cost gate holds:** 2× commissions AND 2× friction/impact
+  retains positive excess CAGR and Sharpe ≥ 0.5 on both paths (B1 0.549,
+  B4 0.529). Total cost roughly doubles (B4: $347 → $675).
+- **Impact coefficient monotone:** friction cost rises with Y (Y=0.5 < base
+  < Y=2.0) on both paths; Sharpe barely moves (B1 0.549→0.550; B4
+  0.529→0.529) because rebalances are small relative to ADV.
+- **Halved volume binds the participation cap:** B1 half-turn falls 0.054 →
+  0.050 and B4 0.063 → 0.049 as residuals are part-filled/abandoned
+  (disclosed, never silently dropped); economics stay positive (CAGR 5.5%+,
+  Sharpe ≥ 0.5).
+- **Joint liquidity shock is a separate tail diagnostic:** worst-day loss
+  −4.11% (B1) / −3.29% (B4) and MaxDD 24.8% / 21.3% are *shown*, not
+  averaged away, and the cell's friction is the costliest of any cell even
+  where high-cost-2x also doubles commissions. The tail loss is not a
+  relabeled base run (NAV/CAGR differ outside rounding).
+- **Nearby-band sweep** (0.03 vs 0.08) moves turnover monotonically
+  (B1 0.068 vs 0.040) without reversing the economic conclusion (both
+  Sharpe > 0.5).
+- **No cell produces failed orders** — every stress is executed, not
+  silently skipped.
+- Delay and parameter surfaces already exercised elsewhere: +1-session
+  execution delay on B4/A4-loo-monitor (P5 record); interrupted sessions,
+  unavailable source and stale arrays fail closed (panel/ledger guards,
+  §9 Operations tests). Provider disagreement/restatement is handled by the
+  P6 per-session input-hash correction rows.
+
+
 `research/execution/test_ledger.py`, covering the §9 required evaluation
 tests (rf subtraction incl. zero-variance Sharpe=None, constant-price
 cases, loss/drawdown sign conventions, CAGR annualization, missing-fold

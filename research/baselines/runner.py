@@ -67,6 +67,8 @@ class RunConfig:
     commission_multiplier: float = 1.0
     liquidate_at_end: bool = True    # terminal liquidation included (plan §6.4)
     controller: object = None        # P4: overrides strategy fn at monthly checkpoints
+    volume_scale: float = 1.0        # §6.3 stress: multiply trailing ADV by this
+    volatility_scale: float = 1.0    # §6.3 stress: multiply lagged daily vol by this
 
 
 DEFAULT_CONFIGS = {
@@ -127,18 +129,22 @@ def _credit_dividends(ledger: Ledger, panel: Panel, i: int) -> None:
 
 def _execute_at_open(ledger: Ledger, panel: Panel, orders: list, i: int,
                      costs: dict, warnings: list, failed: list,
-                     controller=None) -> float:
+                     controller=None, volume_scale: float = 1.0,
+                     volatility_scale: float = 1.0) -> float:
     """Fill `orders` at session i's open; returns pretrade NAV (captured before
     the first fill of the session). Failed/partial fills recorded, never
     silently skipped. `controller.on_fill(fill, pretrade_nav)` fires after
-    every fill attempt (P4: H2 budget spends actual turnover)."""
+    every fill attempt (P4: H2 budget spends actual turnover).
+    `volume_scale`/`volatility_scale` implement the §6.3 halved-volume and
+    2x-volatility stress cells: the participation cap uses scaled trailing ADV
+    and the impact term uses scaled lagged vol (declared stress, labeled)."""
     marks_all = {s: panel.close[s][i - 1] for s in panel.close}
     pretrade_nav = ledger.nav(marks_all)
     for order in orders:
         sym = order.symbol
         try:
-            adv = trailing_adv(panel, sym, i - 1)
-            vol = _daily_vol(panel, sym, i - 1)
+            adv = trailing_adv(panel, sym, i - 1) * volume_scale
+            vol = _daily_vol(panel, sym, i - 1) * volatility_scale
             fill = ledger.execute(order, fill_price=panel.open[sym][i],
                                   adv_dollars=adv, daily_vol=vol, **costs)
             if fill.status == "partial":
@@ -298,7 +304,9 @@ def run_strategy(panel: Panel, config: RunConfig,
         if session_orders:
             pretrade_nav = _execute_at_open(ledger, panel, session_orders, i,
                                             config.costs, warnings, failed,
-                                            controller)
+                                            controller,
+                                            config.volume_scale,
+                                            config.volatility_scale)
         pending_sells = [o for o in pending_sells if o.session != d]
         pending_buys = [o for o in pending_buys if o.session != d]
 
@@ -343,7 +351,9 @@ def run_strategy(panel: Panel, config: RunConfig,
                         band=None, costs=config.costs,
                         commission_schedule=config.commission_schedule,
                         commission_multiplier=config.commission_multiplier,
-                        liquidate_at_end=config.liquidate_at_end)
+                        liquidate_at_end=config.liquidate_at_end,
+                        volume_scale=config.volume_scale,
+                        volatility_scale=config.volatility_scale)
                     sells, buys = _decision_orders(ledger, panel, i, risk_w,
                                                    risk_config, warnings)
                     pending_sells, pending_buys = sells, buys
@@ -378,7 +388,9 @@ def run_strategy(panel: Panel, config: RunConfig,
                                         f"{config.strategy}-liq", dec))
         if liq_orders:
             pretrade_nav = _execute_at_open(ledger, panel, liq_orders, i1 + 1,
-                                            config.costs, warnings, failed)
+                                            config.costs, warnings, failed,
+                                            volume_scale=config.volume_scale,
+                                            volatility_scale=config.volatility_scale)
             # mark the liquidation session too (post-fill NAV at its close)
             j = i1 + 1
             close_marks = {sym: panel.close[sym][j] for sym in ledger.positions}
