@@ -209,6 +209,25 @@ def test_runner_past_path_unchanged_by_future_prices():
     assert n1 == pytest.approx(n2, abs=1e-6)
 
 
+def test_runner_replay_invariant_in_process():
+    """Plan §7 Operations: 'ledger restart/replay invariance'. A second replay
+    of the same frozen inputs in the SAME process must reproduce the first
+    byte-for-byte — no module-level mutable state or cache may leak across runs
+    (the cross-process hash-seed test cannot catch intra-process drift)."""
+    panel = load_panel()
+    cfg = DEFAULT_CONFIGS["B1"]
+    a = run_strategy(panel, cfg, end="2012-12-31")
+    b = run_strategy(panel, cfg, end="2012-12-31")
+    assert [d.nav for d in a["days"]] == [d.nav for d in b["days"]]
+    assert [d.session for d in a["days"]] == [d.session for d in b["days"]]
+    assert a["ledger"].cost_total == b["ledger"].cost_total
+    assert len(a["ledger"].fills) == len(b["ledger"].fills)
+    # running a different config in between must not perturb a re-run of B1
+    run_strategy(panel, DEFAULT_CONFIGS["B2"], end="2012-12-31")
+    c = run_strategy(panel, cfg, end="2012-12-31")
+    assert [d.nav for d in c["days"]] == [d.nav for d in a["days"]]
+
+
 # ---------------- caps ----------------------------------------------------------
 
 def test_apply_caps_enforces_protocol_limits():
