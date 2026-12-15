@@ -346,20 +346,57 @@ def test_establishment_turnover_half():
     assert g / 2 == pytest.approx(0.5, abs=0.005)  # tau = 0.5 for establishment
 
 
-def test_participation_cap_defines_partial_fill_boundary():
-    # frozen base research case: 0.1% of trailing 20-session avg dollar volume.
-    # ADV $10M -> $10k notional cap -> 100 shares @ $100 (override COST's 10%)
-    led = mk()
-    fill = led.execute(buy_order("SPY", 500, 100.0), fill_price=100.0,
-                       adv_dollars=10_000_000.0, daily_vol=0.01,
-                       half_spread=0.0002, extra_slippage=0.0002,
-                       impact_coeff=1.0, max_participation=0.001)
-    assert fill.status == "partial"
-    assert fill.shares_filled == pytest.approx(100.0)
-
-
 def test_ledger_rejects_bad_construction():
     with pytest.raises(LedgerError):
         Ledger(initial_cash=0)
     with pytest.raises(LedgerError):
         Ledger(initial_cash=-5)
+
+
+# ---------- §9 Operations: partial-fill accumulation / falling ADV / stale quote --
+
+def test_partial_fill_accumulation_sums_shares_and_costs_once_each():
+    # §9: successive partial fills accumulate shares, and each leg charges its
+    # own commission/friction exactly once (no double count across legs).
+    led = mk()
+    cap = dict(adv_dollars=100_000.0, daily_vol=0.01, half_spread=0.0002,
+               extra_slippage=0.0002, max_participation=0.10)  # $10k cap -> 100 sh
+    f1 = led.execute(buy_order("SPY", 150, 100.0), fill_price=100.0, **cap)
+    f2 = led.execute(buy_order("SPY", 50, 100.0, session=date(2026, 1, 7),
+                               origin="test2"), fill_price=100.0, **cap)
+    assert f1.status == "partial" and f1.shares_filled == pytest.approx(100.0)
+    assert f2.status == "filled" and f2.shares_filled == pytest.approx(50.0)
+    assert led.positions["SPY"].shares == pytest.approx(150.0)
+    expect_comm = (commission(100, 100.0) + commission(50, 100.0))
+    assert led.commission_total == pytest.approx(expect_comm)
+    assert led.cost_total == pytest.approx(f1.commission_usd + f1.friction_usd
+                                           + f2.commission_usd + f2.friction_usd)
+    led.assert_invariants({"SPY": 100.0})
+
+
+def test_falling_adv_shrinks_fillable_quantity():
+    # §9: falling liquidity -> smaller participation cap -> fewer shares fill.
+    cap_hi = dict(adv_dollars=10_000_000.0, daily_vol=0.01, half_spread=0.0002,
+                  extra_slippage=0.0002, max_participation=0.001)  # $10k -> 100 sh
+    cap_lo = dict(cap_hi, adv_dollars=1_000_000.0)                   # $1k -> 10 sh
+    a = mk().execute(buy_order("SPY", 500, 100.0), fill_price=100.0, **cap_hi)
+    b = mk().execute(buy_order("SPY", 500, 100.0), fill_price=100.0, **cap_lo)
+    assert a.shares_filled == pytest.approx(100.0)
+    assert b.shares_filled == pytest.approx(10.0)
+    assert b.shares_filled < a.shares_filled
+
+
+def test_stale_quote_cost_uses_reference_price_not_fill_price():
+    # §9: cost math must use the decision-time reference price, never the fill
+    # price. A fill gapped far from ref charges the same commission (same share
+    # count) and the same dimensionless friction — no lookahead into cost size.
+    led = mk()
+    # ref 100, fill 150 (stale quote resolved 50% away): commission rate-based
+    # on shares so identical; friction is dimensionless on ref_price only.
+    cap = dict(adv_dollars=10_000_000.0, daily_vol=0.01, half_spread=0.0002,
+               extra_slippage=0.0002, max_participation=0.10)
+    f = led.execute(buy_order("SPY", 10, 100.0), fill_price=150.0, **cap)
+    ref_friction = price_impact_cost(10, 100.0, 10_000_000.0, 0.01,
+                                     half_spread=0.0002, extra_slippage=0.0002)
+    assert f.friction_usd == pytest.approx(ref_friction)
+    assert f.commission_usd == pytest.approx(commission(10, 100.0))
