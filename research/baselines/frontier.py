@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from research.baselines.panel import load_panel
-from research.baselines.report import path_metrics
+from research.baselines.report import b0_references, path_metrics
 from research.baselines.runner import DEFAULT_CONFIGS, RunConfig, run_strategy
 from research.controllers.h1_hold import H1Controller
 from research.controllers.h2_budget import H2Controller
@@ -51,6 +51,8 @@ def configs() -> list:
     out = [
         ("B1", DEFAULT_CONFIGS["B1"]),
         ("B2", DEFAULT_CONFIGS["B2"]),
+        ("B3-minvar", DEFAULT_CONFIGS["B3-minvar"]),
+        ("B3-ivvol", DEFAULT_CONFIGS["B3-ivvol"]),
         ("B4", RunConfig(strategy="B4", controller=H1Controller("b-cost-band"))),
     ]
     # H1 arms (a)-(d)
@@ -95,6 +97,10 @@ def main() -> int:
         g = gate_status(m)
         rows.append({"label": label, "metrics": m, "gates": g})
 
+    # B0 bookkeeping references (plan §8; no trades, no costs). Reported for
+    # context, not gate-scored — they are reference indices, not candidates.
+    b0 = b0_references(panel)
+
     # Frontier ordering for the published table: by Sharpe descending.
     ranked = sorted(rows, key=lambda x: (x["metrics"]["sharpe"] or -9), reverse=True)
 
@@ -110,6 +116,14 @@ def main() -> int:
               f"{sh} | {m['maxdd']*100:5.2f}% | {m['turnover_annual_half_turn']:.3f} | "
               f"{r2} | {g2} |")
 
+    # B0 bookkeeping references (no trades, no costs; context not candidates)
+    print()
+    print("| B0 reference | net CAGR | Sharpe | MaxDD |")
+    print("|---|---|---|---|")
+    for name, bm in b0.items():
+        sh = f"{bm['sharpe']:.3f}" if bm["sharpe"] is not None else "  -  "
+        print(f"| {name:<9} | {bm['cagr']*100:5.2f}% | {sh} | {bm['maxdd']*100:5.2f}% |")
+
     passing = [x["label"] for x in rows if x["gates"]["ALL_JOINT"]]
     print()
     print(f"configs replayed: {len(rows)}; passing ALL §1 gates jointly: "
@@ -122,7 +136,7 @@ def main() -> int:
 
     if args.json:
         Path(args.json).write_text(json.dumps(
-            {"end": END, "gates": GATES,
+            {"end": END, "gates": GATES, "b0_references": b0,
              "configs": [{**x} for x in rows]}, indent=1, sort_keys=True))
         print(f"wrote {args.json}")
     return 0

@@ -15,7 +15,8 @@ and locks it with a regression test (`test_frontier.py`) that must
 reconcile with every published per-phase headline.
 
 **Reproduce:** `.venv/bin/python research/baselines/frontier.py`
-(runs all 18 registered development configs through the frozen runner).
+(runs all 20 registered development configs through the frozen runner,
+plus the B0 bookkeeping references).
 
 ## Frontier (all registered development configs, sorted by Sharpe)
 
@@ -29,6 +30,7 @@ path. `gate2` = all five §1 numerical gates hold jointly.
 | A1[d-full] | $294,978 | 5.77% | 0.576 | 22.18% | 0.087 | 0.660 | fail |
 | A3[asymmetric] | $283,529 | 5.56% | 0.562 | 12.16% | 1.630 | 4.601 | fail |
 | A4 (=H3-asym) | $283,529 | 5.56% | 0.562 | 12.16% | 1.630 | 4.601 | fail |
+| B3-minvar | $231,486 | 4.45% | 0.551 | 16.45% | 0.149 | 0.886 | fail |
 | B1 | $320,686 | 6.23% | 0.550 | 24.29% | 0.054 | 0.485 | fail |
 | A2[persistence] | $236,560 | 4.57% | 0.547 | 9.37% | 1.058 | 1.792 | fail |
 | A3[vol-only] | $291,232 | 5.70% | 0.543 | 18.35% | 0.622 | 3.361 | fail |
@@ -39,9 +41,23 @@ path. `gate2` = all five §1 numerical gates hold jointly.
 | A1[b-cost-band] | $284,877 | 5.58% | 0.531 | 21.92% | 0.063 | 0.860 | fail |
 | A3[static] | $284,877 | 5.58% | 0.531 | 21.92% | 0.063 | 0.860 | fail |
 | A2[uniform] | $337,683 | 6.52% | 0.521 | 21.25% | 0.363 | 0.981 | fail |
+| B3-ivvol | $235,896 | 4.55% | 0.519 | 18.46% | 0.094 | 0.881 | fail |
 | A3[symmetric] | $238,353 | 4.61% | 0.462 | 11.80% | 1.819 | 6.155 | fail |
 | B2 | $248,939 | 4.85% | 0.450 | 14.62% | 1.503 | 3.267 | fail |
 | A4-loo-vol | $259,883 | 5.08% | 0.446 | 15.22% | 1.416 | 5.360 | fail |
+
+## B0 bookkeeping references (plan §8; context, not gate candidates)
+
+No trades, no costs — reference indices quoted for horizon context. Sharpe
+is reported as computed (cash/BIL have negative Sharpe against a positive
+risk-free rate; the ratio is uninformative for zero-vol series).
+
+| B0 reference | net CAGR | Sharpe | MaxDD |
+|---|---|---|---|
+| B0-cash | 0.00% | -13.024 | 0.00% |
+| B0-BIL | -0.03% | -1.932 | 1.36% |
+| B0-SPY | 8.82% | 0.451 | 56.47% |
+| B0-6040 | 5.81% | 0.429 | 35.24% |
 
 ## Verdict (constraint retained)
 
