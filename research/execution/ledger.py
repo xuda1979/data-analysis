@@ -96,6 +96,7 @@ class Order:
     session: date        # execution session t+1 (fill session)
     origin: str          # strategy/sleeve id for attribution
     decision_session: date  # session t when the decision was made
+    order_id: int | None = None  # optional broker id; the ledger rejects resubmission
 
     def __post_init__(self):
         if self.side not in ("buy", "sell"):
@@ -106,6 +107,9 @@ class Order:
             raise LedgerError("reference price must be positive")
         if self.session <= self.decision_session:
             raise LedgerError("fill session must be strictly after decision session (no same-day fill)")
+        if self.order_id is not None and (not isinstance(self.order_id, int)
+                                          or self.order_id < 0):
+            raise LedgerError("order_id must be a non-negative int (or None)")
 
 
 @dataclass
@@ -163,6 +167,7 @@ class Ledger:
     turnover_notional_total: float = 0.0  # sum |filled*ref_price| (g numerator, USD)
     whole_shares: bool = True             # IBKR Pro whole-share schedule (plan §6.2)
     participation_breaches: int = 0
+    executed_ids: set = field(default_factory=set)  # broker order ids already seen
 
     def __post_init__(self):
         if self.initial_cash <= 0:
@@ -194,6 +199,14 @@ class Ledger:
         """
         if fill_price <= 0:
             raise LedgerError("fill price must be positive")
+        # duplicate broker order id: reject BEFORE any mutation (plan §9
+        # Operations). Id-less legacy orders (None) are never deduplicated.
+        if order.order_id is not None:
+            if order.order_id in self.executed_ids:
+                raise LedgerError(
+                    f"duplicate order id {order.order_id} ({order.side} "
+                    f"{order.symbol}); refusing to double-fill")
+            self.executed_ids.add(order.order_id)
         self._receive_settlements(order.session)
         pos = self.positions.setdefault(order.symbol, Position())
 

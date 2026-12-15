@@ -16,7 +16,7 @@ from research.baselines.metrics import compute_metrics
 from research.baselines.panel import Panel, load_panel, trailing_adv
 from research.baselines.report import (b0_references, fold_table,
                                        path_metrics, run_report)
-from research.baselines.runner import (DEFAULT_CONFIGS, DayRecord,
+from research.baselines.runner import (DEFAULT_CONFIGS, DayRecord, RunConfig,
                                        _decision_orders, run_strategy)
 from research.baselines import strategies as strat
 
@@ -531,3 +531,86 @@ def test_structural_data_hole_fails_closed(tmp_path, monkeypatch):
     msg = str(ei.value)
     assert "GLD" in msg and "missing 1 common sessions" in msg
     assert "refusing to fabricate bars" in msg
+
+
+def test_interrupted_null_bar_fails_closed(tmp_path, monkeypatch):
+    """Plan §9 Operations: an interrupted session (null open/close bar in an
+    otherwise present snapshot) must abort, never feed None into a fill or a
+    close mark. The real panel has zero null bars (verified), so the guard
+    never trips on live data."""
+    import json
+    from research.baselines import panel as panel_mod
+    sessions = ["2020-01-02", "2020-01-03", "2020-01-06"]
+    monkeypatch.setattr(panel_mod, "PANEL_DIR", tmp_path)
+    for sym in panel_mod.UNIVERSE:
+        bars = [{"record_id": s, "data": {"open": 100.0, "close": 100.0, "volume": 1e6}}
+                for s in sessions]
+        if sym == "GLD":
+            # interrupted session: 2020-01-03 bar exists but has no close
+            bars[1]["data"]["close"] = None
+        snap = {"bars": bars, "dividends": [], "splits": []}
+        (tmp_path / f"{sym}.json").write_text(json.dumps(snap))
+    (tmp_path / "DGS3MO.csv").write_text("observation_date,DGS3MO\n2020-01-02,1.5\n")
+    with pytest.raises(ValueError) as ei:
+        panel_mod.load_panel(start="2020-01-02", end="2020-01-06")
+    msg = str(ei.value)
+    assert "GLD" in msg and "2020-01-03" in msg
+    assert "refusing to fabricate" in msg
+
+
+def test_holiday_in_settlement_wait_buy_lands_first_session_at_or_after():
+    """Plan §9 Operations: holidays. The settlement wait compares CALENDAR
+    dates and skips non-session days (market holidays AND weekends): a
+    rotation's sell fills at t+1, and the buy waits to the FIRST session at/after
+    the sells' settlement date — never filling on a holiday, never one session
+    early, never one session late. Two deterministic scenarios: (1) a mid-week
+    holiday (Wed 2020-01-08) between sell Tue 01-07 and its T+2 settlement date
+    (Thu 01-09): the buy lands Thu 01-09 (the settlement-date session);
+    (2) a Friday sell whose T+2 settlement date is Sunday (01-12): the buy lands
+    on the next real session, Mon 01-13."""
+    import datetime as _dt
+    from research.execution.ledger import Ledger, Position
+
+    days = []
+    d = _dt.date(2019, 12, 16)
+    while d <= _dt.date(2020, 1, 17):
+        if d.weekday() < 5 and d not in (_dt.date(2019, 12, 25),
+                                         _dt.date(2020, 1, 1),
+                                         _dt.date(2020, 1, 8)):
+            days.append(d.isoformat())
+        d += _dt.timedelta(days=1)
+    n = len(days)
+    syms = ["SPY", "VEA"]
+    closes = {s: [100.0 + 0.05 * i for i in range(n)] for s in syms}
+    opens = {s: [c * 1.001 for c in closes[s]] for s in syms}
+    panel = make_panel(days, closes, opens=opens)
+    cfg = RunConfig(strategy="B1", reserve="cash", liquidate_at_end=False)
+
+    # hold 500 SPY, target 100% VEA at the decision session: clean rotation
+    led = Ledger(initial_cash=50_000.0)
+    led.positions["SPY"] = Position()
+    led.positions["SPY"].add(500, 100.0)
+
+    # scenario 1: decision Mon 01-06 -> sell Tue 01-07 (t+1); Wed 01-08 is a
+    # holiday, so the first real session at/after the T+2 settlement date
+    # (Thu 01-09) IS 01-09: the buy must land there.
+    sells, buys = _decision_orders(led, panel, panel.idx("2020-01-06"),
+                                   {"VEA": 1.0}, cfg, [])
+    assert any(o.side == "sell" and o.session.isoformat() == "2020-01-07"
+               for o in sells)
+    assert buys, "expected a rotation buy"
+    assert {o.session.isoformat() for o in buys} == {"2020-01-09"}, buys
+    assert "2020-01-08" not in panel.sessions  # the holiday has no session at all
+
+    # scenario 2: decision Thu 01-09 -> sell Fri 01-10 (t+1); T+2 settlement
+    # date is Sun 01-12 (not a session) -> first real session is Mon 01-13.
+    # ledger now holds only SPY again (reset), priced through 01-17.
+    led2 = Ledger(initial_cash=50_000.0)
+    led2.positions["SPY"] = Position()
+    led2.positions["SPY"].add(500, 100.0)
+    sells2, buys2 = _decision_orders(led2, panel, panel.idx("2020-01-09"),
+                                     {"VEA": 1.0}, cfg, [])
+    assert any(o.side == "sell" and o.session.isoformat() == "2020-01-10"
+               for o in sells2)
+    assert buys2, "expected a rotation buy"
+    assert {o.session.isoformat() for o in buys2} == {"2020-01-13"}, buys2

@@ -400,3 +400,71 @@ def test_stale_quote_cost_uses_reference_price_not_fill_price():
                                      half_spread=0.0002, extra_slippage=0.0002)
     assert f.friction_usd == pytest.approx(ref_friction)
     assert f.commission_usd == pytest.approx(commission(10, 100.0))
+
+
+def test_duplicate_order_id_rejected_before_any_mutation():
+    # §9 Operations: duplicate order IDs. Re-submitting the same broker order
+    # id must raise BEFORE any ledger mutation — no double fill, no double
+    # cost, no cash movement, requested id already registered.
+    led = mk()
+    oid = 701
+    first = buy_order("SPY", 100, 100.0, origin="test")
+    first.order_id = oid
+    f1 = led.execute(first, fill_price=100.0, **COST)
+    assert f1.status == "filled" and oid in led.executed_ids
+    cash_before = led.settled_cash
+    pos_before = led.positions["SPY"].shares
+    fills_before = len(led.fills)
+    re = buy_order("SPY", 300, 100.0, origin="test")
+    re.order_id = oid  # same id, bigger size: still a duplicate
+    with pytest.raises(LedgerError) as ei:
+        led.execute(re, fill_price=100.0, **COST)
+    assert "duplicate order id 701" in str(ei.value)
+    assert led.settled_cash == pytest.approx(cash_before)
+    assert led.positions["SPY"].shares == pytest.approx(pos_before)
+    assert len(led.fills) == fills_before
+    assert oid in led.executed_ids
+
+
+def test_distinct_order_ids_and_none_id_legacy_execute():
+    # Distinct ids fill independently; id-less (None) legacy orders are never
+    # deduplicated — past callers kept exact double-buy semantics.
+    led = mk()
+    a = buy_order("SPY", 10, 100.0, origin="test")
+    a.order_id = 1
+    b = buy_order("SPY", 10, 100.0, origin="test")
+    b.order_id = 2
+    c = buy_order("SPY", 10, 100.0, origin="test")
+    c.order_id = 3
+    for o in (a, b, c):
+        led.execute(o, fill_price=100.0, **COST)
+    assert led.positions["SPY"].shares == pytest.approx(30.0)
+    legacy1 = buy_order("TLT", 10, 90.0, origin="test")
+    legacy2 = buy_order("TLT", 10, 90.0, origin="test")
+    led.execute(legacy1, fill_price=90.0, **COST)
+    led.execute(legacy2, fill_price=90.0, **COST)
+    assert led.positions["TLT"].shares == pytest.approx(20.0)
+    led.assert_invariants({"SPY": 100.0, "TLT": 90.0})
+
+
+def test_weekend_gap_settlement_spendable_only_on_next_session():
+    # §9 Operations: holidays/weekend gaps in settlement. A Friday sell under
+    # T+1 settles on the Saturday date; the ledger turns the receivable
+    # spendable only when a session's execute() pulls settlements (the runner
+    # never touches the ledger on weekend dates). The Monday buy therefore
+    # spends the proceeds exactly at the first real session.
+    led = mk()
+    fri = date(2026, 1, 9)    # Friday
+    mon = date(2026, 1, 12)   # next session (T+1 settles 1/10, a Saturday)
+    led.execute(buy_order("SPY", 100, 100.0, session=fri), fill_price=100.0, **COST)
+    led.execute(sell_order("SPY", 100, 100.0, session=fri), fill_price=100.0, **COST)
+    # receivable dated Sat 1/10: unsettled until a session pulls it
+    assert sum(led.unsettled_proceeds.values()) > 0.0
+    cash_reserved = led.settled_cash
+    # the Monday buy exceeds cash_reserved alone, so it is spendable only if
+    # execute() pulled the weekend receivable (else cash reject/partial).
+    f = led.execute(buy_order("TLT", 1000, 90.0, session=mon), fill_price=90.0, **COST)
+    assert f.status == "filled" and f.shares_filled == pytest.approx(1000.0)
+    assert f.notional + f.commission_usd + f.friction_usd > cash_reserved
+    assert led.unsettled_proceeds == {}
+    led.assert_invariants({"SPY": 100.0, "TLT": 90.0})

@@ -89,6 +89,13 @@ def load_panel(start: str = "2007-07-26", end: str = "2026-11-03") -> Panel:
         o, c, v = [], [], []
         for s in sessions:
             d = bars[s]
+            # interrupted session: an empty/null bar (holiday dropped from one
+            # symbol's snapshot, partial egress outage) must fail closed, never
+            # feed None opens/closes into fills or marks (plan §9 Operations).
+            if d["open"] is None or d["close"] is None:
+                raise ValueError(
+                    f"{sym} null {'open' if d['open'] is None else 'close'} bar at "
+                    f"{s}; refusing to fabricate a fill/mark for an interrupted session")
             o.append(d["open"])
             c.append(d["close"])
             v.append(float(d["volume"]) if d["volume"] is not None else 0.0)

@@ -167,4 +167,8 @@ decision-to-fill gaps (sells ≥ t+1, buys ≥ t+2), the 2020-02-03 rotation
 case (sell t+1, buy at the settlement session, nothing at t+2's open),
 beyond-window orders expire unfilled with warnings (never fire early),
 buys dropped when no fill session remains, and ex-date dividend semantics
-(sell at ex-date open receives; buy at ex-date open does not).
+(sell at ex-date open receives; buy at ex-date open does not). §9 Operations
+additions: an interrupted session (null open/close bar) fails closed instead
+of feeding None into fills/marks; a mid-week market holiday inside a
+rotation's settlement wait pushes the buy to the first real session at/after
+the settlement date (never the holiday, never one session early).
