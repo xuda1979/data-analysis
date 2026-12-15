@@ -115,3 +115,11 @@ scorecard key reads per-session hash. Full suite: 111 passed
   blocked (HTTP 403, query1/query2, browser UA; matches DISCOVERY
   §2/§9 record)**, so post-11-03 session accrual stays blocked at the
   provider until egress for the P1 source is restored.
+- **2026-12-15 (repair) — DGS3MO refresh corrected.** Review of the initial
+  refresh found it silently dropped 212 blank-value holiday rows (the
+  on-disk file carries an empty value on non-observation dates; FRED omits
+  those dates entirely). The original bytes were restored and only the
+  27-row value tail re-appended. Session-input hashes are verified
+  **identical** before/after (blank rows never enter the loader's rf
+  sequence), so the committed 2026-11-03 correction rows remain valid
+  against the final file.
