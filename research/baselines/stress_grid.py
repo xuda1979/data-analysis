@@ -14,9 +14,10 @@ reference paths:
     base run (plan §6.3)
   - nearby rebalance parameter: B1 band 0.03 / 0.08 ("rebalance dates and
     nearby parameters", plan §7 line 515)
-  - execution delay: +1 session on every order's fill (RunConfig.execution_delay=1;
-    sells t+2, buys post-settlement+1) -- the §6.3/§8 item-3 "delay" cell, a
-    genuine lag (not a relabel) that must not reverse the economics
+  - execution miss: §6.3 "25% of orders miss first eligible session under a
+    seeded rule independent of returns" (miss_rate=0.25, miss_seed fixed;
+    a missed order fills the NEXT session, and a missed sell pushes its
+    buys' settlement anchor later so buys stay settled-cash funded)
   - provider disagreement/restatement: the §8 item-3 "provider" cell. A real
     restatement rewrites corporate-action history, so the cell perturbs only
     the dividend table (bars/volume/rf untouched) by a +/-10% band on every
@@ -67,6 +68,9 @@ def cells() -> dict:
         "band-0.03": dict(band=0.03),
         "band-0.08": dict(band=0.08),
         "delay-1": dict(execution_delay=1),
+        # §6.3 execution stress: 25% of orders miss their first eligible fill
+        # session under a seeded rule independent of returns (fill next session).
+        "miss-25": dict(miss_rate=0.25, miss_seed=7),
         # §8 item-3 "provider": +/-10% dividend-history disagreement band.
         "provider-div-low": dict(dividends_scale=0.90),
         "provider-div-high": dict(dividends_scale=1.10),
@@ -81,7 +85,9 @@ def _apply(cfg: RunConfig, overrides: dict) -> RunConfig:
                                                        cfg.commission_multiplier),
                    volume_scale=overrides.get("volume_scale", 1.0),
                    volatility_scale=overrides.get("volatility_scale", 1.0),
-                   execution_delay=overrides.get("execution_delay", 0))
+                   execution_delay=overrides.get("execution_delay", 0),
+                   miss_rate=overrides.get("miss_rate", 0.0),
+                   miss_seed=overrides.get("miss_seed", 0))
 
 
 def _perturb_panel(panel, overrides: dict):

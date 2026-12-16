@@ -43,6 +43,7 @@ All pre-T0 outer intervals are retrospective development diagnostics
 """
 from __future__ import annotations
 
+import hashlib
 import math
 from dataclasses import dataclass, field
 from datetime import date
@@ -72,6 +73,11 @@ class RunConfig:
     execution_delay: int = 0         # §6.3 stress: shift each order's fill session
     #                                  later by this many sessions (0 = frozen
     #                                  semantics; sells at t+1, buys post-settle)
+    miss_rate: float = 0.0           # §6.3 stress: fraction of orders that miss
+    #                                  their FIRST eligible fill session under a
+    #                                  seeded rule independent of returns (they
+    #                                  fill the session after; 0 = none miss)
+    miss_seed: int = 0               # seed for the deterministic miss rule
 
 
 DEFAULT_CONFIGS = {
@@ -169,6 +175,30 @@ def _execute_at_open(ledger: Ledger, panel: Panel, orders: list, i: int,
     return pretrade_nav
 
 
+def _misses(config: RunConfig, side: str, symbol: str,
+            decision_iso: str, fill_iso: str) -> bool:
+    """§6.3 execution stress: '25% of orders miss first eligible session under
+    a seeded rule independent of returns'. Deterministic hash of (seed,
+    strategy, side, symbol, decision, fill session) -> uniform draw; no price
+    or return enters, so the rule cannot leak information about outcomes.
+    A missed order refills at the NEXT session."""
+    if config.miss_rate <= 0:
+        return False
+    key = (f"{config.miss_seed}|{config.strategy}|{side}|{symbol}|"
+           f"{decision_iso}|{fill_iso}").encode()
+    u = int.from_bytes(hashlib.sha256(key).digest()[:8], "big") / 2 ** 64
+    return u < config.miss_rate
+
+
+def _session_after(panel: Panel, iso: str) -> str | None:
+    """ISO of the next panel session after `iso`, or None at the tail."""
+    try:
+        j = panel.sessions.index(iso)
+    except ValueError:
+        return None
+    return panel.sessions[j + 1] if j + 1 < len(panel.sessions) else None
+
+
 def _decision_orders(ledger: Ledger, panel: Panel, i: int, targets: dict,
                      config: RunConfig, warnings: list) -> tuple:
     """Split a decision into (sell_orders for t+1, buy_orders for t+2), from
@@ -245,38 +275,75 @@ def _decision_orders(ledger: Ledger, panel: Panel, i: int, targets: dict,
             continue
         deltas.append((sym, d, shares))
 
-    # buy session: first session at/after the sells' settlement (regime-aware;
-    # plan §3.1 "a rotation may require waiting for sales to settle"). T+2
-    # (pre-2024-05-28): a t+1 sell settles t+3 calendar -> buys at t+3. T+1
-    # (from 2024-05-28): settles t+2 calendar -> buys at t+2. Buys funded by
-    # already-settled cash are unaffected (they wait with the rotation). The
-    # §6.3 execution delay shifts the buy floor and the settlement anchor
-    # together (k starts one session after the delayed sell_s).
-    k = i + 2 + delay
-    if any(d < 0 for _, d, _ in deltas):
-        settle = settlement_days(sell_s)
-        while k < n and date.fromisoformat(panel.sessions[k]).toordinal() \
-                < sell_s.toordinal() + settle:
-            k += 1
-    buy_s = date.fromisoformat(panel.sessions[k]) if k < n else None
+    dec_iso = panel.sessions[i]
 
-    # pass 2: build orders
-    if buy_s is None and any(dd > 0 for _, dd, _ in deltas):
-        warnings.append(f"{panel.sessions[i]} buys dropped: no fill session "
-                        f"remains in the panel after the settlement wait")
+    def _fill_session(first) -> "date | None":
+        """First eligible fill session -> itself, unless the §6.3 seeded-miss
+        rule (independent of returns) defers this order one session later."""
+        if first is None:
+            return None
+        if _misses(config, side_tag, sym, dec_iso, first.isoformat()):
+            nxt = _session_after(panel, first.isoformat())
+            return date.fromisoformat(nxt) if nxt else None
+        return first
+
+    # pass 2a: sells (fill at t+1+delay, or one session later if the order
+    # misses its first eligible session). Collect actual sell fill dates so the
+    # buys anchor on the REAL settlement, not the planned one.
+    sell_fills = []
     for sym, d, shares in deltas:
         if d < 0:
             held = ledger.positions.get(sym)
             if not held or held.shares < 1:
                 continue
             shares = min(shares, math.floor(held.shares))
+            side_tag = "sell"
+            fill = _fill_session(sell_s)
+            if fill is None:
+                warnings.append(f"{dec_iso} sell {sym} dropped: missed its "
+                                f"first eligible session and no later session "
+                                f"remains")
+                continue
+            sell_fills.append(fill)
             sells.append(Order(sym, "sell", float(shares), marks[sym],
-                               sell_s, config.strategy, dec))
-        else:
+                               fill, config.strategy, dec))
+
+    # buy session: first session at/after the sells' settlement (regime-aware;
+    # plan §3.1 "a rotation may require waiting for sales to settle"). T+2
+    # (pre-2024-05-28): a t+1 sell settles t+3 calendar -> buys at t+3. T+1
+    # (from 2024-05-28): settles t+2 calendar -> buys at t+2. Buys funded by
+    # already-settled cash are unaffected (they wait with the rotation). The
+    # §6.3 execution delay shifts the buy floor and the settlement anchor
+    # together (k starts one session after the delayed sell_s). A missed sell
+    # fills a session later, so the anchor follows the LATEST actual sell fill
+    # -- buys stay funded by settled cash, never a same-rotation sale.
+    anchor = max(sell_fills) if sell_fills else sell_s
+    k = i + 2 + delay
+    if any(d < 0 for _, d, _ in deltas) and sell_fills:
+        settle = settlement_days(anchor)
+        while k < n and date.fromisoformat(panel.sessions[k]).toordinal() \
+                < anchor.toordinal() + settle:
+            k += 1
+    buy_s = date.fromisoformat(panel.sessions[k]) if k < n else None
+
+    # pass 2b: buys (fill at the settlement session, or one session later if
+    # the order misses its first eligible session).
+    if buy_s is None and any(dd > 0 for _, dd, _ in deltas):
+        warnings.append(f"{dec_iso} buys dropped: no fill session "
+                        f"remains in the panel after the settlement wait")
+    for sym, d, shares in deltas:
+        if d >= 0:
             if buy_s is None:
                 continue
+            side_tag = "buy"
+            fill = _fill_session(buy_s)
+            if fill is None:
+                warnings.append(f"{dec_iso} buy {sym} dropped: missed its "
+                                f"first eligible session and no later session "
+                                f"remains")
+                continue
             buys.append(Order(sym, "buy", float(shares), marks[sym],
-                              buy_s, config.strategy, dec))
+                              fill, config.strategy, dec))
     return sells, buys
 
 

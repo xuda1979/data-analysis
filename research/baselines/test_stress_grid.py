@@ -17,6 +17,9 @@ Recomputes the §6.3 stress grid on the reference paths B1/B4 and asserts:
   reversing the economic conclusion (§7 "nearby parameters");
 - the execution-delay cell genuinely shifts fills and does not reverse (§8
   item 3 "delay");
+- the seeded-miss cell defers 25% of orders one session under a
+  return-independent seeded rule, genuinely changes NAV, and does not reverse
+  the economics (§6.3 execution stress);
 - the provider-divergence cells perturb only the in-window dividend history
   by a +/-10% band; both directions are genuine and keep the base Sharpe
   neighbourhood (§8 item 3 "provider"), with the full-omission extreme locked
@@ -167,6 +170,22 @@ def test_execution_delay_cell_is_genuine_and_does_not_reverse(grid, path):
     # economics hold: positive CAGR and Sharpe within a rounding neighbourhood
     assert d1["cagr"] > 0.0
     assert d1["sharpe"] > 0.0 and abs(d1["sharpe"] - base["sharpe"]) < 0.10
+
+
+@pytest.mark.parametrize("path", ["B1", "B4"])
+def test_seeded_miss_cell_is_genuine_and_does_not_reverse(grid, path):
+    """§6.3 execution stress: '25% of orders miss first eligible session under
+    a seeded rule independent of returns'. The miss-25 cell genuinely defers
+    fills (NAV differs from base — not a relabel), completes with zero
+    failures, and keeps the base Sharpe neighbourhood rather than reversing
+    the economic conclusion."""
+    base = grid["base"][path]
+    m = grid["miss-25"][path]
+    assert not math.isclose(m["nav_end"], base["nav_end"], rel_tol=1e-5)
+    assert m["failed"] == 0
+    assert m["cagr"] > 0.0
+    assert abs(m["sharpe"] - base["sharpe"]) < 0.10, \
+        f"{path} miss-25 Sharpe {m['sharpe']} vs base {base['sharpe']}"
 
 
 @pytest.mark.parametrize("path", ["B1", "B4"])
