@@ -48,6 +48,73 @@ PUBLISHED_NAV = {
 }
 
 
+def test_fold_calendar_matches_plan_seven_design():
+    """§7 "Chronological design" item 1: initial 36-month training window,
+    following 12-month inner validation then 12-month outer evaluation,
+    rolling forward annually on expanding train. The artifact tests only
+    check artifact == live replay, so a silent change to the calendar
+    geometry would pass them; this locks the *structure* to the plan:
+
+      * fold 0 train ends ~36 months past the panel's first session;
+      * inner starts where train ends and spans ~12 months; outer starts
+        where inner ends and spans ~12 months (contiguous windows);
+      * each fold rolls exactly 12 months (fold k+1 train_end = fold k + 12m),
+        so outer intervals never overlap and the train only expands."""
+    from datetime import date
+    panel = load_panel(end=END)
+    folds = build_folds(panel)
+    assert len(folds) >= 3, "need >=3 annual outer folds (plan §7 minimum)"
+    anchor = date.fromisoformat(panel.sessions[0])
+
+    def months_between(a_iso, b_iso):
+        a, b = date.fromisoformat(a_iso), date.fromisoformat(b_iso)
+        return (b.year - a.year) * 12 + (b.month - a.month)
+
+    # fold 0: 36m of expanding train before the first inner window
+    f0 = folds[0]
+    assert 36 <= months_between(anchor.isoformat(), f0.inner[0]) <= 37, \
+        f"fold 0 train is {months_between(anchor.isoformat(), f0.inner[0])}m, want ~36"
+
+    prev_outer_end = None
+    for f in folds:
+        # contiguous train -> inner -> outer. inner windows are stored as
+        # raw ISO calendar dates while train_end is snapped to the first
+        # trading session on/after that date, so they coincide except when
+        # the calendar date is a weekend/holiday (<= a few days apart).
+        ti, te = date.fromisoformat(f.inner[0]), date.fromisoformat(f.train_end)
+        assert 0 <= (te - ti).days <= 5, \
+            f"fold {f.k}: train_end {f.train_end} not the first session on/after inner start {f.inner[0]}"
+        assert f.outer[0] >= f.inner[1], f"fold {f.k}: outer overlaps inner"
+        # inner and outer each span ~12 months (the final fold's outer is
+        # legitimately truncated at the panel edge, disclosed not skipped)
+        assert 11 <= months_between(f.inner[0], f.inner[1]) <= 12, \
+            f"fold {f.k}: inner span {months_between(*f.inner)}m != ~12"
+        if not f.partial:
+            assert 9 <= months_between(f.outer[0], f.outer[1]) <= 12, \
+                f"fold {f.k}: outer span {months_between(*f.outer)}m != ~12"
+        # outer windows roll forward: the next starts at the prior's end
+        # session (same annual date when a trading day, else the first
+        # session after). Inclusive endpoints mean consecutive windows may
+        # SHARE the single boundary date — documented, not a backward
+        # overlap; assert the start never precedes the prior end.
+        if prev_outer_end is not None:
+            assert f.outer[0] >= prev_outer_end, \
+                f"fold {f.k}: outer start {f.outer[0]} precedes prior end {prev_outer_end}"
+        prev_outer_end = f.outer[1]
+
+    # annual roll on expanding train: each train_end is ~12m after the prior
+    for a, b in zip(folds, folds[1:]):
+        assert 11 <= months_between(a.train_end, b.train_end) <= 13, \
+            f"folds {a.k}->{b.k}: train_end rolled {months_between(a.train_end, b.train_end)}m != ~12"
+        # outer windows are one calendar year apart (annual roll)
+        assert 11 <= months_between(a.outer[0], b.outer[0]) <= 13, \
+            f"folds {a.k}->{b.k}: outer start rolled {months_between(a.outer[0], b.outer[0])}m != ~12"
+
+    # only the final fold may be partial (panel-edge truncation, §7.4)
+    assert all(not f.partial for f in folds[:-1]), "a non-final fold is partial"
+    assert folds[-1].partial, "the last fold should be the truncated one"
+
+
 @pytest.fixture(scope="module")
 def artifact():
     return json.loads(ARTIFACT.read_text())
