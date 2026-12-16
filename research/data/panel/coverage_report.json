@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-15T21:49:00.906187+00:00",
+ "fetched_at": "2026-12-16T05:37:48.429197+00:00",
  "symbols": {
   "SPY": {
    "status": "OK",
@@ -10,7 +10,7 @@
    "last": "2026-12-15",
    "gaps_over_10d": 0,
    "largest_gaps": [],
-   "null_closes": 0
+   "null_closes": 1
   },
   "VEA": {
    "status": "OK",
@@ -21,7 +21,7 @@
    "last": "2026-12-15",
    "gaps_over_10d": 0,
    "largest_gaps": [],
-   "null_closes": 0
+   "null_closes": 1
   },
   "VWO": {
    "status": "OK",
@@ -32,7 +32,7 @@
    "last": "2026-12-15",
    "gaps_over_10d": 0,
    "largest_gaps": [],
-   "null_closes": 0
+   "null_closes": 1
   },
   "IEF": {
    "status": "OK",
@@ -43,7 +43,7 @@
    "last": "2026-12-15",
    "gaps_over_10d": 0,
    "largest_gaps": [],
-   "null_closes": 0
+   "null_closes": 1
   },
   "TLT": {
    "status": "OK",
@@ -54,7 +54,7 @@
    "last": "2026-12-15",
    "gaps_over_10d": 0,
    "largest_gaps": [],
-   "null_closes": 0
+   "null_closes": 1
   },
   "TIP": {
    "status": "OK",
@@ -65,7 +65,7 @@
    "last": "2026-12-15",
    "gaps_over_10d": 0,
    "largest_gaps": [],
-   "null_closes": 0
+   "null_closes": 1
   },
   "GLD": {
    "status": "OK",
@@ -76,7 +76,7 @@
    "last": "2026-12-15",
    "gaps_over_10d": 0,
    "largest_gaps": [],
-   "null_closes": 0
+   "null_closes": 1
   },
   "BIL": {
    "status": "OK",
@@ -87,7 +87,7 @@
    "last": "2026-12-15",
    "gaps_over_10d": 0,
    "largest_gaps": [],
-   "null_closes": 0
+   "null_closes": 1
   }
  },
  "cross_check": {
@@ -112,14 +112,14 @@
  },
  "failures": [],
  "manifest": {
-  "research/data/panel/SPY.json": "69370191759cb3bda9000f411ad5ca477e2739fa6398783319acc76e821ad003",
-  "research/data/panel/VEA.json": "cfe75f1a60593332cad0708554307eb07e81c8effa85c77a691ac7b267372ed0",
-  "research/data/panel/VWO.json": "ac9682e04e8e905a7f3b72c72aa4e9183ea98d207ed9c9fc5fefcd0cc1b84c8b",
-  "research/data/panel/IEF.json": "eede85aa7cbc4d0295d78f8ec569ae6b63f2af132fd615116b102e5dba63cbc0",
-  "research/data/panel/TLT.json": "41fa5603c8980739ebe0c9e1a98a26c63104b1d21a17d5656d9e2ea3e2f4b689",
-  "research/data/panel/TIP.json": "24799ea943d5f14b7388966da38b408d648511b79f09c981a16454f7ef8d2483",
-  "research/data/panel/GLD.json": "acf08d855d58a39c7fca74050b8c2b72d26884ffab5157c15dcfdea149be4590",
-  "research/data/panel/BIL.json": "6f259652a2c94dce34dacc5194c22f9f4a5e5442c29ba233e26646cb6b32d2af"
+  "research/data/panel/SPY.json": "d73407913cffe6b884e6f5d932fbc71b13949f957c3d0f9e0f2d1f069b6b394d",
+  "research/data/panel/VEA.json": "a43d5466664575e263434ca5cace526e40a05c89f75a958c086af0097ef1051a",
+  "research/data/panel/VWO.json": "f3f94cbcfd9f87b5a5696ec8362ab827ec3b53bd5b91a46674f9eb162003a2e3",
+  "research/data/panel/IEF.json": "35a95187b1254acc04f67269be9f336577d847c930ec446fb7cbc2778dd6922e",
+  "research/data/panel/TLT.json": "0e09174a019ae1569a1d199aec6717c696a0a92f400e2a6eb2d38b4797b517dd",
+  "research/data/panel/TIP.json": "24d9140f20945d24934d2b279ac56b6643456bd6a783b69e09e6aea11d9e29ad",
+  "research/data/panel/GLD.json": "14b12f360b4b452627ebe31899ee67749e3a647bef42d30022fa15ca85c29abb",
+  "research/data/panel/BIL.json": "ae7ac03299fed159691588729f1f925b73e0e86c2c61cfb5250a685bc4e0a4cd"
  },
  "window": [
   "2000-01-01",
