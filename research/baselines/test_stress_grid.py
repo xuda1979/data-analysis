@@ -36,7 +36,9 @@ sys.path.insert(0, str(ROOT))
 from research.baselines.panel import load_panel
 from research.baselines.stress_grid import cells, run_cell
 
-PUBLISHED_NAV = {"B1": 320686, "B4": 284877}   # P3/P6 records, $1 tolerance
+# 2026-12-15 provider dividend restatement on BIL/IEF/TIP/TLT: locks re-pinned
+# to the restated replay (see test_frontier.py addendum).
+PUBLISHED_NAV = {"B1": 321286, "B4": 285330}   # P3/P6 records, $1 tolerance
 
 
 @pytest.fixture(scope="module")

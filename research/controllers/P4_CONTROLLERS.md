@@ -77,17 +77,17 @@ Whole-path results (2007-07-26 → 2026-11-03, $100k start, all-in costs):
 
 | arm | NAV end | net CAGR | Sharpe | MaxDD | ann. half-turn | roll-252 max | trades |
 |---|---|---|---|---|---|---|---|
-| (a) monthly | $316,328 | 6.16% | 0.655 | 11.88% | 2.260 | 4.820 | 633 |
-| (b) cost-band | $284,877 | 5.58% | 0.531 | 21.92% | 0.063 | 0.860 | 236 |
-| (c) error-band | $292,673 | 5.73% | 0.603 | 21.74% | 0.084 | 0.863 | 90 |
-| (d) full | $294,978 | 5.77% | 0.576 | 22.18% | 0.087 | 0.660 | 61 |
+| (a) monthly | $317,096 | 6.17% | 0.657 | 11.88% | 2.260 | 4.820 | 633 |
+| (b) cost-band | $285,330 | 5.59% | 0.532 | 21.92% | 0.063 | 0.860 | 236 |
+| (c) error-band | $293,102 | 5.74% | 0.604 | 21.74% | 0.084 | 0.863 | 90 |
+| (d) full | $295,369 | 5.78% | 0.577 | 22.18% | 0.087 | 0.660 | 61 |
 
 ### Pre-registered ablation verdict (d) vs (b) — plan §5 H1
 
 | margin | required | observed | verdict |
 |---|---|---|---|
-| half-turn reduction | ≥ 20% | **+39.3%** (0.063 → 0.087) | **refuted** |
-| net CAGR loss | ≤ 0.5pp | +0.19pp (5.58% → 5.77%) | supported |
+| half-turn reduction | ≥ 20% | **+39.2%** (0.063 → 0.087) | **refuted** |
+| net CAGR loss | ≤ 0.5pp | +0.19pp (5.59% → 5.78%) | supported |
 | MaxDD worsening | ≤ 1pp | +0.26pp (21.92% → 22.18%) | supported |
 
 Per-fold medians (16 development folds): half-turn −3.4% (7/16 folds
@@ -100,7 +100,7 @@ admits MORE de-risking trades than (b)'s pure benefit>cost gate. Negative
 result recorded; H1's added complexity is not justified on this window.
 
 Honest headline: **plain monthly trading (a) dominates every threshold arm
-on Sharpe (0.655 vs 0.53–0.60) and MaxDD (11.88% vs 21.7–22.2%)** at the
+on Sharpe (0.657 vs 0.53–0.60) and MaxDD (11.88% vs 21.7–22.2%)** at the
 cost of 25–35x the turnover (2.260 vs 0.06–0.09 half-turn). The admission
 rules do not distinguish good from bad trend trades on this window; their
 main effect is to hold ~82% risky through 2022 (troughs: (b) 2022-10-20 at
@@ -145,19 +145,19 @@ Whole-path results (2007-07-26 → 2026-11-03, $100k start, all-in costs):
 
 | arm | NAV end | net CAGR | Sharpe | MaxDD | ann. half-turn | roll-252 max | trades | median FIFO hold |
 |---|---|---|---|---|---|---|---|---|
-| uniform | $337,683 | 6.52% | 0.521 | 21.25% | 0.363 | 0.981 | 231 | 547d |
-| fixed-bands | $284,862 | 5.58% | 0.531 | 21.93% | 0.063 | 0.860 | 234 | 274d |
-| persistence | $236,560 | 4.57% | 0.547 | 9.37% | 1.058 | 1.792 | 303 | 306d |
+| uniform | $338,207 | 6.53% | 0.521 | 21.25% | 0.363 | 0.981 | 231 | 547d |
+| fixed-bands | $285,316 | 5.59% | 0.532 | 21.93% | 0.063 | 0.860 | 234 | 274d |
+| persistence | $237,278 | 4.58% | 0.549 | 9.37% | 1.058 | 1.792 | 303 | 306d |
 
 Ablation reading (plan §5 H2: "compare equal turnover budgets with uniform
 monthly spending, fixed bands, and persistence-based spending"):
 
-- **uniform** achieves the highest net CAGR (6.52%) — spending the budget
+- **uniform** achieves the highest net CAGR (6.53%) — spending the budget
   on the highest-expected-benefit trades each month regardless of costs
   beat every cost-aware rule on this window.
 - **persistence** achieves the lowest MaxDD (9.37%, the only arm under
   the 15% gate) — its risk-mandated exits de-risk when trends flip — but
-  pays for it with the lowest CAGR (4.57%) and breaching the
+  pays for it with the lowest CAGR (4.58%) and breaching the
   rolling-252 turnover gate (1.792 > 1.5): risk exits spend real turnover
   the budget cannot refuse.
 - **fixed-bands** matches H1(b) identically by construction (same gate,

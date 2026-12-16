@@ -40,10 +40,10 @@ Whole-path (2007-07-26 → 2026-11-03, $100k start, all-in costs):
 
 | arm | NAV end | net CAGR | Sharpe | MaxDD | ann. half-turn | roll-252 max | trades | monitor fires |
 |---|---|---|---|---|---|---|---|---|
-| static (= B4) | $284,877 | 5.58% | 0.531 | 21.92% | 0.063 | 0.860 | 236 | 0 |
-| vol-only | $291,232 | 5.70% | 0.543 | 18.35% | 0.622 | 3.361 | 574 | 45 |
-| symmetric | $238,353 | 4.61% | 0.462 | 11.80% | 1.819 | 6.155 | 838 | 68 |
-| asymmetric | $283,529 | 5.56% | 0.562 | 12.16% | 1.630 | 4.601 | 784 | 60 |
+| static (= B4) | $285,330 | 5.59% | 0.532 | 21.92% | 0.063 | 0.860 | 236 | 0 |
+| vol-only | $291,769 | 5.71% | 0.544 | 18.35% | 0.622 | 3.361 | 574 | 45 |
+| symmetric | $238,926 | 4.62% | 0.464 | 11.80% | 1.819 | 6.155 | 838 | 68 |
+| asymmetric | $284,223 | 5.57% | 0.564 | 12.16% | 1.630 | 4.601 | 784 | 60 |
 
 2020/2022 slices (risk episodes, plan §5 H3 "including 2020 and 2022"):
 
@@ -61,7 +61,7 @@ the monitor trims the depth of drawdowns, not their duration.
 
 A daily-rebalanced 53.0%-static / 47.0%-cash blend matches the asymmetric
 arm's whole-path MaxDD (12.16%) but delivers only 3.00% CAGR / 0.362
-Sharpe versus asymmetric's 5.56% / 0.562. **The drawdown improvement is
+Sharpe versus asymmetric's 5.57% / 0.564. **The drawdown improvement is
 NOT explained by a matched static cash allocation** — the rejection test
 in the H3 pre-registration passes. (The blend's hindsight risk match is
 an explanatory diagnostic, not an investable rule; disclosed.)
@@ -70,11 +70,11 @@ an explanatory diagnostic, not an investable rule; disclosed.)
 
 | promotion gate 2 margin | required | observed | verdict |
 |---|---|---|---|
-| Sharpe improvement over B4 | ≥ +0.15 | **+0.031** | **fail** |
-| CAGR sacrifice | ≤ 0.5pp | −0.03pp | pass |
+| Sharpe improvement over B4 | ≥ +0.15 | **+0.032** | **fail** |
+| CAGR sacrifice | ≤ 0.5pp | −0.02pp | pass |
 | drawdown deterioration | ≤ 1pp | −9.76pp (improves) | pass |
 
-§1 candidate gates: net CAGR 5.56% < 10% (fail), Sharpe 0.562 < 1.00
+§1 candidate gates: net CAGR 5.57% < 10% (fail), Sharpe 0.564 < 1.00
 (fail), MaxDD 12.16% ≤ 15% (pass), ann. half-turn 1.630 > 1.0 (fail),
 rolling-252 4.601 > 1.5 (fail). **A3 fails promotion gate 2** — the
 drawdown control is real and survives the cash-blend diagnostic, but the
@@ -90,10 +90,10 @@ contribution:
 
 | variant | net CAGR | Sharpe | MaxDD | ann. half-turn | roll-252 max | dSharpe vs B4 | dDD vs B4 |
 |---|---|---|---|---|---|---|---|
-| A4 (full) | 5.56% | 0.562 | 12.16% | 1.630 | 4.601 | +0.031 | −9.76pp |
-| A4-loo-vol | 5.08% | 0.446 | 15.22% | 1.416 | 5.360 | −0.085 | −6.71pp |
-| A4-loo-dd | 5.70% | 0.543 | 18.35% | 0.622 | 3.361 | +0.012 | −3.58pp |
-| A4-loo-monitor | 5.17% | 0.541 | 11.39% | 1.399 | 3.487 | +0.009 | −10.54pp |
+| A4 (full) | 5.57% | 0.564 | 12.16% | 1.630 | 4.601 | +0.032 | −9.76pp |
+| A4-loo-vol | 5.09% | 0.447 | 15.22% | 1.416 | 5.360 | −0.086 | −6.71pp |
+| A4-loo-dd | 5.71% | 0.544 | 18.35% | 0.622 | 3.361 | +0.012 | −3.58pp |
+| A4-loo-monitor | 5.19% | 0.542 | 11.39% | 1.399 | 3.487 | +0.010 | −10.54pp |
 
 Readings (disclosed judgment, not gate passes):
 
@@ -106,7 +106,7 @@ Readings (disclosed judgment, not gate passes):
   adding drawdown protection on this window. The asymmetric design's
   "separate daily risk monitor" (plan §5 H3) is not justified by this
   evidence; monthly decision cadence suffices.
-- No variant passes promotion gate 2 (best dSharpe +0.031 < +0.15) or the
+- No variant passes promotion gate 2 (best dSharpe +0.032 < +0.15) or the
   §1 turnover gates. **A4 and every loo variant fail; no component
   combination beats the refuted parts.**
 

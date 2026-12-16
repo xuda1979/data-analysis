@@ -1,11 +1,19 @@
 # Measured Feasible Frontier — consolidated (stop_condition #3)
 
-**Status:** published 2026-12-15. Pure replay of the frozen runner on the
-frozen panel; no new data, no parameter changes. Every cell is
+**Status:** published 2026-12-15; **restated 2026-12-16.** Pure replay of the
+frozen runner on the frozen panel; no parameter or gate changes. Every cell is
 retrospective **development diagnostic** on 2007-07-26..2026-11-03
 (4850 sessions, panel edge); all pre-T0 intervals are development history
 per the data-exposure registry (T0 = 2026-11-04). **Not confirmation
 evidence.**
+
+**Restatement (2026-12-16).** The 2026-12-15 panel refresh restored provider
+dividend history on BIL/IEF/TIP/TLT (in-window records the earlier snapshot
+lacked; the old snapshots are unrecoverable). The frozen runner is unchanged;
+re-replaying it on the restored dividends restates every NAV. Blame is
+isolated to dividends (B2 and B0-SPY/B0-cash prices unchanged; only the
+BIL/IEF/TIP/TLT-holding paths move). The verdict below is unchanged: still
+0/20 joint gate passes. Pre-restatement tables are retained in git history.
 
 **Purpose.** Plan §9 / protocol `stop_conditions[3]`: *"If no portfolio
 meets the simultaneous targets without leverage, publish the measured
@@ -25,26 +33,26 @@ path. `gate2` = all five §1 numerical gates hold jointly.
 
 | config | NAV end | net CAGR | Sharpe | MaxDD | ann.ht | r252 | gate2 |
 |---|---|---|---|---|---|---|---|
-| A1[a-monthly] | $316,328 | 6.16% | 0.655 | 11.88% | 2.260 | 4.820 | fail |
-| A1[c-error-band] | $292,673 | 5.73% | 0.603 | 21.74% | 0.084 | 0.863 | fail |
-| A1[d-full] | $294,978 | 5.77% | 0.576 | 22.18% | 0.087 | 0.660 | fail |
-| A3[asymmetric] | $283,529 | 5.56% | 0.562 | 12.16% | 1.630 | 4.601 | fail |
-| A4 (=H3-asym) | $283,529 | 5.56% | 0.562 | 12.16% | 1.630 | 4.601 | fail |
-| B3-minvar | $231,486 | 4.45% | 0.551 | 16.45% | 0.149 | 0.886 | fail |
-| B1 | $320,686 | 6.23% | 0.550 | 24.29% | 0.054 | 0.485 | fail |
-| A2[persistence] | $236,560 | 4.57% | 0.547 | 9.37% | 1.058 | 1.792 | fail |
-| A3[vol-only] | $291,232 | 5.70% | 0.543 | 18.35% | 0.622 | 3.361 | fail |
-| A4-loo-dd | $291,232 | 5.70% | 0.543 | 18.35% | 0.622 | 3.361 | fail |
-| A4-loo-monitor | $264,422 | 5.17% | 0.541 | 11.39% | 1.399 | 3.487 | fail |
-| A2[fixed-bands] | $284,862 | 5.58% | 0.531 | 21.93% | 0.063 | 0.860 | fail |
-| B4 | $284,877 | 5.58% | 0.531 | 21.92% | 0.063 | 0.860 | fail |
-| A1[b-cost-band] | $284,877 | 5.58% | 0.531 | 21.92% | 0.063 | 0.860 | fail |
-| A3[static] | $284,877 | 5.58% | 0.531 | 21.92% | 0.063 | 0.860 | fail |
-| A2[uniform] | $337,683 | 6.52% | 0.521 | 21.25% | 0.363 | 0.981 | fail |
-| B3-ivvol | $235,896 | 4.55% | 0.519 | 18.46% | 0.094 | 0.881 | fail |
-| A3[symmetric] | $238,353 | 4.61% | 0.462 | 11.80% | 1.819 | 6.155 | fail |
+| A1[a-monthly] | $317,096 | 6.17% | 0.657 | 11.88% | 2.260 | 4.820 | fail |
+| A1[c-error-band] | $293,102 | 5.74% | 0.604 | 21.74% | 0.084 | 0.863 | fail |
+| A1[d-full] | $295,369 | 5.78% | 0.577 | 22.18% | 0.087 | 0.660 | fail |
+| A3[asymmetric] | $284,223 | 5.57% | 0.564 | 12.16% | 1.630 | 4.601 | fail |
+| A4 (=H3-asym) | $284,223 | 5.57% | 0.564 | 12.16% | 1.630 | 4.601 | fail |
+| B3-minvar | $232,359 | 4.47% | 0.554 | 16.45% | 0.149 | 0.886 | fail |
+| B1 | $321,286 | 6.24% | 0.551 | 24.29% | 0.054 | 0.485 | fail |
+| A2[persistence] | $237,278 | 4.58% | 0.549 | 9.37% | 1.058 | 1.792 | fail |
+| A3[vol-only] | $291,769 | 5.71% | 0.544 | 18.35% | 0.622 | 3.361 | fail |
+| A4-loo-dd | $291,769 | 5.71% | 0.544 | 18.35% | 0.622 | 3.361 | fail |
+| A4-loo-monitor | $265,000 | 5.19% | 0.542 | 11.39% | 1.399 | 3.487 | fail |
+| A2[fixed-bands] | $285,316 | 5.59% | 0.532 | 21.93% | 0.063 | 0.860 | fail |
+| B4 | $285,330 | 5.59% | 0.532 | 21.92% | 0.063 | 0.860 | fail |
+| A1[b-cost-band] | $285,330 | 5.59% | 0.532 | 21.92% | 0.063 | 0.860 | fail |
+| A3[static] | $285,330 | 5.59% | 0.532 | 21.92% | 0.063 | 0.860 | fail |
+| A2[uniform] | $338,207 | 6.53% | 0.521 | 21.25% | 0.363 | 0.981 | fail |
+| B3-ivvol | $236,570 | 4.57% | 0.521 | 18.46% | 0.094 | 0.881 | fail |
+| A3[symmetric] | $238,926 | 4.62% | 0.464 | 11.80% | 1.819 | 6.155 | fail |
 | B2 | $248,939 | 4.85% | 0.450 | 14.62% | 1.503 | 3.267 | fail |
-| A4-loo-vol | $259,883 | 5.08% | 0.446 | 15.22% | 1.416 | 5.360 | fail |
+| A4-loo-vol | $260,271 | 5.09% | 0.447 | 15.22% | 1.416 | 5.360 | fail |
 
 ## B0 bookkeeping references (plan §8; context, not gate candidates)
 
@@ -64,7 +72,7 @@ risk-free rate; the ratio is uninformative for zero-vol series).
 **No configuration clears all five §1 gates jointly** (CAGR ≥ 10%,
 Sharpe ≥ 1.00, MaxDD ≤ 15%, annual half-turn ≤ 1.00, roll-252 ≤ 1.50) at
 $100k without leverage. The measured frontier's best Sharpe is
-**A1[a-monthly] 0.655** — but at 2.260 annual half-turn (roll-252 4.820),
+**A1[a-monthly] 0.657** — but at 2.260 annual half-turn (roll-252 4.820),
 it blows both turnover gates; the only configs under all turnover gates
 (B4 family, ~0.06 half-turn) sit at Sharpe ~0.53 and MaxDD ~22%. Every
 risk-controlled config (MaxDD ≤ 15%: A2[persistence], A3[symmetric],
@@ -80,10 +88,12 @@ examining evaluation returns).
 
 ## Reconciliation with per-phase records
 
-All 14 published terminal NAVs reproduce **exactly** under this replay
-(tolerance $1). Enforced by `research/baselines/test_frontier.py::test_terminal_nav_reconciles`;
-the `test_no_config_passes_all_gates` guard pins the joint-fail verdict.
+All 18 published terminal NAVs (plus the 4 B0 CAGRs) reproduce **exactly**
+under this replay (tolerance $1), on the 2026-12-16 restated panel. Enforced
+by `research/baselines/test_frontier.py::test_terminal_nav_reconciles` (its
+`PUBLISHED_NAV` locks are re-pinned to the restated replay); the
+`test_no_config_passes_all_gates` guard pins the joint-fail verdict.
 Notable wiring: B2 uses `reserve="cash"` (plan §8 "cash when ineligible"),
 taken from the authoritative `DEFAULT_CONFIGS` — routing it through BIL
 misstates its costs and changes its NAV ($255,426 vs the correct
-$248,939).
+$248,939, which the restatement leaves unchanged: B2 prices unchanged).

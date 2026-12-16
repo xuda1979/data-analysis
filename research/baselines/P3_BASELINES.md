@@ -63,13 +63,13 @@ the session. Splits are a no-op (bars fully split-adjusted, P1-verified).
 
 | strategy | NAV end | net CAGR | Sharpe | MaxDD | ann. half-turn | roll-252 half-turn max | gross exp max | trades | total costs (incl. comm.) |
 |---|---|---|---|---|---|---|---|---|---|
-| B1 equal-weight | $320,686 | 6.23% | 0.550 | 24.3% | 0.054 | 0.485 | 1.000 | 31 | $210 |
-| B2 trend/RS (cash abstain) | $248,939 | 4.85% | 0.450 | 14.6% | 1.503 | 3.267 | 1.000 | 437 | $5,622 |
-| B3-minvar | $231,486 | 4.45% | 0.551 | 16.4% | 0.149 | 0.886 | 1.000 | 117 | $599 |
-| B3-ivvol | $235,896 | 4.55% | 0.519 | 18.5% | 0.094 | 0.881 | 1.000 | 63 | $340 |
+| B1 equal-weight | $321,286 | 6.24% | 0.551 | 24.3% | 0.054 | 0.485 | 1.000 | 31 | $178 |
+| B2 trend/RS (cash abstain) | $248,939 | 4.85% | 0.450 | 14.6% | 1.503 | 3.267 | 1.000 | 437 | $4,934 |
+| B3-minvar | $232,359 | 4.47% | 0.554 | 16.4% | 0.149 | 0.886 | 1.000 | 117 | $477 |
+| B3-ivvol | $236,570 | 4.57% | 0.521 | 18.5% | 0.094 | 0.881 | 1.000 | 63 | $276 |
 
 "Total costs" = market costs (spread/impact) + IBKR Pro Fixed commissions
-(e.g. B1: $178 market + $32 commissions).
+(e.g. B1: $146 market + $32 commissions).
 
 ## B0 references (bookkeeping paths, no costs)
 
@@ -161,26 +161,26 @@ tripling, account size and +1-session execution delay on B4 and A4-loo-monitor.
 
 | cell | B1 NAV end | B1 CAGR / SR / MaxDD | B1 tau | B4 NAV end | B4 CAGR / SR / MaxDD | B4 tau |
 |---|---|---|---|---|---|---|
-| base | $320,686 | 6.23% / 0.550 / 24.29% | 0.054 | $284,877 | 5.58% / 0.531 / 21.92% | 0.063 |
-| high-cost-2x (2× comm + 2× friction) | $320,544 | 6.23% / 0.549 / 24.30% | 0.054 | $283,654 | 5.56% / 0.529 / 21.91% | 0.063 |
-| impact Y=0.5 | $320,696 | 6.23% / 0.550 / 24.29% | 0.054 | $283,812 | 5.56% / 0.529 / 21.94% | 0.063 |
-| impact Y=2.0 | $320,895 | 6.24% / 0.550 / 24.30% | 0.054 | $283,649 | 5.56% / 0.529 / 21.94% | 0.063 |
-| volume halved (cap 0.05% ADV) | $295,447 | 5.78% / 0.502 / 24.85% | 0.050 | $281,654 | 5.52% / 0.536 / 21.37% | 0.049 |
-| joint shock (2× vol, 0.5× volume, 3× spread/slip) | $295,043 | 5.77% / 0.501 / 24.81% | 0.050 | $283,731 | 5.56% / 0.541 / 21.34% | 0.049 |
-| band 0.03 | $316,289 | 6.16% / 0.532 / 26.39% | 0.068 | $281,325 | 5.51% / 0.523 / 22.72% | 0.064 |
-| band 0.08 | $282,945 | 5.54% / 0.509 / 22.85% | 0.040 | $261,927 | 5.12% / 0.504 / 21.90% | 0.057 |
+| base | $321,286 | 6.24% / 0.551 / 24.29% | 0.054 | $285,330 | 5.59% / 0.532 / 21.92% | 0.063 |
+| high-cost-2x (2× comm + 2× friction) | $321,143 | 6.24% / 0.550 / 24.30% | 0.054 | $284,103 | 5.57% / 0.530 / 21.91% | 0.063 |
+| impact Y=0.5 | $321,296 | 6.24% / 0.551 / 24.29% | 0.054 | $284,267 | 5.57% / 0.530 / 21.94% | 0.063 |
+| impact Y=2.0 | $321,494 | 6.25% / 0.551 / 24.30% | 0.054 | $284,098 | 5.57% / 0.530 / 21.94% | 0.063 |
+| volume halved (cap 0.05% ADV) | $296,056 | 5.79% / 0.503 / 24.85% | 0.050 | $282,099 | 5.53% / 0.537 / 21.37% | 0.049 |
+| joint shock (2× vol, 0.5× volume, 3× spread/slip) | $295,655 | 5.79% / 0.502 / 24.81% | 0.050 | $284,180 | 5.57% / 0.542 / 21.34% | 0.049 |
+| band 0.03 | $316,957 | 6.17% / 0.534 / 26.39% | 0.068 | $281,827 | 5.52% / 0.524 / 22.72% | 0.064 |
+| band 0.08 | $283,478 | 5.55% / 0.511 / 22.85% | 0.040 | $262,421 | 5.13% / 0.505 / 21.90% | 0.057 |
 
 Readings (properties locked by tests):
 
-- **Base cell reproduces the published NAVs exactly** (B1 $320,686, B4
-  $284,877) — the stress machinery is a no-op unless a scale is applied
+- **Base cell reproduces the published NAVs exactly** (B1 $321,286, B4
+  $285,330) — the stress machinery is a no-op unless a scale is applied
   (the base cell is a bit-exact reference for every other cell).
 - **§6.3 high-cost gate holds:** 2× commissions AND 2× friction/impact
-  retains positive excess CAGR and Sharpe ≥ 0.5 on both paths (B1 0.549,
-  B4 0.529). Total cost roughly doubles (B4: $347 → $675).
+  retains positive excess CAGR and Sharpe ≥ 0.5 on both paths (B1 0.550,
+  B4 0.530). Total cost roughly doubles (B4: $347 → $676).
 - **Impact coefficient monotone:** friction cost rises with Y (Y=0.5 < base
-  < Y=2.0) on both paths; Sharpe barely moves (B1 0.549→0.550; B4
-  0.529→0.529) because rebalances are small relative to ADV.
+  < Y=2.0) on both paths; Sharpe barely moves (B1 0.551→0.551; B4
+  0.530→0.530) because rebalances are small relative to ADV.
 - **Halved volume binds the participation cap:** B1 half-turn falls 0.054 →
   0.050 and B4 0.063 → 0.049 as residuals are part-filled/abandoned
   (disclosed, never silently dropped); economics stay positive (CAGR 5.5%+,

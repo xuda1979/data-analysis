@@ -22,15 +22,20 @@ from research.baselines.runner import run_strategy
 
 # Published terminal NAVs (P3_BASELINES.md, P4_CONTROLLERS.md,
 # P5_H3_COMBINED.md, registry addendum). $ tolerance of 1 covers rounding.
+#
+# 2026-12-15 restatement, 2026-12-16 addendum: the panel refresh restored
+# provider dividend history on BIL/IEF/TIP/TLT (in-window records added
+# since 2026-11-04, old snapshots unrecoverable). NAVs re-pinned to the
+# restated replay (B2 prices unchanged -- blame isolated to dividends).
 PUBLISHED_NAV = {
-    "B1": 320686, "B2": 248939, "B3-minvar": 231486, "B3-ivvol": 235896,
-    "B4": 284877,
-    "A1[a-monthly]": 316328, "A1[b-cost-band]": 284877,
-    "A1[c-error-band]": 292673, "A1[d-full]": 294978,
-    "A2[uniform]": 337683, "A2[fixed-bands]": 284862,
-    "A2[persistence]": 236560,
-    "A3[static]": 284877, "A3[vol-only]": 291232,
-    "A3[symmetric]": 238353, "A3[asymmetric]": 283529,
+    "B1": 321286, "B2": 248939, "B3-minvar": 232359, "B3-ivvol": 236570,
+    "B4": 285330,
+    "A1[a-monthly]": 317096, "A1[b-cost-band]": 285330,
+    "A1[c-error-band]": 293102, "A1[d-full]": 295369,
+    "A2[uniform]": 338207, "A2[fixed-bands]": 285316,
+    "A2[persistence]": 237278,
+    "A3[static]": 285330, "A3[vol-only]": 291769,
+    "A3[symmetric]": 238926, "A3[asymmetric]": 284223,
 }
 
 # B0 bookkeeping references: published CAGR (P3_BASELINES.md §B0).

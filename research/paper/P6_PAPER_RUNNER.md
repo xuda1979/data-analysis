@@ -57,8 +57,8 @@ observations ≤ the session.
 
 The scorecard opened 2026-11-05 (offline, cached panel through
 2026-11-03) with 6 rows — B1/B4 × 2026-10-30/11-02/11-03. Terminal NAVs
-match the published P3/P5 records (B1 $320,685.50 vs record $320,686;
-B4 $284,877.13 vs record $284,877) — same replay, same marks, confirming
+match the published P3/P5 records (B1 $321,285.51 vs record $321,286;
+B4 $285,329.91 vs record $285,330) — same replay, same marks, confirming
 the harness reproduces the development-history paths it extends.
 Sessions before T0 = 2026-11-04 are development-history anchors;
 **confirmation analysis uses post-T0 sessions only.**
@@ -131,7 +131,7 @@ ledger. Full suite: 182 passed (174 prior + 8).
   reconcile").** DayRecord now records, per session, closing `positions`
   (symbol → shares), `unsettled` proceeds, and cumulative `cost_total` /
   `commission_total` (defaulted fields — reads-only; frozen frontier NAVs
-  bit-exact, B1 $320,685.50 / B4 $284,877.13 unchanged). Scorecard rows
+  bit-exact, B1 $321,285.51 / B4 $285,329.91 unchanged). Scorecard rows
   gain the four fields (append-only preserved; skip key unchanged —
   verified offline 0 new rows). `run_daily.reconcile_run` independently
   recomputes the account from the ORDER RECORD under the ledger's exact

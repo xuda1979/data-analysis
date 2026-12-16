@@ -91,6 +91,33 @@ Corrected headline numbers (whole-path, development history):
 
 Every pre-registered verdict is unchanged by the correction.
 
+### Restatement addendum (2026-12-16, panel dividend re-ingest)
+
+The P1 panel was re-fetched 2026-12-15; the provider dividend history that
+had been missing on BIL/IEF/TIP/TLT was restored, so every path that holds
+those funds through ex-dates replays with slightly higher NAV. This is a
+**data restatement, not a code or gate change**: the frozen runner, panel
+semantics, §1 gates and trial budget are unchanged, and `verify_freeze.py`
+is GREEN. The frozen-panel window and T0 are unchanged. Append-only: the
+prior numbers stand in the record; this addendum supersedes them in place
+for the whole-path headline, exactly as the 2026-11-04 addendum did.
+
+| # | ID | restated headline |
+|---|---|---|
+| 1 | B0 | unchanged (bookkeeping paths, no fills) |
+| 2 | B1 | $321,286 / 6.24% CAGR / 0.551 Sharpe / 24.3% MaxDD |
+| 3 | B2 | $248,939 / 4.85% / 0.450 / 14.6% (unchanged — no dividend-holding path) |
+| 4 | B3 | minvar $232,359 / 4.47% / 0.554 / 16.4%; ivvol $236,570 / 4.57% / 0.521 / 18.5% |
+| 5 | B4 | $285,330 / 5.59% / 0.532 / 21.92% / 0.063 half-turn |
+| 6 | A1 | refuted stands: (d)-vs-(b) half-turn +39.2% vs required −20%; CAGR +0.19pp, MaxDD +0.26pp within margins |
+| 7 | A2 | uniform best CAGR (6.53%); persistence MaxDD 9.37%, rolling-252 breach 1.792 > 1.5 persists |
+
+Every pre-registered verdict is unchanged by the restatement: **0/20 configs
+pass the §1 gates jointly, and the frontier constraint stands.** The A1 best
+in-sample Sharpe moves 0.655 → 0.657; DSR ≈ 0.993, PBO +1.38σ in the measured
+null band, block-bootstrap CI excludes zero, and the paired ΔSharpe-vs-B4
+interval still crosses zero — none of the statistical conclusions move.
+
 Remaining budget: 14 unallocated slots. Every added candidate, failed run, manual rule change,
 and abandoned family gets a row here before scoring. Combining winning parts is an additional
 registered candidate, not a free improvement.

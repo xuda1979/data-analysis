@@ -4,6 +4,7 @@ correction-row semantics of the append-only scorecard.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from datetime import date, datetime, time, timezone
 from pathlib import Path
@@ -109,6 +110,61 @@ def test_session_input_hash_changes_on_past_revision(monkeypatch):
     assert h1["2026-10-30"] != h2["2026-10-30"]
 
 
+def test_session_input_hash_rolling_matches_naive(monkeypatch):
+    """2026-12-16 incident: the rolling accumulator rewrite of
+    session_input_hashes MUST be digest-identical to the naive per-session
+    scan for the same sessions (the scorecard skip/correction key may never
+    drift under an implementation change)."""
+    monkeypatch.setattr(rd, "UNIVERSE", ["TEST"])
+    records = {"TEST": rd._sorted_records(_snap(BARS))}
+
+    def naive(sessions, records, rf_rows):
+        out = {}
+        for s in sessions:
+            parts = {}
+            for sym in rd.UNIVERSE:
+                h = hashlib.sha256()
+                for rid, blob in records[sym]:
+                    if rid > s:
+                        break
+                    h.update(blob.encode())
+                parts[sym] = h.hexdigest()
+            h = hashlib.sha256()
+            for rid, blob in rf_rows:
+                if rid > s:
+                    break
+                h.update(blob.encode())
+            parts["DGS3MO"] = h.hexdigest()
+            blob = json.dumps(parts, sort_keys=True).encode()
+            out[s] = hashlib.sha256(blob).hexdigest()
+        return out
+
+    sessions = ["2026-10-30", "2026-10-31", "2026-10-29"]
+    rf = [("2026-10-29", "a\n"), ("2026-10-31", "b\n")]
+    assert rd.session_input_hashes(sessions, records, rf) == \
+        naive(sessions, records, rf)
+
+
+def test_score_window_rekeys_history_and_keeps_tail(monkeypatch):
+    """2026-12-16 incident: main() must NOT rely on the trailing-3 hash only.
+    When sessions have been scored before, the (re)key window starts at the
+    earliest already-scored session, so a deep history restatement re-keys
+    it and appends a correction row instead of silently keeping stale NAVs.
+    The three most recent sessions are always included."""
+    monkeypatch.setattr(rd, "SCORECARD", Path("nonexistent"))
+    sessions = ["2026-10-30", "2026-11-02", "2026-11-03", "2026-11-04",
+                "2026-11-05", "2026-11-06"]
+    # earliest scored = 2026-11-02 (a deep change at/before it re-keys) +
+    # tail 11-04..11-06
+    existing = {("B1", "2026-11-02"): "h1", ("B1", "2026-11-03"): "h2"}
+    w = rd._score_window(sessions, existing, last="2026-11-06")
+    assert w == ["2026-11-02", "2026-11-03", "2026-11-04",
+                 "2026-11-05", "2026-11-06"]
+    # nothing scored yet: last three sessions (+ last) only
+    w0 = rd._score_window(sessions, {}, last="2026-11-06")
+    assert w0 == ["2026-11-04", "2026-11-05", "2026-11-06"]
+
+
 # ---------------- ET close-completion guard --------------------------------------
 
 def test_last_completed_session_basic():
@@ -138,6 +194,31 @@ def test_last_completed_session_dst_boundary():
     # July: 19:59 UTC is still 15:59 EDT -> not completed
     now = datetime(2027, 7, 1, 19, 59, tzinfo=timezone.utc)
     assert rd.last_completed_session(["2027-07-01"], now) is None
+
+
+def test_last_scorable_session_skips_unpublished_tail_bar():
+    """A session past the 16:00 ET close but still carrying a provider-partial
+    tail bar (null open/close) is not yet scorable; skip back to the last
+    fully-published session rather than failing the loader closed. A null bar
+    strictly inside the window is NOT tolerated here (the loader guard owns
+    that)."""
+    syms = rd.UNIVERSE
+    sessions = ["2026-11-03", "2026-11-04", "2026-11-05"]
+
+    def _bars(partial):
+        return {s: {"open": 1.0, "close": 1.0} for s in sessions if s not in partial}
+    # every symbol complete except 11-05 (the in-progress tail)
+    bar_map = {sym: _bars({"2026-11-05"}) for sym in syms}
+    now = datetime(2026, 11, 6, 2, 0, tzinfo=timezone.utc)  # past 11-05 close
+    assert rd.last_completed_session(sessions, now) == "2026-11-05"
+    assert rd.last_scorable_session(sessions, bar_map, now) == "2026-11-04"
+    # once the tail prints for every symbol, the tail itself is scorable
+    full = {sym: _bars(set()) for sym in syms}
+    assert rd.last_scorable_session(sessions, full, now) == "2026-11-05"
+    # a null bar for one symbol alone still disqualifies that session
+    one_null = {sym: _bars(set()) for sym in syms}
+    one_null["SPY"] = _bars({"2026-11-05"})
+    assert rd.last_scorable_session(sessions, one_null, now) == "2026-11-04"
 
 
 # ---------------- scorecard semantics ---------------------------------------------

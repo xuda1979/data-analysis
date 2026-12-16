@@ -21,9 +21,9 @@
    "2023": 0.07249657126897469,
    "2024": 0.07631489607588993,
    "2025": 0.186358820262432,
-   "2026": 0.04740909676264771
+   "2026": 0.04995221788814397
   },
-  "cagr": 0.061569,
+  "cagr": 0.061703,
   "commission_total": 1209.725,
   "cost_total": 8837.557341,
   "elapsed_years": 19.274469541409992,
@@ -31,61 +31,61 @@
   "gross_exposure_max": 0.999971,
   "maxdd": 0.118758,
   "n_sessions": 4850,
-  "nav_end": 316328.42859674775,
+  "nav_end": 317096.47759674775,
   "nav_start": 100000.0,
   "rolling_252_half_turn_max": 4.820294,
-  "sharpe": 0.655339,
+  "sharpe": 0.657112,
   "start": "2007-07-26",
   "trades": 633,
-  "turnover_annual_half_turn": 2.260015,
-  "vol": 0.07211,
+  "turnover_annual_half_turn": 2.259984,
+  "vol": 0.072108,
   "worst_day": -0.032052
  },
  "bootstrap_ci_by_block": {
   "126": {
    "alpha": 0.05,
-   "ci_high": 1.008051206138615,
-   "ci_low": 0.2915604476483427,
+   "ci_high": 1.0080969918491238,
+   "ci_low": 0.2921797625879652,
    "excludes_zero": true,
    "mean_block": 126,
    "n_boot": 4000,
-   "sharpe_annualized": 0.6553389911304659
+   "sharpe_annualized": 0.6571122005988924
   },
   "21": {
    "alpha": 0.05,
-   "ci_high": 1.0500590401488152,
-   "ci_low": 0.2596133806864527,
+   "ci_high": 1.0505987687596223,
+   "ci_low": 0.2634060128154615,
    "excludes_zero": true,
    "mean_block": 21,
    "n_boot": 4000,
-   "sharpe_annualized": 0.6553389911304659
+   "sharpe_annualized": 0.6571122005988924
   },
   "63": {
    "alpha": 0.05,
-   "ci_high": 1.0037027870867272,
-   "ci_low": 0.286099599090062,
+   "ci_high": 1.0057739732114408,
+   "ci_low": 0.28859617033033613,
    "excludes_zero": true,
    "mean_block": 63,
    "n_boot": 4000,
-   "sharpe_annualized": 0.6553389911304659
+   "sharpe_annualized": 0.6571122005988924
   }
  },
  "dsr_effective": {
-  "5": 0.9954070562341482,
-  "10": 0.9942160801646053,
-  "20": 0.992990351885146,
-  "24": 0.9926606623618575
+  "5": 0.9954937595766751,
+  "10": 0.9943167478053689,
+  "20": 0.9931038232606172,
+  "24": 0.992777346571558
  },
  "dsr_raw": {
   "T": 4849,
-  "dsr": 0.9926606623618575,
-  "expected_max_sharpe_annualized": 0.09517228013820075,
-  "expected_max_sharpe_per_sample": 0.005995290117920265,
-  "kurtosis_non_excess": 7.212672761569314,
+  "dsr": 0.992777346571558,
+  "expected_max_sharpe_annualized": 0.09560187075299686,
+  "expected_max_sharpe_per_sample": 0.006022351782975452,
+  "kurtosis_non_excess": 7.213964831339434,
   "n_trials": 24,
-  "sharpe_annualized": 0.6553389911304659,
-  "sharpe_per_sample": 0.04128247607083753,
-  "skew": -0.26957135359182854
+  "sharpe_annualized": 0.6571122005988924,
+  "sharpe_per_sample": 0.04139417776788233,
+  "skew": -0.26987617103342654
  },
  "effective_sample_size": {
   "ess": 4849.0,
@@ -98,17 +98,17 @@
  "n_obs": 4849,
  "paired_diff_vs_B4": {
   "alpha": 0.05,
-  "ci_high": 0.4577952423325888,
-  "ci_low": -0.21939719426162363,
+  "ci_high": 0.45837028120297924,
+  "ci_low": -0.21938223141042545,
   "excludes_zero": false,
   "mean_block": 21,
   "n_boot": 4000,
-  "sharpe_bench_ann": 0.5314436966582801,
-  "sharpe_diff_ann": 0.12389529447218584,
-  "sharpe_port_ann": 0.6553389911304659
+  "sharpe_bench_ann": 0.5324692789968549,
+  "sharpe_diff_ann": 0.12464292160203749,
+  "sharpe_port_ann": 0.6571122005988924
  },
  "pbo": {
-  "mean_oos_logit": -1.0933214919877077,
+  "mean_oos_logit": -1.0914810236277064,
   "n_blocks": 16,
   "n_configs": 20,
   "n_splits": 12870,

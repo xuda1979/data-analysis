@@ -131,24 +131,42 @@ def session_input_hashes(sessions: list, records: dict, rf_rows: list) -> dict:
     """Per-session input hash: sha256 over the content of every record with
     record_id <= session (all symbols, sorted) plus DGS3MO rows <= session.
     This is the causal upstream of a session's marks — the skip/correction
-    key. Sessions must be a subset of the panel's sessions."""
+    key. Sessions must be a subset of the panel's sessions.
+
+    Implemented as one rolling accumulator per symbol over the submitted
+    sessions (ascending): each snapshot record feeds the digest exactly as in
+    the naive per-session scan, so the returned digests are identical, but
+    the total work is O(total records + |sessions| x |symbols|) instead of
+    O(|sessions| x total records) — this is what lets the harness re-key the
+    FULL scored window every run (deep-history restatements included) at
+    negligible cost.
+    """
+    ordered = sorted(sessions)
+    parts = {}
+    for sym in UNIVERSE:
+        chain = records[sym]          # (record_id, blob), sorted
+        j = 0
+        h = hashlib.sha256()
+        digs = {}
+        for s in ordered:
+            while j < len(chain) and chain[j][0] <= s:
+                h.update(chain[j][1].encode())
+                j += 1
+            digs[s] = h.hexdigest()
+        parts[sym] = digs
+    j = 0
+    h = hashlib.sha256()
+    digs = {}
+    for s in ordered:
+        while j < len(rf_rows) and rf_rows[j][0] <= s:
+            h.update(rf_rows[j][1].encode())
+            j += 1
+        digs[s] = h.hexdigest()
+    parts["DGS3MO"] = digs
     out = {}
     for s in sessions:
-        parts = {}
-        for sym in UNIVERSE:
-            h = hashlib.sha256()
-            for rid, blob in records[sym]:
-                if rid > s:
-                    break
-                h.update(blob.encode())
-            parts[sym] = h.hexdigest()
-        h = hashlib.sha256()
-        for rid, blob in rf_rows:
-            if rid > s:
-                break
-            h.update(blob.encode())
-        parts["DGS3MO"] = h.hexdigest()
-        blob = json.dumps(parts, sort_keys=True).encode()
+        blob = json.dumps({sym: digs[s] for sym, digs in parts.items()},
+                          sort_keys=True).encode()
         out[s] = hashlib.sha256(blob).hexdigest()
     return out
 
@@ -175,6 +193,32 @@ def last_completed_session(sessions: list, now: datetime | None = None) -> str |
     return out
 
 
+def last_scorable_session(sessions: list, bar_map: dict,
+                          now: datetime | None = None) -> str | None:
+    """Latest session whose close has passed AND whose bars are published for
+    every symbol (non-null open and close). The clock alone is not enough: a
+    session just after 16:00 ET may still carry a provider-partial bar (null
+    open/close) until the final print lands. Such an unpublished TAIL session
+    is simply not yet scorable — skip back to the last fully-published one.
+    A null bar strictly inside the scored window still fails closed in the
+    panel loader (interrupted-session guard); this only tolerates nulls at
+    the tail."""
+    clock_last = last_completed_session(sessions, now)
+    if clock_last is None:
+        return None
+    i = sessions.index(clock_last)
+    while i >= 0:
+        s = sessions[i]
+        if all(
+            (b := bar_map[sym].get(s)) is not None
+            and b.get("open") is not None and b.get("close") is not None
+            for sym in UNIVERSE
+        ):
+            return s
+        i -= 1
+    return None
+
+
 # ---------------- scorecard ----------------------------------------------------
 
 def _existing_sessions() -> dict:
@@ -188,6 +232,26 @@ def _existing_sessions() -> dict:
         row = json.loads(line)
         out[(row["path"], row["session"])] = row["session_input_hash"]
     return out
+
+
+def _score_window(sessions: list, existing: dict, last: str) -> list:
+    """Window of sessions to (re)key this run: from the earliest already
+    scored session (so a deep input restatement, e.g. a provider dividend
+    revision at any date in the scored history, re-keys that session and
+    appends an honest correction row) through the last completed session,
+    plus the three most recent sessions (a completed session is otherwise
+    never re-keyed). The full-history replay of the frozen path marks every
+    session in the window with its per-session causal input hash; unchanged
+    hashes skip, changed hashes append correction rows."""
+    asc = sorted(mid for (_, mid) in existing)
+    head = min(asc) if asc else last
+    lo = head if head in sessions else next(
+        (s for s in sessions if s > head), last)
+    window = [s for s in sessions if lo <= s <= last]
+    for s in sessions[-3:]:
+        if s not in window:
+            window.append(s)
+    return sorted(window)
 
 
 def append_scorecard_rows(fh, panel, name: str, days_by_session: dict,
@@ -413,24 +477,31 @@ def main() -> int:
         return 1
     input_hash = _input_hash(snapshot_hashes)
 
-    # Load the full snapshot range, then cut at the last COMPLETED session
-    # (16:00 ET guard): an in-progress session's partial bar must never be
-    # scored. The reload through the frozen loader is the single source of
-    # truth for panel semantics.
-    full = load_panel(end="2099-12-31")
-    last = last_completed_session(full.sessions)
+    records = {sym: _sorted_records(
+        json.loads((PANEL_DIR / f"{sym}.json").read_text())) for sym in UNIVERSE}
+    bar_map = {
+        sym: {b["record_id"]: b["data"]
+              for b in json.loads((PANEL_DIR / f"{sym}.json").read_text())["bars"]}
+        for sym in UNIVERSE}
+
+    # Cut at the last SCORABLE session: the 16:00 ET guard (clock) AND every
+    # symbol's bar for that session published (non-null open/close). A session
+    # just past the close can still carry a provider-partial tail bar until the
+    # final print lands; that unpublished tail is skipped back to the last
+    # fully-published session instead of failing the loader closed. A null bar
+    # strictly inside the scored window still trips the loader's
+    # interrupted-session guard.
+    calendar = sorted({rec[0] for recs in records.values() for rec in recs})
+    last = last_scorable_session(calendar, bar_map)
     if last is None:
         print("no completed session yet; refusing to score", file=sys.stderr)
         return 1
-    panel = load_panel(end=last) if full.sessions[-1] != last else full
-
-    records = {sym: _sorted_records(
-        json.loads((PANEL_DIR / f"{sym}.json").read_text())) for sym in UNIVERSE}
+    panel = load_panel(end=last)
     rf_rows = _rf_rows()
-    trailing = panel.sessions[-3:]
-    sess_hashes = session_input_hashes(trailing, records, rf_rows)
-
     existing = _existing_sessions()
+    sessions = _score_window(panel.sessions, existing, last)
+    sess_hashes = session_input_hashes(sessions, records, rf_rows)
+
     new_rows = 0
     with SCORECARD.open("a") as fh:
         for name, cfg_factory in FROZEN.items():
@@ -446,7 +517,7 @@ def main() -> int:
                 return 2
             by_session = {d.session: d for d in r["days"]}
             new_rows += append_scorecard_rows(
-                fh, panel, name, by_session, trailing, sess_hashes,
+                fh, panel, name, by_session, sessions, sess_hashes,
                 existing, snapshot_hashes, input_hash)
     print(f"scorecard: {new_rows} new row(s); panel through {last}; "
           f"paths: {', '.join(FROZEN)}; reconcile: ok")
