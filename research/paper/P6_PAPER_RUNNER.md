@@ -161,3 +161,11 @@ ledger. Full suite: 182 passed (174 prior + 8).
   run time) is skipped back to the last fully-published session instead
   of failing the loader closed; a null bar strictly inside the window
   still trips the interrupted-session guard. 185 tests green.
+- **2026-12-16 — 2026-12-15 unscorable: upstream full-range bar artifact, not a
+  panel defect.** A fresh 8/8-symbol `fetch_panel.py` refresh succeeded with
+  cross-checks inside 50 bps, but every symbol reported `null_closes: 1` (the
+  2026-12-15 tail) on the **full-range** chart request while a short-range
+  request for the same date returns real closes. Runner therefore cut at the
+  last scorable session (2026-12-14) and wrote nothing for 12-15 — the
+  intended fail-closed behavior; no fabricated marks. Accrual resumes once
+  the provider serves a full-range 12-15 close.
