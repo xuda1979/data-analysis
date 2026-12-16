@@ -161,13 +161,14 @@ Mechanical replays on the reference paths B1/B4 (whole-path, all-in costs,
 $100k start; outside the 24-config trial budget). Covers the §6.3 cells the
 P5 grid left open on the reference paths; P5 already covered cost doubling,
 tripling, account size and +1-session execution delay on B4 and A4-loo-monitor.
-`research/baselines/stress_grid.py` (12 cells × B1/B4 →
-`.tmp/gate3_grid.json`); locked by `test_stress_grid.py` (27 tests).
+`research/baselines/stress_grid.py` (13 cells × B1/B4 →
+`.tmp/gate3_grid.json`); locked by `test_stress_grid.py` (29 tests).
 
 | cell | B1 NAV end | B1 CAGR / SR / MaxDD | B1 tau | B4 NAV end | B4 CAGR / SR / MaxDD | B4 tau |
 |---|---|---|---|---|---|---|
 | base | $321,286 | 6.24% / 0.551 / 24.29% | 0.054 | $285,330 | 5.59% / 0.532 / 21.92% | 0.063 |
 | high-cost-2x (2× comm + 2× friction) | $321,143 | 6.24% / 0.550 / 24.30% | 0.054 | $284,103 | 5.57% / 0.530 / 21.91% | 0.063 |
+| high-cost-3x (3× comm + 3× spread/slip/impact) | $320,992 | 6.24% / 0.550 / 24.33% | 0.054 | $284,652 | 5.58% / 0.531 / 21.87% | 0.062 |
 | impact Y=0.5 | $321,296 | 6.24% / 0.551 / 24.29% | 0.054 | $284,267 | 5.57% / 0.530 / 21.94% | 0.063 |
 | impact Y=2.0 | $321,494 | 6.25% / 0.551 / 24.30% | 0.054 | $284,098 | 5.57% / 0.530 / 21.94% | 0.063 |
 | volume halved (cap 0.05% ADV) | $296,056 | 5.79% / 0.503 / 24.85% | 0.050 | $282,099 | 5.53% / 0.537 / 21.37% | 0.049 |
@@ -187,6 +188,15 @@ Readings (properties locked by tests):
 - **§6.3 high-cost gate holds:** 2× commissions AND 2× friction/impact
   retains positive excess CAGR and Sharpe ≥ 0.5 on both paths (B1 0.550,
   B4 0.530). Total cost roughly doubles (B4: $347 → $676).
+- **§6.3 cost "double AND triple" both covered:** the tripled cell (3× comm +
+  3× spread/slippage/impact, the P5 tripling convention 6bp+6bp) costs
+  strictly more than doubling on both ledgers (B1 cost $328 → $533, comm
+  $65 → $97; B4 cost $676 → $1,018, comm $446 → $649) and does not reverse
+  the conclusion (B1 SR 0.550, B4 SR 0.531, both ≥ 0.5 on the doubled gate
+  and within 0.10 of base). Terminal NAV is *not* assumed monotone in cost:
+  B4's cost-band gate trades less as costs rise, so the 3× NAV ($284,652)
+  sits above the 2× NAV ($284,103) even though it pays more — the cost
+  ledgers, not the controller re-path, are the monotone evidence.
 - **Impact coefficient monotone:** friction cost rises with Y (Y=0.5 < base
   < Y=2.0) on both paths; Sharpe barely moves (B1 0.551→0.551; B4
   0.530→0.530) because rebalances are small relative to ADV.

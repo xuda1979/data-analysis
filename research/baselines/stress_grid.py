@@ -7,6 +7,11 @@ reference paths:
   - high-cost gate: 2x commissions AND 2x friction/impact (plan §6.3: "doubles
     commissions and the base price-friction/impact charges; must retain
     positive excess CAGR and Sharpe >= 0.5")
+  - high-cost-3x: 3x commissions AND 3x spread/slippage/impact (plan §6.3
+    "double AND TRIPLE both components"; matches the P5 tripling convention
+    6bp+6bp spread/slippage + 3x impact). The doubled case is the numeric gate
+    (§6.3 "must retain positive excess CAGR and Sharpe >= 0.5"); tripling is
+    the robustness extreme and must not reverse the economic conclusion
   - impact coefficient Y = 0.5 and Y = 2.0
   - halved trailing volume (participation cap binds tighter): volume_scale 0.5
   - joint volatility/liquidity shock: 2x volatility, 0.5x volume, 3x
@@ -59,6 +64,11 @@ def cells() -> dict:
                              costs={**BASE_COSTS,
                                     "half_spread": 0.0004,
                                     "extra_slippage": 0.0004}),
+        "high-cost-3x": dict(commission_multiplier=3.0,
+                             costs={**BASE_COSTS,
+                                    "half_spread": 0.0006,
+                                    "extra_slippage": 0.0006,
+                                    "impact_coeff": 3.0}),
         "impact-Y-0.5": dict(costs={**BASE_COSTS, "impact_coeff": 0.5}),
         "impact-Y-2.0": dict(costs={**BASE_COSTS, "impact_coeff": 2.0}),
         "volume-halved": dict(volume_scale=0.5),
