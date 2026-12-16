@@ -304,6 +304,31 @@ def test_zero_cash_interest_is_scoped_and_does_not_reverse(grid, path):
             f"B4 zero-interest Sharpe {cell['sharpe']} drifts from base {base['sharpe']}"
 
 
+PARAM_CELLS = {"param-ra-2", "param-ra-8"}
+
+
+@pytest.mark.parametrize("path", ["B1", "B4"])
+def test_controller_parameter_cells_are_scoped_and_do_not_reverse(grid, path):
+    """§8 gate-3 'delay/parameter/provider tests do not reverse the economic
+    conclusion'. The parameter dimension here nudges the B4 controller's frozen
+    risk_aversion (default 4.0 -> 2.0 / 8.0), which feeds mean_variance_targets.
+    B1 has no controller, so a risk_aversion override is a no-op on B1 (proves
+    the cell is scoped to the controller parameter, like the band sweep); B4
+    re-paths genuinely but keeps positive CAGR and a Sharpe in the base band
+    (does not reverse)."""
+    base = grid["base"][path]
+    for name in PARAM_CELLS:
+        cell = grid[name][path]
+        assert cell["failed"] == 0
+        assert cell["cagr"] > 0.0
+        if path == "B1":
+            assert cell["nav_end"] == pytest.approx(base["nav_end"], abs=1e-6), \
+                "B1 has no controller, risk_aversion must be a no-op"
+        else:
+            assert abs(cell["sharpe"] - base["sharpe"]) < 0.10, \
+                f"B4 {name} Sharpe {cell['sharpe']} reverses base {base['sharpe']}"
+
+
 @pytest.mark.parametrize("path", ["B1", "B4"])
 def test_account_size_cells_are_genuine_and_do_not_reverse(grid, path):
     """§6.3 / §8 gate-3 'report failures by stress AND size'. Account sizes

@@ -99,6 +99,13 @@ def cells() -> dict:
         # stress: it shows how much the conclusion leans on reserve carry.
         "zero-cash-interest": dict(dividends_scale=0.0,
                                    dividends_symbol="BIL"),
+        # §8 gate-3 "parameter tests do not reverse": the B4 controller's
+        # frozen risk_aversion (default 4.0, feeds mean_variance_targets) at
+        # half and double. B1 has no controller, so it stays bit-identical —
+        # proving scope to the controller parameter. The nudge must not
+        # reverse the economics (positive CAGR, Sharpe in the base band).
+        "param-ra-2": dict(risk_aversion=2.0),
+        "param-ra-8": dict(risk_aversion=8.0),
     }
 
 
@@ -134,9 +141,15 @@ def _perturb_panel(panel, overrides: dict):
 def run_cell(panel, name: str, overrides: dict) -> dict:
     out = {"cell": name}
     p = _perturb_panel(panel, overrides)
+    # §8 gate-3 "parameter" dimension: the B4 controller's frozen risk_aversion
+    # (default 4.0) feeds mean_variance_targets. B1 has no controller, so a
+    # risk_aversion override leaves B1 bit-identical — proving the cell is
+    # scoped to the controller parameter, not a blanket re-path.
+    ra = overrides.get("risk_aversion", 4.0)
     for key, cfg in (("B1", DEFAULT_CONFIGS["B1"]),
                      ("B4", RunConfig(strategy="B4",
-                                      controller=H1Controller("b-cost-band")))):
+                                      controller=H1Controller("b-cost-band",
+                                                              risk_aversion=ra)))):
         r = run_strategy(p, _apply(cfg, overrides))
         nav = [d.nav for d in r["days"]]
         tau = [d.tau for d in r["days"]]
