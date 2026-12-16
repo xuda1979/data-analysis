@@ -15,7 +15,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from research.baselines.frontier import (END, GATE2_PROMOTION, configs,
+from research.baselines.frontier import (END, GATES, GATE2_PROMOTION, configs,
                                          gate_status, promotion_vs_control)
 from research.baselines.panel import load_panel
 from research.baselines.report import b0_references, path_metrics
@@ -66,6 +66,31 @@ def test_no_config_passes_all_gates(replay):
     jointly, so the frontier constraint is retained (stop_condition #3)."""
     passing = [k for k, m in replay.items() if gate_status(m)["ALL_JOINT"]]
     assert passing == [], f"unexpected joint pass(es): {passing}"
+
+
+def test_gate_thresholds_match_frozen_protocol():
+    """§1 / §6.4: the acceptance-gate thresholds used by gate_status must
+    equal the frozen protocol's acceptance_gates (the authority), never a
+    silently relaxed value. Thresholds are not lowered after examining
+    returns (protocol rule). This ties frontier.GATES to
+    research/protocols/unlevered_v1.json field-by-field."""
+    import json
+    proto = json.loads(
+        (ROOT / "research/protocols/unlevered_v1.json").read_text())
+    ag = proto["acceptance_gates"]
+    assert GATES["net_nominal_cagr_min"] == ag["net_nominal_cagr"]["minimum"]
+    assert GATES["excess_sharpe_min"] == ag["annualized_daily_excess_sharpe"]["minimum"]
+    assert GATES["maxdd_max"] == ag["daily_max_drawdown"]["maximum"]
+    # §6.4 turnover: annual half-turn and rolling-252 half-turn caps
+    assert GATES["annual_half_turn_max"] == ag["annualized_half_turn_turnover"]["maximum"]
+    assert GATES["roll252_half_turn_max"] == ag["max_rolling_252_session_half_turn"]["maximum"]
+    # the published §1 thresholds themselves (in case the protocol file were
+    # ever rewritten to match a relaxed GATES) — pin the documented values.
+    assert GATES["annual_half_turn_max"] == 1.00
+    assert GATES["roll252_half_turn_max"] == 1.50
+    assert GATES["excess_sharpe_min"] == 1.00
+    assert GATES["net_nominal_cagr_min"] == 0.10
+    assert GATES["maxdd_max"] == 0.15
 
 
 def test_b0_references_reconcile():
