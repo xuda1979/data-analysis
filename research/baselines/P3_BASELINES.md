@@ -156,8 +156,8 @@ Mechanical replays on the reference paths B1/B4 (whole-path, all-in costs,
 $100k start; outside the 24-config trial budget). Covers the §6.3 cells the
 P5 grid left open on the reference paths; P5 already covered cost doubling,
 tripling, account size and +1-session execution delay on B4 and A4-loo-monitor.
-`research/baselines/stress_grid.py` (8 cells × B1/B4 →
-`.tmp/gate3_grid.json`); locked by `test_stress_grid.py` (19 tests).
+`research/baselines/stress_grid.py` (10 cells × B1/B4 →
+`.tmp/gate3_grid.json`); locked by `test_stress_grid.py` (25 tests).
 
 | cell | B1 NAV end | B1 CAGR / SR / MaxDD | B1 tau | B4 NAV end | B4 CAGR / SR / MaxDD | B4 tau |
 |---|---|---|---|---|---|---|
@@ -169,6 +169,9 @@ tripling, account size and +1-session execution delay on B4 and A4-loo-monitor.
 | joint shock (2× vol, 0.5× volume, 3× spread/slip) | $295,655 | 5.79% / 0.502 / 24.81% | 0.050 | $284,180 | 5.57% / 0.542 / 21.34% | 0.049 |
 | band 0.03 | $316,957 | 6.17% / 0.534 / 26.39% | 0.068 | $281,827 | 5.52% / 0.524 / 22.72% | 0.064 |
 | band 0.08 | $283,478 | 5.55% / 0.511 / 22.85% | 0.040 | $262,421 | 5.13% / 0.505 / 21.90% | 0.057 |
+| delay +1 session | $317,887 | 6.18% / 0.537 / 24.19% | 0.051 | $282,427 | 5.53% / 0.532 / 22.04% | 0.061 |
+| provider div −10% | $297,219 | 5.81% / 0.505 / 24.44% | 0.052 | $266,559 | 5.22% / 0.487 / 22.11% | 0.062 |
+| provider div +10% | $332,943 | 6.44% / 0.573 / 24.15% | 0.054 | $305,918 | 5.97% / 0.580 / 21.71% | 0.063 |
 
 Readings (properties locked by tests):
 
@@ -193,13 +196,28 @@ Readings (properties locked by tests):
 - **Nearby-band sweep** (0.03 vs 0.08) moves turnover monotonically
   (B1 0.068 vs 0.040) without reversing the economic conclusion (both
   Sharpe > 0.5).
+- **Execution delay +1 session** genuinely shifts every fill one session
+  later (B1 NAV $321,286 → $317,887; B4 $285,330 → $282,427 — not a relabel)
+  yet keeps the base Sharpe neighbourhood (B1 0.537, B4 0.532) and the
+  economics positive (§8 item 3 "delay").
+- **Provider dividend disagreement ±10%** perturbs only the in-window
+  distribution history; both directions bracket the base NAV monotonically
+  (B1 $297,219 < $321,286 < $332,943; B4 $266,559 < $285,330 < $305,918) and
+  keep the Sharpe neighbourhood (B1 0.505/0.573, B4 0.487/0.580) — the
+  economic conclusion does not reverse (§8 item 3 "provider"). This band is
+  an order above the observed 2026-12-15 restatement (~0.3% NAV).
+- **Provider-error materiality (disclosed, not a restatement):** deleting
+  the *entire* in-window dividend history would drop B1 to $223,818
+  (Sharpe 0.332) and B4 to $150,459 (Sharpe 0.113) — the most adverse upper
+  bound on provider error, locked only by its direction in
+  `test_provider_full_removal_materiality_direction`. It bounds the danger,
+  not the observed restatement.
 - **No cell produces failed orders** — every stress is executed, not
   silently skipped.
-- Delay and parameter surfaces already exercised elsewhere: +1-session
-  execution delay on B4/A4-loo-monitor (P5 record); interrupted sessions,
-  unavailable source and stale arrays fail closed (panel/ledger guards,
-  §9 Operations tests). Provider disagreement/restatement is handled by the
-  P6 per-session input-hash correction rows.
+- Interrupted sessions, unavailable source and stale arrays fail closed
+  (panel/ledger guards, §9 Operations tests). Provider disagreement/restatement
+  is *also* handled operationally by the P6 per-session input-hash correction
+  rows; the grid above quantifies its economic magnitude.
 
 
 `research/execution/test_ledger.py`, covering the §9 required evaluation

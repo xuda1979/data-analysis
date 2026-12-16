@@ -15,6 +15,12 @@ Recomputes the §6.3 stress grid on the reference paths B1/B4 and asserts:
   a relabeled base run");
 - the nearby-band sweep (0.03 vs 0.08) changes turnover monotonically without
   reversing the economic conclusion (§7 "nearby parameters");
+- the execution-delay cell genuinely shifts fills and does not reverse (§8
+  item 3 "delay");
+- the provider-divergence cells perturb only the in-window dividend history
+  by a +/-10% band; both directions are genuine and keep the base Sharpe
+  neighbourhood (§8 item 3 "provider"), with the full-omission extreme locked
+  separately as a disclosed materiality diagnostic;
 - no cell produces failed orders (every stress is executed, not silently
   dropped).
 
@@ -26,6 +32,7 @@ from __future__ import annotations
 
 import math
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -35,7 +42,6 @@ sys.path.insert(0, str(ROOT))
 
 from research.baselines.panel import load_panel
 from research.baselines.stress_grid import cells, run_cell
-
 # 2026-12-15 provider dividend restatement on BIL/IEF/TIP/TLT: locks re-pinned
 # to the restated replay (see test_frontier.py addendum).
 PUBLISHED_NAV = {"B1": 321286, "B4": 285330}   # P3/P6 records, $1 tolerance
@@ -161,3 +167,47 @@ def test_execution_delay_cell_is_genuine_and_does_not_reverse(grid, path):
     # economics hold: positive CAGR and Sharpe within a rounding neighbourhood
     assert d1["cagr"] > 0.0
     assert d1["sharpe"] > 0.0 and abs(d1["sharpe"] - base["sharpe"]) < 0.10
+
+
+@pytest.mark.parametrize("path", ["B1", "B4"])
+def test_provider_disagreement_band_does_not_reverse(grid, path):
+    """§8 item 3: 'delay/parameter/provider tests do not reverse the economic
+    conclusion'. The provider cells perturb ONLY the in-window dividend
+    history by a +/-10% band (a provider-disagreement magnitude well above
+    the observed 2026-12-15 restatement). Both directions are genuine (NAV
+    differs from base), bracket the base NAV monotonically in the dividend
+    direction, and keep the base Sharpe neighbourhood."""
+    base = grid["base"][path]
+    lo = grid["provider-div-low"][path]
+    hi = grid["provider-div-high"][path]
+    # genuine distribution perturbation, not a relabeled base run
+    assert not math.isclose(lo["nav_end"], base["nav_end"], rel_tol=1e-5)
+    assert not math.isclose(hi["nav_end"], base["nav_end"], rel_tol=1e-5)
+    # monotone in the dividend direction: fewer dividends -> lower NAV
+    assert lo["nav_end"] < base["nav_end"] < hi["nav_end"]
+    # no reversal: both stay positive and within the base neighbourhood
+    for c in (lo, hi):
+        assert c["failed"] == 0
+        assert c["cagr"] > 0.0
+        assert abs(c["sharpe"] - base["sharpe"]) < 0.10, \
+            f"{path} provider band Sharpe {c['sharpe']} vs base {base['sharpe']}"
+
+
+@pytest.mark.parametrize("path", ["B1", "B4"])
+def test_provider_full_removal_materiality_direction(grid, path):
+    """Disclosed materiality diagnostic (P3_BASELINES.md): deleting the whole
+    in-window dividend history is NOT a restatement, it is an upper bound on
+    provider error in the most adverse direction. Lock only its direction
+    (dividends removed -> strictly lower terminal NAV and Sharpe), so the
+    published claim 'the observed restatement moved NAV ~0.3%, while a total
+    omission would move Sharpe to X' stays reproducible. Deliberately not part
+    of the no-reversal grid: its magnitude exceeds the generic band."""
+    panel = load_panel()
+    zeroed = replace(panel, dividends={
+        sym: {i: 0.0 for i in dmap} for sym, dmap in panel.dividends.items()})
+    base = grid["base"][path]
+    r = run_cell(zeroed, "provider-no-div", {})
+    got = r[path]
+    assert got["failed"] == 0
+    assert got["nav_end"] < base["nav_end"] * 0.95
+    assert got["sharpe"] < base["sharpe"]

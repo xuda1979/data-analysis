@@ -17,6 +17,16 @@ reference paths:
   - execution delay: +1 session on every order's fill (RunConfig.execution_delay=1;
     sells t+2, buys post-settlement+1) -- the §6.3/§8 item-3 "delay" cell, a
     genuine lag (not a relabel) that must not reverse the economics
+  - provider disagreement/restatement: the §8 item-3 "provider" cell. A real
+    restatement rewrites corporate-action history, so the cell perturbs only
+    the dividend table (bars/volume/rf untouched) by a +/-10% band on every
+    in-window distribution -- a conservative provider-disagreement magnitude
+    an order above the observed 2026-12-15 restatement (~0.3% NAV). Both
+    directions must keep the base Sharpe neighbourhood. The full-history
+    removal/duplication extremes are kept OUT of this generic grid (their
+    Sharpe shift exceeds the "does not reverse" neighbourhood) and disclosed
+    as a separate materiality diagnostic in P3_BASELINES.md, locked by its own
+    direction test.
 
 Each cell also reports the worst tail loss (max drawdown and its depth) so the
 tail shock is shown even when the ordinary gates pass.
@@ -57,6 +67,9 @@ def cells() -> dict:
         "band-0.03": dict(band=0.03),
         "band-0.08": dict(band=0.08),
         "delay-1": dict(execution_delay=1),
+        # §8 item-3 "provider": +/-10% dividend-history disagreement band.
+        "provider-div-low": dict(dividends_scale=0.90),
+        "provider-div-high": dict(dividends_scale=1.10),
     }
 
 
@@ -71,12 +84,26 @@ def _apply(cfg: RunConfig, overrides: dict) -> RunConfig:
                    execution_delay=overrides.get("execution_delay", 0))
 
 
+def _perturb_panel(panel, overrides: dict):
+    """Apply provider-restatement perturbations to the panel's dividend
+    history. Only the distribution table changes (bars/volume/rf untouched),
+    so this isolates the §8 item-3 'provider' stress to corporate-action
+    history, exactly what a provider restatement can rewrite."""
+    scale = overrides.get("dividends_scale", 1.0)
+    if scale == 1.0:
+        return panel
+    return replace(panel, dividends={
+        sym: {i: amt * scale for i, amt in dmap.items()}
+        for sym, dmap in panel.dividends.items()})
+
+
 def run_cell(panel, name: str, overrides: dict) -> dict:
     out = {"cell": name}
+    p = _perturb_panel(panel, overrides)
     for key, cfg in (("B1", DEFAULT_CONFIGS["B1"]),
                      ("B4", RunConfig(strategy="B4",
                                       controller=H1Controller("b-cost-band")))):
-        r = run_strategy(panel, _apply(cfg, overrides))
+        r = run_strategy(p, _apply(cfg, overrides))
         nav = [d.nav for d in r["days"]]
         tau = [d.tau for d in r["days"]]
         ge = [d.gross_exposure for d in r["days"]]
