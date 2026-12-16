@@ -156,8 +156,8 @@ Mechanical replays on the reference paths B1/B4 (whole-path, all-in costs,
 $100k start; outside the 24-config trial budget). Covers the §6.3 cells the
 P5 grid left open on the reference paths; P5 already covered cost doubling,
 tripling, account size and +1-session execution delay on B4 and A4-loo-monitor.
-`research/baselines/stress_grid.py` (10 cells × B1/B4 →
-`.tmp/gate3_grid.json`); locked by `test_stress_grid.py` (25 tests).
+`research/baselines/stress_grid.py` (12 cells × B1/B4 →
+`.tmp/gate3_grid.json`); locked by `test_stress_grid.py` (27 tests).
 
 | cell | B1 NAV end | B1 CAGR / SR / MaxDD | B1 tau | B4 NAV end | B4 CAGR / SR / MaxDD | B4 tau |
 |---|---|---|---|---|---|---|
@@ -170,6 +170,7 @@ tripling, account size and +1-session execution delay on B4 and A4-loo-monitor.
 | band 0.03 | $316,957 | 6.17% / 0.534 / 26.39% | 0.068 | $281,827 | 5.52% / 0.524 / 22.72% | 0.064 |
 | band 0.08 | $283,478 | 5.55% / 0.511 / 22.85% | 0.040 | $262,421 | 5.13% / 0.505 / 21.90% | 0.057 |
 | delay +1 session | $317,887 | 6.18% / 0.537 / 24.19% | 0.051 | $282,427 | 5.53% / 0.532 / 22.04% | 0.061 |
+| miss 25% (seeded, return-independent) | $325,390 | 6.31% / 0.551 / 24.36% | 0.055 | $270,489 | 5.30% / 0.504 / 22.14% | 0.061 |
 | provider div −10% | $297,219 | 5.81% / 0.505 / 24.44% | 0.052 | $266,559 | 5.22% / 0.487 / 22.11% | 0.062 |
 | provider div +10% | $332,943 | 6.44% / 0.573 / 24.15% | 0.054 | $305,918 | 5.97% / 0.580 / 21.71% | 0.063 |
 
@@ -200,6 +201,13 @@ Readings (properties locked by tests):
   later (B1 NAV $321,286 → $317,887; B4 $285,330 → $282,427 — not a relabel)
   yet keeps the base Sharpe neighbourhood (B1 0.537, B4 0.532) and the
   economics positive (§8 item 3 "delay").
+- **Seeded execution miss (25%):** a deterministic rule independent of
+  returns defers a quarter of orders one session (a missed sell pushes its
+  buys' settlement anchor later, so buys stay settled-cash funded). NAV moves
+  (B1 $321,286 → $325,390; B4 $285,330 → $270,489 — not a relabel) and B4
+  Sharpe slips modestly (0.532 → 0.504) without reversing the conclusion
+  (§6.3 execution stress). Verified: at miss_rate=1.0 all 31/31 B1 fills
+  shift one session; same seed reproduces, different seed shifts ~$4k.
 - **Provider dividend disagreement ±10%** perturbs only the in-window
   distribution history; both directions bracket the base NAV monotonically
   (B1 $297,219 < $321,286 < $332,943; B4 $266,559 < $285,330 < $305,918) and
