@@ -429,6 +429,42 @@ def test_rotation_buy_fills_at_settlement_session():
                and f.order.decision_session.isoformat() == "2020-02-03")
 
 
+def test_execution_delay_shifts_fill_sessions():
+    """Plan §6.3 'delay ... does not reverse the economic conclusion':
+    execution_delay=k shifts each order's fill session k sessions later.
+    On the crash-panel rotation the sell moves Feb 4 -> Feb 5 (k=1) and the
+    buy still waits the T+2 settlement from the delayed sell (Feb 7), so the
+    delay is a genuine extra-session lag, not a relabel. delay=0 must be a
+    bit-identical no-op vs the frozen semantics."""
+    from dataclasses import replace
+    panel = _crash_panel()
+    base = DEFAULT_CONFIGS["B1"]
+    r0 = run_strategy(panel, base)
+    r1 = run_strategy(panel, replace(base, execution_delay=1))
+
+    def _rot(r):
+        led = r["ledger"]
+        s = [f for f in led.fills if f.order.symbol == "SPY"
+             and f.order.side == "sell" and f.shares_filled > 0
+             and f.order.decision_session.isoformat() == "2020-02-03"]
+        b = [f for f in led.fills if f.order.symbol == "VEA"
+             and f.order.side == "buy" and f.shares_filled > 0
+             and f.order.decision_session.isoformat() == "2020-02-03"]
+        return s[0], b[0]
+    s0, b0 = _rot(r0)
+    s1, b1 = _rot(r1)
+    assert s0.order.session.isoformat() == "2020-02-04"
+    assert s1.order.session.isoformat() == "2020-02-05"   # one session later
+    assert b0.order.session.isoformat() == "2020-02-06"
+    # delayed sell Feb 5 + T+2 (2020 regime) -> first session at/after Feb 7
+    assert b1.order.session.isoformat() == "2020-02-07"
+    # economics do not reverse: the delayed path still completes both fills
+    assert s1.shares_filled > 0 and b1.shares_filled > 0
+    # delay=0 is a bit-identical no-op
+    r_noop = run_strategy(panel, replace(base, execution_delay=0))
+    assert [d.nav for d in r_noop["days"]] == [d.nav for d in r0["days"]]
+
+
 def test_beyond_window_orders_expire_unfilled_with_warning():
     """Orders whose fill session lies beyond the run window expire unfilled
     (never fire early) and are disclosed in warnings."""

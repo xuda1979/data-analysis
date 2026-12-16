@@ -14,6 +14,9 @@ reference paths:
     base run (plan §6.3)
   - nearby rebalance parameter: B1 band 0.03 / 0.08 ("rebalance dates and
     nearby parameters", plan §7 line 515)
+  - execution delay: +1 session on every order's fill (RunConfig.execution_delay=1;
+    sells t+2, buys post-settlement+1) -- the §6.3/§8 item-3 "delay" cell, a
+    genuine lag (not a relabel) that must not reverse the economics
 
 Each cell also reports the worst tail loss (max drawdown and its depth) so the
 tail shock is shown even when the ordinary gates pass.
@@ -53,6 +56,7 @@ def cells() -> dict:
                                    "extra_slippage": 0.0006}),
         "band-0.03": dict(band=0.03),
         "band-0.08": dict(band=0.08),
+        "delay-1": dict(execution_delay=1),
     }
 
 
@@ -63,7 +67,8 @@ def _apply(cfg: RunConfig, overrides: dict) -> RunConfig:
                    commission_multiplier=overrides.get("commission_multiplier",
                                                        cfg.commission_multiplier),
                    volume_scale=overrides.get("volume_scale", 1.0),
-                   volatility_scale=overrides.get("volatility_scale", 1.0))
+                   volatility_scale=overrides.get("volatility_scale", 1.0),
+                   execution_delay=overrides.get("execution_delay", 0))
 
 
 def run_cell(panel, name: str, overrides: dict) -> dict:

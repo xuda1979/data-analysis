@@ -69,6 +69,9 @@ class RunConfig:
     controller: object = None        # P4: overrides strategy fn at monthly checkpoints
     volume_scale: float = 1.0        # §6.3 stress: multiply trailing ADV by this
     volatility_scale: float = 1.0    # §6.3 stress: multiply lagged daily vol by this
+    execution_delay: int = 0         # §6.3 stress: shift each order's fill session
+    #                                  later by this many sessions (0 = frozen
+    #                                  semantics; sells at t+1, buys post-settle)
 
 
 DEFAULT_CONFIGS = {
@@ -198,7 +201,16 @@ def _decision_orders(ledger: Ledger, panel: Panel, i: int, targets: dict,
     reserve_ok = (config.reserve == "BIL"
                   and trailing_adv(panel, strat.RESERVE, i) > 0)
     dec = date.fromisoformat(panel.sessions[i])
-    sell_s = date.fromisoformat(panel.sessions[i + 1])
+    # §6.3 execution delay: shift every order's fill session later by
+    # `execution_delay` whole sessions (0 = frozen semantics: sells at t+1).
+    # Buys still wait for the sells' settlement ON TOP of the delay.
+    delay = max(0, int(config.execution_delay))
+    sell_s = date.fromisoformat(panel.sessions[i + 1 + delay]) \
+        if i + 1 + delay < n else None
+    if sell_s is None:
+        warnings.append(f"{panel.sessions[i]} sells dropped: execution delay "
+                        f"leaves no fill session in the panel")
+        return sells, buys
 
     cur = {}
     for sym, pos in ledger.positions.items():
@@ -237,8 +249,10 @@ def _decision_orders(ledger: Ledger, panel: Panel, i: int, targets: dict,
     # plan §3.1 "a rotation may require waiting for sales to settle"). T+2
     # (pre-2024-05-28): a t+1 sell settles t+3 calendar -> buys at t+3. T+1
     # (from 2024-05-28): settles t+2 calendar -> buys at t+2. Buys funded by
-    # already-settled cash are unaffected (they wait with the rotation).
-    k = i + 2
+    # already-settled cash are unaffected (they wait with the rotation). The
+    # §6.3 execution delay shifts the buy floor and the settlement anchor
+    # together (k starts one session after the delayed sell_s).
+    k = i + 2 + delay
     if any(d < 0 for _, d, _ in deltas):
         settle = settlement_days(sell_s)
         while k < n and date.fromisoformat(panel.sessions[k]).toordinal() \

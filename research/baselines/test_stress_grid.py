@@ -145,3 +145,19 @@ def test_joint_shock_differs_from_base_not_relabeled(grid):
         j = grid["joint-shock"][path]
         assert not math.isclose(j["cagr"], b["cagr"], abs_tol=1e-4)
         assert not math.isclose(j["nav_end"], b["nav_end"], rel_tol=1e-4)
+
+
+@pytest.mark.parametrize("path", ["B1", "B4"])
+def test_execution_delay_cell_is_genuine_and_does_not_reverse(grid, path):
+    """§6.3 / §8 item 3: 'delay ... does not reverse the economic
+    conclusion'. The delay-1 cell genuinely shifts fills (different NAV/cost
+    from base — not a relabel), still completes with zero failures, and keeps
+    a positive same-neighbourhood Sharpe rather than collapsing."""
+    base = grid["base"][path]
+    d1 = grid["delay-1"][path]
+    # genuine lag, not a relabeled base run
+    assert not math.isclose(d1["nav_end"], base["nav_end"], rel_tol=1e-5)
+    assert d1["failed"] == 0
+    # economics hold: positive CAGR and Sharpe within a rounding neighbourhood
+    assert d1["cagr"] > 0.0
+    assert d1["sharpe"] > 0.0 and abs(d1["sharpe"] - base["sharpe"]) < 0.10
