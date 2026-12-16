@@ -52,6 +52,11 @@ tools/quant/data/cboe_options/*
 !tools/quant/data/cboe_options/test_h1_collect.py
 !tools/quant/data/cboe_options/FINDINGS.md
 !tools/quant/data/cboe_options/H1_tailfactor_panel.csv
+# Charter-sealed first 114 panel rows (sha256 cae23d09…) — the HUNT_H1_TAILFACTOR
+# pin. update_panel() writes these bytes back verbatim so nightly rebuilds cannot
+# re-serialize sealed rows under a new pandas float vintage (broke the engine's
+# pin guard 2026-11-05..2026-12-15; restored 2026-12-16).
+!tools/quant/data/cboe_options/H1_panel_sealed_prefix.csv
 # ...but the regenerable cache files next to them stay ignored
 tools/quant/data/cboe_options/cache/
 # L/S backtest results (regenerable, 133MB+)

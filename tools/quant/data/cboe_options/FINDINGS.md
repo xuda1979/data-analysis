@@ -243,3 +243,53 @@ recorded here.
 - The never-in-git failure mode is now closed: this addendum + the
   reconstructed module are committed together.
 
+
+## 2026-12-16 PANEL PIN BREACH + RESTORE (HUNT_H1_TAILFACTOR charter pin)
+
+**What happened.** The sealed H1 panel pin (`sha256 cae23d09…`, 114 rows,
+13 dates, 9 symbols, HUNT_H1_TAILFACTOR CHARTER.md §pin, sealed 2026-10-17)
+stopped matching on the live panel. The engine's fail-closed pin guard
+(`work_r1/r1_engine.py::pin_prefix_guard`) returned **PROTOCOL-VIOLATION**
+(sha_ok=False, rows_ok=dates_ok=prefix_ok=True) — sealed rows are still present
+and in order, but their byte serialization changed.
+
+**Diagnosis (exact).** bisected with `git show <commit>:…panel.csv | head -115
+| sha256sum`: the prefix hashed to `cae23d09…` through commit `8fca4dd` and
+changed at `019fb9b` (2026-11-05 H1 harness restoration, which rebuilt the
+panel from archives). Numeric comparison of the sealed vs live 114×5 float
+cells: **0 key/order diffs, 311/570 cells differ by ≤3.55e-15 abs (≤1.1e-13
+rel)** — pure float-serialization vintage drift (pandas `<2` `%g` vs pandas 3
+shortest-repr), NOT an analytical mutation: dates, symbols, row order, and
+factor values are identical to machine precision.
+
+**Root cause of recurrence.** `h1_collect.update_panel()` rebuilds the WHOLE
+panel from the write-once archive every scheduled run via
+`panel.to_csv(…, index=False)` with no `float_format`, so each nightly run
+re-serialized the sealed rows under whatever pandas is installed and re-broke
+the pin. Left alone, the pin could never be restored durably.
+
+**Fix (chosen: pin-preserving, not re-pin).** Re-pinning the charter after
+unblinding would weaken the anti-p-hack guarantee ("Any pre-unblinding panel
+mutation beyond scheduled accrual is a protocol violation"). Instead:
+1. Frozen the exact sealed 115 lines from git as
+   `tools/quant/data/cboe_options/H1_panel_sealed_prefix.csv`
+   (sha256 `cae23d09…`, git-tracked via a `.gitignore` negation).
+2. `update_panel()` now writes those sealed bytes VERBATIM first, then appends
+   only archive-derived rows for dates strictly after the sealed prefix's last
+   date (2026-10-16), and fails closed (`RuntimeError`) if the pinned copy's
+   sha256 ever deviates from the charter pin.
+Result: the panel is byte-identical in its first 114 rows forever, regardless
+of the local pandas version — the pin guard returns to PIN-OK on every rebuild.
+
+**Verification.** `r1_engine.py` real run: `pin_check PIN-OK`,
+`final_verdict PROTOCOL-HOLD`, span 36/60 dates (4/3 months) — the axis is
+still correctly quarantined (§Scope-3) and no gate was evaluated.
+`test_r1_engine.py` **19/19 GREEN** (pin-immutability, span hold, synthetic
+determinism, artifact separation). Panel 318 rows / 36 dates, 0 dups, sorted;
+`update_panel()` idempotent (sha256 `9b5c8b96…` on consecutive rebuilds).
+`test_h1_collect.py` 11/13 (the 2 failures are the documented `latest/`-missing
+machine limitation, pre-existing).
+
+**Residual.** The pin now survives nightly rebuilds. Full evaluation still
+requires ≥60 distinct dates (§Scope-3); at 36 the round stays PROTOCOL-HOLD
+(time-blocked, not falsified).

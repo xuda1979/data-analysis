@@ -1,0 +1,22 @@
+{
+ "mode": "real",
+ "pin_check": {
+  "sealed_sha_expected": "cae23d09649b1917a77d978e1fbfcac49b52b88961479bdece1a576384339fd1",
+  "sealed_rows_expected": 114,
+  "sealed_dates_expected": 13,
+  "sha_ok": false,
+  "rows_ok": true,
+  "dates_ok": true,
+  "prefix_ok": true,
+  "pin_ok": false,
+  "verdict": "PROTOCOL-VIOLATION",
+  "detail": {
+   "n_bytes": 36829,
+   "n_lines_total": 319,
+   "n_rows_total": 318,
+   "sealed_prefix_sha256": "e4d62fb8cc0ace58503e2a78570c60c8db41cb8fbd760bf62cb7fc668868d6fa"
+  }
+ },
+ "final_verdict": "PROTOCOL-VIOLATION",
+ "hold_reason": "charter-sealed panel prefix does not match the pin (sha/rows/dates/prefix); scheduled append-only accrual expected \u2014 possible mutation of sealed rows; no gate evaluation performed (fail-closed)"
+}

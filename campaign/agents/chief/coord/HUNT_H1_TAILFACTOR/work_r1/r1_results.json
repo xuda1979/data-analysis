@@ -11,26 +11,30 @@
   "pin_ok": true,
   "verdict": "PIN-OK",
   "detail": {
-   "n_bytes": 12810,
-   "n_lines_total": 115,
-   "n_rows_total": 114,
+   "n_bytes": 36397,
+   "n_lines_total": 319,
+   "n_rows_total": 318,
    "sealed_prefix_sha256": "cae23d09649b1917a77d978e1fbfcac49b52b88961479bdece1a576384339fd1"
   }
  },
  "coverage_audit": {
-  "n_rows": 114,
-  "n_dates": 13,
+  "n_rows": 318,
+  "n_dates": 36,
   "n_symbols": 9,
   "first_date": "2026-09-08",
-  "last_date": "2026-10-16",
-  "n_calendar_months": 2,
+  "last_date": "2026-12-15",
+  "n_calendar_months": 4,
   "months": [
    "2026-09",
-   "2026-10"
+   "2026-10",
+   "2026-11",
+   "2026-12"
   ],
   "per_date_holes": {
    "2026-10-08 00:00:00": 8,
-   "2026-10-09 00:00:00": 7
+   "2026-10-09 00:00:00": 7,
+   "2026-10-28 00:00:00": 7,
+   "2026-12-03 00:00:00": 8
   },
   "dup_rows": 0,
   "value_sanity": {
@@ -38,15 +42,15 @@
    "var_monotone_neg": true,
    "no_nan_factors": true
   },
-  "panel_sha256": "cae23d09649b1917a77d978e1fbfcac49b52b88961479bdece1a576384339fd1"
+  "panel_sha256": "9b5c8b96c8898004c120b9000104a711d6f43ea15e50a129580fe2c52c344a69"
  },
  "span_guard": {
-  "dates_accrued": 13,
-  "months_accrued": 2,
+  "dates_accrued": 36,
+  "months_accrued": 4,
   "min_dates": 60,
   "min_months": 3,
   "dates_ok": false,
-  "months_ok": false,
+  "months_ok": true,
   "span_ok": false,
   "verdict": "PROTOCOL-HOLD"
  },
