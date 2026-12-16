@@ -497,6 +497,35 @@ def test_exdate_sell_receives_buy_at_exdate_open_does_not():
     assert led2.settled_cash == 10_030.0
 
 
+def test_split_event_is_noop_on_runner_positions_and_nav():
+    """P1 panel semantics: bars are FULLY split-adjusted, so a split event in
+    the snapshot data must NOT multiply shares in replay (doing so would
+    fabricate a return on the split date). The runner never reads
+    panel.splits; a panel carrying a split event must replay a bit-identical
+    NAV + position path to the same panel without one. This is distinct from
+    the ledger's manual share-doubling test, which checks the accounting math
+    once shares ARE adjusted — here we lock that the replay makes no such
+    adjustment."""
+    td = __import__("datetime").timedelta
+    sessions = [(date(2020, 1, 1) + td(days=i)).isoformat() for i in range(80)]
+    closes = {s: [100.0 + (i % 7) for i in range(80)] for s in SYMS}
+    base = make_panel(sessions, closes)
+    spl = make_panel(sessions, closes)
+    spl.splits["VWO"] = {40: (2.0, 1.0)}      # 2:1 split event present in data
+    r0 = run_strategy(base, DEFAULT_CONFIGS["B1"])
+    r1 = run_strategy(spl, DEFAULT_CONFIGS["B1"])
+    nav0 = [d.nav for d in r0["days"]]
+    nav1 = [d.nav for d in r1["days"]]
+    assert nav1 == nav0                        # bit-identical: split is a no-op
+    for d0, d1 in zip(r0["days"], r1["days"]):
+        assert d1.positions == d0.positions
+    # sanity: the path actually held VWO through the split date (else the
+    # no-op would be vacuous)
+    held_before = any(d.positions.get("VWO", 0) > 0
+                      for d in r0["days"][20:40])
+    assert held_before
+
+
 # ---------------- §9 Operations: unavailable source / data holes ------------
 
 def test_unavailable_source_fails_closed_not_fabricated(tmp_path, monkeypatch):

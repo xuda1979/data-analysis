@@ -5,7 +5,7 @@
   "hashes": {
     "research/protocols/unlevered_v1.json": "c8f8beaac8bc8c1beca31d9700a09d3c34c37f32d419afe547429e9526a22227",
     "research/manifests/sources_v1.json": "017ba7e315963ec84ed44f2dbc75861c19a0a23de96080eebad7a18fa9234f28",
-    "research/registries/data_exposure_v1.md": "0d213e5b841f846bd7681a21bebe11730be6bddabf97024b372cec11db014c2d",
+    "research/registries/data_exposure_v1.md": "341ebc68af307c486216cc7f1b15d59aaf7af5415fc24d98449c7fab4f91e194",
     "docs/research-plan-unlevered.md": "4a4125d46362a067b2d564b8062ba9f348f8fde8dc1969f24454bc819d69414e"
   },
   "reseals": [
@@ -16,6 +16,14 @@
       "to": "0d213e5b841f846bd7681a21bebe11730be6bddabf97024b372cec11db014c2d",
       "sealed_blob_commit": "f969987",
       "reason": "Append-only registry growth per plan section 7.6 ('Append results; do not rewrite earlier decisions'). P3/P4/P5 scoring filled the 10 roster rows' status in place (same IDs/roles/order, none removed) and appended a correction addendum (single unified diff hunk @@ -58,10 +58,35 @@). Design files (protocol/manifest/plan) unchanged; numerical gates untouched. Re-seal attests the ledger's current legitimate state so the freeze check keeps detecting real drift instead of being permanently RED."
+    },
+    {
+      "date": "2026-12-16",
+      "file": "research/registries/data_exposure_v1.md",
+      "from": "0d213e5b841f846bd7681a21bebe11730be6bddabf97024b372cec11db014c2d",
+      "to": "341ebc68af307c486216cc7f1b15d59aaf7af5415fc24d98449c7fab4f91e194",
+      "sealed_blob_commit": "11f646b",
+      "reason": "Append-only registry growth per plan section 7.6. The 2026-12-15 panel re-fetch restored provider dividend history (BIL/IEF/TIP/TLT); every published path was regenerated from live replay and a restatement addendum appended below the 2026-11-04 correction addendum (pure addition, prior rows intact). Design files (protocol/manifest/plan) unchanged; frozen runner, §1 gates (0.10/1.00/0.15/1.00/1.00), trial budget 24 and T0 untouched. Re-seal attests the current legitimate append-only state so the freeze check keeps detecting real drift."
     }
   ]
 }
