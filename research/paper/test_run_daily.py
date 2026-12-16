@@ -461,3 +461,38 @@ def test_duplicate_order_recovery_through_runner_ledger(recon_panel):
     assert led.positions[template.symbol].shares == pytest.approx(shares_before)
     assert len(led.fills) == fills_before
     assert led.cost_total == pytest.approx(cost_before)
+
+
+def test_committed_scorecard_supersession_and_no_leverage():
+    """Gate-1 integrity + gate-5 ops on the *committed* scorecard artifact.
+
+    The append-only scorecard legitimately repeats (path, session) rows for
+    honest corrections (a restated panel re-keys affected sessions). This
+    lock asserts the artifact's own invariants without pinning row counts
+    (so prospective accrual is unblocked):
+
+      * every supersession chain is ordered — the first row per
+        (path, session) by scored_at is a base row (correction is False) and
+        every later row is a correction (correction is True), so no session
+        is silently double-counted;
+      * no-leverage (plan §6 / gate-1): gross_exposure <= 1.0 on every row.
+    """
+    path = rd.SCORECARD
+    if not path.exists():
+        pytest.skip("no committed scorecard yet")
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line]
+    assert rows, "scorecard present but empty"
+
+    chains: dict[tuple[str, str], list[dict]] = {}
+    for r in rows:
+        chains.setdefault((r["path"], r["session"]), []).append(r)
+
+    for key, chain in chains.items():
+        chain = sorted(chain, key=lambda r: r["scored_at"])
+        assert chain[0]["correction"] is False, f"{key}: first row not a base row"
+        for later in chain[1:]:
+            assert later["correction"] is True, f"{key}: later row not a correction"
+
+    for r in rows:
+        assert r["gross_exposure"] <= 1.0 + 1e-9, \
+            f"{r['path']} {r['session']}: gross_exposure {r['gross_exposure']} > 1.0"
