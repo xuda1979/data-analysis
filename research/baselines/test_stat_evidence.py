@@ -105,3 +105,36 @@ def test_block_bootstrap_deterministic_and_excludes_zero_for_edge():
     assert a == b                         # seeded -> reproducible
     assert a["ci_low"] < a["sharpe_annualized"] < a["ci_high"]
     assert a["excludes_zero"] and a["ci_low"] > 0
+
+
+def test_stat_evidence_artifact_matches_registry_and_gate4_verdict():
+    """Drift lock for the tracked §7/§8 STAT_EVIDENCE.json (the FOLD_REPORT
+    lesson: a tracked artifact with no reconciliation test can silently stale).
+    Cheap checks only — no 80s frontier replay:
+
+    - the artifact's config count and raw-trial budget match the live registry,
+      so adding/removing a registered config forces a regeneration;
+    - the gate-4 paired-difference verdict is honestly *negative*: A1[a-monthly]
+      does NOT separate from the B4 control (95% CI contains 0). If a future
+      panel/config change moves this to excludes_zero=True, that is a headline
+      claim change and must be redisclosed, not slip through a silent regen.
+    """
+    import json
+    from research.baselines.frontier import configs
+
+    art = json.loads(
+        (ROOT / "research/baselines/STAT_EVIDENCE.json").read_text())
+    live = {label for label, _ in configs()}
+    assert art["n_configs"] == len(live), \
+        f"STAT_EVIDENCE covers {art['n_configs']} configs, registry has {len(live)}"
+    assert art["raw_trials"] == 24
+
+    paired = art["paired_diff_vs_B4"]
+    # Gate-4 honest negative: the incremental best config is inconclusive vs B4.
+    assert paired["excludes_zero"] is False, \
+        "gate-4 verdict flipped to significant — redisclose, do not regen silently"
+    assert paired["ci_low"] < 0.0 < paired["ci_high"], \
+        f"95% CI [{paired['ci_low']:.3f}, {paired['ci_high']:.3f}] no longer brackets 0"
+    # Both bootstrap intervals were produced; they are development diagnostics.
+    assert {b["mean_block"] for b in art["bootstrap_ci_by_block"].values()} \
+        == {21, 63, 126}
