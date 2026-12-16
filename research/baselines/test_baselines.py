@@ -679,3 +679,72 @@ def test_holiday_in_settlement_wait_buy_lands_first_session_at_or_after():
                for o in sells2)
     assert buys2, "expected a rotation buy"
     assert {o.session.isoformat() for o in buys2} == {"2020-01-13"}, buys2
+
+
+# ---------------- §9: required implementation tests exist -------------------
+
+# Plan §9 "Required implementation tests" lists the accounting/timing
+# contracts every stage must ship. Each bullet maps to one or more test
+# functions (module stem, dotted attr). This meta-lock fails if any required
+# test is renamed/deleted, so the suite cannot silently shrink below the
+# plan's mandatory coverage. It pins EXISTENCE only (not count), so new tests
+# stay free to be added.
+_PLAN_SEVEN_REQUIRED = {
+    "two/three-asset hand-computed NAV": [("research.execution.test_ledger", "test_hand_computed_two_asset_nav")],
+    "buy-and-hold drift causes no trades": [("research.execution.test_ledger", "test_buy_and_hold_drift_causes_no_trades")],
+    "full rotation pays both legs": [("research.execution.test_ledger", "test_full_rotation_pays_both_legs")],
+    "share rounding cannot overdraw cash": [
+        ("research.execution.test_ledger", "test_buy_cannot_overdraw_cash"),
+        ("research.execution.test_ledger", "test_tiny_buy_rejected_not_rounded_into_debt"),
+    ],
+    "split changes shares without profit": [("research.execution.test_ledger", "test_split_changes_shares_without_profit")],
+    "ex-date entitlement / pay-date cash reconcile": [("research.baselines.test_baselines", "test_exdate_sell_receives_buy_at_exdate_open_does_not")],
+    "missing dividends cannot create a false pass": [("research.execution.test_ledger", "test_dividend_missing_data_cannot_create_false_pass")],
+    "after-close cannot fill at same close": [("research.execution.test_ledger", "test_order_cannot_fill_same_session_as_decision")],
+    "new holdings no preceding overnight move": [("research.execution.test_ledger", "test_new_shares_do_not_earn_overnight_move")],
+    "future-data perturbation does not change past": [
+        ("research.baselines.test_baselines", "test_strategy_decisions_use_only_past_data"),
+        ("research.baselines.test_baselines", "test_runner_past_path_unchanged_by_future_prices"),
+    ],
+    "zero/minimum/cap/tiered commissions": [
+        ("research.execution.test_ledger", "test_commission_zero_for_zero_shares"),
+        ("research.execution.test_ledger", "test_commission_fixed_minimum"),
+        ("research.execution.test_ledger", "test_commission_cap_one_percent"),
+        ("research.execution.test_ledger", "test_commission_tiered_minimum"),
+    ],
+    "shared parent impact / partial fills": [
+        ("research.execution.test_ledger", "test_participation_cap_partial_fill"),
+        ("research.execution.test_ledger", "test_sliced_parent_shares_participation_cap"),
+    ],
+    "falling ADV shrinks fillable quantity": [("research.execution.test_ledger", "test_falling_adv_shrinks_fillable_quantity")],
+    "no impact double-counting": [("research.execution.test_ledger", "test_no_cost_double_counting")],
+    "settlement regime transitions": [("research.execution.test_ledger", "test_settlement_regime_transition")],
+    "interrupted sessions fail closed": [("research.baselines.test_baselines", "test_interrupted_null_bar_fails_closed")],
+    "duplicate order ids rejected": [("research.execution.test_ledger", "test_duplicate_order_id_rejected_before_any_mutation")],
+    "unavailable source fails closed": [("research.baselines.test_baselines", "test_unavailable_source_fails_closed_not_fabricated")],
+    "stale quote uses reference price": [("research.execution.test_ledger", "test_stale_quote_cost_uses_reference_price_not_fill_price")],
+    "ledger restart/replay invariance": [
+        ("research.paper.test_run_daily", "test_restart_replay_in_process"),
+        ("research.baselines.test_baselines", "test_runner_replay_invariant_in_process"),
+    ],
+    "cash risk-free subtraction": [("research.baselines.test_baselines", "test_cash_rf_subtraction_flows_through_runner")],
+    "constant-price cases": [("research.baselines.test_baselines", "test_constant_price_no_trades_no_gain")],
+    "loss/drawdown sign conventions": [("research.baselines.test_baselines", "test_loss_is_negative_and_maxdd_positive")],
+    "annualization": [("research.baselines.test_baselines", "test_cagr_annualization_matches_power_law")],
+    "missing fold failure": [("research.baselines.test_baselines", "test_fold_table_reports_insufficient_fold_not_silent")],
+    "all-in vs ongoing turnover reconciliation": [("research.baselines.test_baselines", "test_allin_vs_ongoing_turnover_reconciliation")],
+}
+
+
+def test_plan_section_9_required_tests_exist():
+    """Every plan §9 'Required implementation tests' bullet is backed by a
+    live test function. Locks MANDATORY coverage existence (not count), so a
+    rename/delete of a required accounting/timing test is caught."""
+    import importlib
+    missing = []
+    for bullet, refs in _PLAN_SEVEN_REQUIRED.items():
+        for mod, attr in refs:
+            m = importlib.import_module(mod)
+            if not hasattr(m, attr):
+                missing.append(f"{bullet}: {mod}.{attr}")
+    assert not missing, "missing required §9 tests:\n" + "\n".join(missing)
