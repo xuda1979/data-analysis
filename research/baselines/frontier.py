@@ -45,6 +45,42 @@ GATES = {
     "roll252_half_turn_max": 1.50,
 }
 
+# §8 admission gate 2 (historical research candidate), measured against the
+# selected B4/simple control: "development results show >=0.15 Sharpe
+# improvement over the selected B4/simple control, <=0.5 percentage point CAGR
+# sacrifice and <=1 percentage point drawdown deterioration, or a separately
+# preregistered Pareto-improvement claim."
+GATE2_PROMOTION = {
+    "sharpe_improvement_min": 0.15,   # dSharpe >= +0.15
+    "cagr_sacrifice_max_pp": 0.5,     # dCAGR >= -0.5pp
+    "maxdd_deterioration_max_pp": 1.0,  # dMaxDD <= +1.0pp (worse drawdown)
+    "control": "B4",
+}
+
+
+def promotion_vs_control(m: dict, control: dict) -> dict:
+    """§8 gate-2 promotion status of a config relative to the B4 control.
+
+    Returns the deltas and a boolean per criterion plus the joint 'promotable'
+    flag (all three must hold). This is a *reporting* comparison: a config can
+    be promotable-vs-B4 yet still fail the §1 gates; the two are separate
+    admission stages and the frontier keeps both visible."""
+    d_sharpe = (m["sharpe"] - control["sharpe"]) \
+        if (m["sharpe"] is not None and control["sharpe"] is not None) else None
+    d_cagr_pp = (m["cagr"] - control["cagr"]) * 100.0
+    d_dd_pp = (m["maxdd"] - control["maxdd"]) * 100.0  # + = worse drawdown
+    checks = {
+        "sharpe>=+0.15": d_sharpe is not None
+        and d_sharpe >= GATE2_PROMOTION["sharpe_improvement_min"],
+        "cagr_sacrifice<=0.5pp": d_cagr_pp
+        >= -GATE2_PROMOTION["cagr_sacrifice_max_pp"],
+        "maxdd_deterioration<=1pp": d_dd_pp
+        <= GATE2_PROMOTION["maxdd_deterioration_max_pp"],
+    }
+    checks["PROMOTABLE"] = all(checks.values())
+    return {"d_sharpe": d_sharpe, "d_cagr_pp": d_cagr_pp, "d_dd_pp": d_dd_pp,
+            "checks": checks}
+
 
 def configs() -> list:
     """(label, RunConfig) for every registered development configuration."""
@@ -101,20 +137,31 @@ def main() -> int:
     # context, not gate-scored — they are reference indices, not candidates.
     b0 = b0_references(panel)
 
+    # §8 gate-2 promotion status vs the B4 control (reporting only; separate
+    # from the §1 joint gate). Attach to each row for the JSON artifact.
+    control = next(x["metrics"] for x in rows
+                   if x["label"] == GATE2_PROMOTION["control"])
+    for x in rows:
+        x["promotion_vs_B4"] = promotion_vs_control(x["metrics"], control)
+
     # Frontier ordering for the published table: by Sharpe descending.
     ranked = sorted(rows, key=lambda x: (x["metrics"]["sharpe"] or -9), reverse=True)
 
-    hdr = ("| config | NAV end | net CAGR | Sharpe | MaxDD | ann.ht | r252 | gate2 |")
-    sep = ("|---|---|---|---|---|---|---|---|")
+    hdr = ("| config | NAV end | net CAGR | Sharpe | MaxDD | ann.ht | r252 | "
+           "dSR_vsB4 | dCAGR_pp | dDD_pp | gate2(§1) | promotable(§8g2) |")
+    sep = ("|---|---|---|---|---|---|---|---|---|---|---|---|")
     print(hdr); print(sep)
     for x in ranked:
-        m = x["metrics"]
+        m = x["metrics"]; pv = x["promotion_vs_B4"]
         sh = f"{m['sharpe']:.3f}" if m["sharpe"] is not None else "  -  "
         r2 = f"{m['rolling_252_half_turn_max']:.3f}" if m["rolling_252_half_turn_max"] is not None else " - "
         g2 = "PASS" if x["gates"]["ALL_JOINT"] else "fail"
+        dsr = f"{pv['d_sharpe']:+.3f}" if pv["d_sharpe"] is not None else "  -  "
+        promo = "PROMOTE" if pv["checks"]["PROMOTABLE"] else "no"
         print(f"| {x['label']:<11} | ${m['nav_end']:>10,.0f} | {m['cagr']*100:5.2f}% | "
               f"{sh} | {m['maxdd']*100:5.2f}% | {m['turnover_annual_half_turn']:.3f} | "
-              f"{r2} | {g2} |")
+              f"{r2} | {dsr} | {pv['d_cagr_pp']:+.2f} | {pv['d_dd_pp']:+.2f} | "
+              f"{g2} | {promo} |")
 
     # B0 bookkeeping references (no trades, no costs; context not candidates)
     print()

@@ -86,6 +86,24 @@ development history, and the constraint is retained rather than relaxed
 (protocol `acceptance_gates.rule`: thresholds are not lowered after
 examining evaluation returns).
 
+## Admission gate 2 — promotion vs the B4 control (§8)
+
+§8 admission gate 2 asks whether any config beats the selected **B4/simple
+control** on development data by a *material* margin: **≥ +0.15 Sharpe**
+improvement, **≤ 0.5pp CAGR sacrifice**, **≤ 1pp drawdown deterioration**
+(or a separately preregistered Pareto claim). This is a separate admission
+stage from the §1 joint gate above — a config can clear the promotion bar yet
+still fail the §1 level gates, so both stay visible. `frontier.py` reports
+both per config (`dSR_vsB4 / dCAGR_pp / dDD_pp → promotable(§8g2)`).
+
+**No config is promotable over B4.** The best Sharpe gain is A1[a-monthly] at
+**+0.125 < +0.15** (and it blows the turnover gates at 2.26 annual half-turn);
+the largest drawdown *improvements* (A3[asymmetric]/A4 −9.76pp) come with a
+dSharpe far under +0.15. This is consistent with the gate-4 paired bootstrap
+(A1[a-monthly] − B4 95% CI [−0.219, +0.458] contains 0): the incremental-edge
+claim is **inconclusive, not validated**. Locked by
+`test_frontier.py::test_no_config_is_promotable_over_b4`.
+
 ## Reconciliation with per-phase records
 
 All 18 published terminal NAVs (plus the 4 B0 CAGRs) reproduce **exactly**

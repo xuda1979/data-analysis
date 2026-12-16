@@ -15,7 +15,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from research.baselines.frontier import END, configs, gate_status
+from research.baselines.frontier import (END, GATE2_PROMOTION, configs,
+                                         gate_status, promotion_vs_control)
 from research.baselines.panel import load_panel
 from research.baselines.report import b0_references, path_metrics
 from research.baselines.runner import run_strategy
@@ -79,3 +80,33 @@ def test_b0_references_reconcile():
         got = round(b0[name]["cagr"] * 100, 2)
         assert abs(got - expected) <= 0.01, \
             f"{name}: replay CAGR {got}% != published {expected}%"
+
+
+def test_no_config_is_promotable_over_b4(replay):
+    """§8 admission gate 2: no config materially beats the B4 control
+    (>= +0.15 Sharpe, <= 0.5pp CAGR sacrifice, <= 1pp DD deterioration).
+    The published result is 'none promotable' — the best Sharpe gain is
+    A1[a-monthly] +0.125 < +0.15. This is a SEPARATE admission stage from the
+    §1 joint gate, but the honest negative must stay locked: if a frozen-constant
+    or runner change ever flips a config to promotable, the headline claim
+    changes and must be redisclosed, not slip through a silent replay."""
+    control = replay[GATE2_PROMOTION["control"]]
+    promotable, best = [], None
+    for label, m in replay.items():
+        if label == GATE2_PROMOTION["control"]:
+            continue
+        pv = promotion_vs_control(m, control)
+        if pv["checks"]["PROMOTABLE"]:
+            promotable.append(label)
+        if pv["d_sharpe"] is not None and (best is None or pv["d_sharpe"] > best[1]):
+            best = (label, pv["d_sharpe"])
+    assert promotable == [], f"unexpected gate-2 promotion(s): {promotable}"
+    # the best Sharpe gain stays below the +0.15 bar (documented magnitude)
+    assert best is not None and best[1] < GATE2_PROMOTION["sharpe_improvement_min"]
+    assert best[0] == "A1[a-monthly]", f"best dSharpe config drifted to {best[0]}"
+    assert 0.10 < best[1] < 0.15, f"best dSharpe {best[1]:.3f} moved off +0.125"
+
+    # the threshold constants themselves must not be silently relaxed
+    assert GATE2_PROMOTION["sharpe_improvement_min"] == 0.15
+    assert GATE2_PROMOTION["cagr_sacrifice_max_pp"] == 0.5
+    assert GATE2_PROMOTION["maxdd_deterioration_max_pp"] == 1.0
