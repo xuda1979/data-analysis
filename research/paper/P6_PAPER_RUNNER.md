@@ -143,3 +143,21 @@ ledger. Full suite: 182 passed (174 prior + 8).
   16:00 ET guard + fail-closed panel loader; whole-history replay +
   per-session hash skip; `executed_ids` duplicate guard) and are now
   locked by tests. 182 tests, FREEZE VERIFY GREEN.
+- **2026-12-16 — post-T0 accrual UNBLOCKED by the panel refresh.**
+  The 2026-12-15 re-fetch extended the panel from 2026-11-03 to
+  **2026-12-15** (dividend history restored; see the restatement commit),
+  so the 2026-12-15 "accrual stays blocked at the provider" note above no
+  longer holds for the cached window. An offline run scored **28 post-T0
+  sessions per path (2026-11-04 .. 2026-12-14)**, appending new rows plus
+  honest correction rows on the restated panel (original rows intact;
+  skip key is the per-session input hash, so a pure dividend restatement
+  re-keys only the affected sessions). Terminal marks on the restated
+  panel: B1 $311,898.89 / B4 $272,571.93 at 2026-12-14 (path drew down
+  from T0 — mechanical replay, not a promotion signal; confirmation
+  analysis still needs six months and makes no short-run Sharpe claim).
+  Harness fix (with test): `main()` now cuts at the last **scorable**
+  session — the 16:00 ET clock AND every symbol's bar published. An
+  unpublished tail bar (null open/close, e.g. 2026-12-15 still partial at
+  run time) is skipped back to the last fully-published session instead
+  of failing the loader closed; a null bar strictly inside the window
+  still trips the interrupted-session guard. 185 tests green.
