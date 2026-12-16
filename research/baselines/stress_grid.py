@@ -84,11 +84,19 @@ def cells() -> dict:
         # §8 item-3 "provider": +/-10% dividend-history disagreement band.
         "provider-div-low": dict(dividends_scale=0.90),
         "provider-div-high": dict(dividends_scale=1.10),
+        # §6.3 / §8 gate-3 "report by size": account sizes USD 10k / 25k / 1m,
+        # recomputing integer shares (math.floor sizing in runner) and the
+        # $1.00 commission floor (ledger) at every order. P5 carried these on
+        # B4/A4-loo-monitor only; this puts them on the B1/B4 reference paths.
+        "size-10k": dict(account_size=10_000.0),
+        "size-25k": dict(account_size=25_000.0),
+        "size-1m": dict(account_size=1_000_000.0),
     }
 
 
 def _apply(cfg: RunConfig, overrides: dict) -> RunConfig:
     return replace(cfg,
+                   account_size=overrides.get("account_size", cfg.account_size),
                    costs=dict(overrides.get("costs", BASE_COSTS)),
                    band=overrides.get("band", cfg.band),
                    commission_multiplier=overrides.get("commission_multiplier",

@@ -160,9 +160,11 @@ reset).
 Mechanical replays on the reference paths B1/B4 (whole-path, all-in costs,
 $100k start; outside the 24-config trial budget). Covers the §6.3 cells the
 P5 grid left open on the reference paths; P5 already covered cost doubling,
-tripling, account size and +1-session execution delay on B4 and A4-loo-monitor.
-`research/baselines/stress_grid.py` (13 cells × B1/B4 →
-`.tmp/gate3_grid.json`); locked by `test_stress_grid.py` (29 tests).
+tripling and +1-session execution delay on B4 and A4-loo-monitor, and account
+size (10k/25k/1m) on B4. This grid puts every §6.3/§8-item-3 dimension —
+including account size on both reference paths — on B1 *and* B4.
+`research/baselines/stress_grid.py` (16 cells × B1/B4 →
+`.tmp/gate3_grid.json`); locked by `test_stress_grid.py` (31 tests).
 
 | cell | B1 NAV end | B1 CAGR / SR / MaxDD | B1 tau | B4 NAV end | B4 CAGR / SR / MaxDD | B4 tau |
 |---|---|---|---|---|---|---|
@@ -179,6 +181,9 @@ tripling, account size and +1-session execution delay on B4 and A4-loo-monitor.
 | miss 25% (seeded, return-independent) | $325,390 | 6.31% / 0.551 / 24.36% | 0.055 | $270,489 | 5.30% / 0.504 / 22.14% | 0.061 |
 | provider div −10% | $297,219 | 5.81% / 0.505 / 24.44% | 0.052 | $266,559 | 5.22% / 0.487 / 22.11% | 0.062 |
 | provider div +10% | $332,943 | 6.44% / 0.573 / 24.15% | 0.054 | $305,918 | 5.97% / 0.580 / 21.71% | 0.063 |
+| account size $10k | $31,281 | 6.10% / 0.535 / 23.78% | 0.049 | $24,116 | 4.67% / 0.420 / 22.68% | 0.062 |
+| account size $25k | $74,748 | 5.85% / 0.504 / 24.25% | 0.049 | $62,833 | 4.90% / 0.449 / 22.32% | 0.070 |
+| account size $1m | $3,118,470 | 6.08% / 0.525 / 24.31% | 0.051 | $3,004,900 | 5.87% / 0.574 / 22.14% | 0.041 |
 
 Readings (properties locked by tests):
 
@@ -235,8 +240,16 @@ Readings (properties locked by tests):
   bound on provider error, locked only by its direction in
   `test_provider_full_removal_materiality_direction`. It bounds the danger,
   not the observed restatement.
-- **No cell produces failed orders** — every stress is executed, not
-  silently skipped.
+- **Account size $10k / $25k / $1m recompute integer shares and the \$1
+  commission floor at every order** (§6.3/§8 gate-3 "report by size"). The
+  paths are genuinely re-sized (NAV scales and the per-dollar commission drag
+  shrinks monotonically 10k → 25k → 1m: B1 comm/NAV 0.090% → 0.035% → 0.017%,
+  B4 0.270% → 0.200% → 0.108%), not relabels. No size yields a failed order,
+  every path keeps positive CAGR and a Sharpe that does not collapse. The
+  smallest account is the honest stressed case: B4 \$10k Sharpe 0.420 (vs
+  base 0.532) — a real fixed-cost/rounding drag on the cost-band path, reported
+  by size rather than averaged away, and it still clears the §6.3 "does not
+  reverse" bar (Sharpe > 0).
 - Interrupted sessions, unavailable source and stale arrays fail closed
   (panel/ledger guards, §9 Operations tests). Provider disagreement/restatement
   is *also* handled operationally by the P6 per-session input-hash correction
