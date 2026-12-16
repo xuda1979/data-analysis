@@ -162,9 +162,9 @@ $100k start; outside the 24-config trial budget). Covers the §6.3 cells the
 P5 grid left open on the reference paths; P5 already covered cost doubling,
 tripling and +1-session execution delay on B4 and A4-loo-monitor, and account
 size (10k/25k/1m) on B4. This grid puts every §6.3/§8-item-3 dimension —
-including account size on both reference paths — on B1 *and* B4.
-`research/baselines/stress_grid.py` (16 cells × B1/B4 →
-`.tmp/gate3_grid.json`); locked by `test_stress_grid.py` (31 tests).
+including account size and zero cash interest on both reference paths — on B1
+*and* B4. `research/baselines/stress_grid.py` (17 cells × B1/B4 →
+`.tmp/gate3_grid.json`); locked by `test_stress_grid.py` (33 tests).
 
 | cell | B1 NAV end | B1 CAGR / SR / MaxDD | B1 tau | B4 NAV end | B4 CAGR / SR / MaxDD | B4 tau |
 |---|---|---|---|---|---|---|
@@ -184,6 +184,7 @@ including account size on both reference paths — on B1 *and* B4.
 | account size $10k | $31,281 | 6.10% / 0.535 / 23.78% | 0.049 | $24,116 | 4.67% / 0.420 / 22.68% | 0.062 |
 | account size $25k | $74,748 | 5.85% / 0.504 / 24.25% | 0.049 | $62,833 | 4.90% / 0.449 / 22.32% | 0.070 |
 | account size $1m | $3,118,470 | 6.08% / 0.525 / 24.31% | 0.051 | $3,004,900 | 5.87% / 0.574 / 22.14% | 0.041 |
+| zero cash interest (BIL distributions removed) | $321,286 | 6.24% / 0.551 / 24.29% | 0.054 | $283,198 | 5.55% / 0.527 / 21.92% | 0.063 |
 
 Readings (properties locked by tests):
 
@@ -250,6 +251,15 @@ Readings (properties locked by tests):
   base 0.532) — a real fixed-cost/rounding drag on the cost-band path, reported
   by size rather than averaged away, and it still clears the §6.3 "does not
   reverse" bar (Sharpe > 0).
+- **Zero cash interest** (§6.3 row "Cash interest → Zero interest"): idle
+  settlement cash already earns zero in the ledger (`nav()` carries no interest
+  accrual); the only risk-free carry on the reference paths is the BIL reserve.
+  Zeroing BIL's in-window distributions *only* (other symbols untouched) leaves
+  B1 **bit-identical** — B1 never holds BIL, proving the cell is scoped to the
+  reserve, not a blanket dividend wipe — and moves B4, which parks in BIL ~99%
+  of days, from $285,330 to $283,198 (SR 0.532 → 0.527). The carry the
+  conclusion leans on is therefore small and non-reversing (positive CAGR,
+  Sharpe in the base band).
 - Interrupted sessions, unavailable source and stale arrays fail closed
   (panel/ledger guards, §9 Operations tests). Provider disagreement/restatement
   is *also* handled operationally by the P6 per-session input-hash correction

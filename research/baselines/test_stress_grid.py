@@ -279,6 +279,32 @@ def test_provider_full_removal_materiality_direction(grid, path):
 
 
 @pytest.mark.parametrize("path", ["B1", "B4"])
+def test_zero_cash_interest_is_scoped_and_does_not_reverse(grid, path):
+    """§6.3 'Cash interest: Verified eligible schedule -> Zero interest'. Idle
+    settlement cash already earns zero in the ledger (nav() has no interest
+    accrual); the only risk-free carry on the reference paths is the BIL
+    reserve. The cell zeroes BIL's in-window distributions ONLY (other symbols
+    untouched), so:
+    - B1, which never holds BIL, is bit-identical to base (proves the cell is
+      scoped to the reserve, not a blanket dividend wipe);
+    - B4, which parks in BIL ~99% of days, loses its reserve carry (NAV and
+      Sharpe move), disclosing how much the conclusion leans on carry — but the
+      economics do not reverse (positive CAGR, Sharpe stays in the base band)."""
+    cell = grid["zero-cash-interest"][path]
+    base = grid["base"][path]
+    assert cell["failed"] == 0
+    assert cell["cagr"] > 0.0
+    if path == "B1":
+        assert cell["nav_end"] == pytest.approx(base["nav_end"], abs=1e-6), \
+            "B1 holds no BIL, zero-cash-interest must be a no-op"
+    else:
+        assert cell["nav_end"] < base["nav_end"], \
+            "B4 reserve carry removal must lower terminal NAV"
+        assert abs(cell["sharpe"] - base["sharpe"]) < 0.05, \
+            f"B4 zero-interest Sharpe {cell['sharpe']} drifts from base {base['sharpe']}"
+
+
+@pytest.mark.parametrize("path", ["B1", "B4"])
 def test_account_size_cells_are_genuine_and_do_not_reverse(grid, path):
     """§6.3 / §8 gate-3 'report failures by stress AND size'. Account sizes
     USD 10k / 25k / 1m recompute integer shares (math.floor sizing) and the

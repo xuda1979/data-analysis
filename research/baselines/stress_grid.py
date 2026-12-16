@@ -91,6 +91,14 @@ def cells() -> dict:
         "size-10k": dict(account_size=10_000.0),
         "size-25k": dict(account_size=25_000.0),
         "size-1m": dict(account_size=1_000_000.0),
+        # §6.3 "Cash interest: Verified eligible schedule -> Zero interest".
+        # Idle settlement cash already earns zero in the ledger (nav() has no
+        # interest accrual); the only risk-free carry on the reference paths is
+        # the BIL reserve (B4 parks there ~99% of days, B1 never). Zeroing BIL's
+        # in-window distribution history is the faithful "no cash interest"
+        # stress: it shows how much the conclusion leans on reserve carry.
+        "zero-cash-interest": dict(dividends_scale=0.0,
+                                   dividends_symbol="BIL"),
     }
 
 
@@ -116,8 +124,10 @@ def _perturb_panel(panel, overrides: dict):
     scale = overrides.get("dividends_scale", 1.0)
     if scale == 1.0:
         return panel
+    only = overrides.get("dividends_symbol")  # None = all symbols
     return replace(panel, dividends={
-        sym: {i: amt * scale for i, amt in dmap.items()}
+        sym: ({i: amt * scale for i, amt in dmap.items()}
+              if (only is None or sym == only) else dmap)
         for sym, dmap in panel.dividends.items()})
 
 
