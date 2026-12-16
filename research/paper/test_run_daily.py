@@ -475,13 +475,37 @@ def test_committed_scorecard_supersession_and_no_leverage():
         (path, session) by scored_at is a base row (correction is False) and
         every later row is a correction (correction is True), so no session
         is silently double-counted;
-      * no-leverage (plan §6 / gate-1): gross_exposure <= 1.0 on every row.
+      * no-leverage (plan §6 / gate-1): gross_exposure <= 1.0 on every row;
+      * §6.4 required-artifact coverage: every row carries the daily
+        positions/NAV, settled/unsettled cash ledger, cost attribution and
+        source-hash fields the plan names, so a schema drop cannot silently
+        erase a required artifact.
     """
     path = rd.SCORECARD
     if not path.exists():
         pytest.skip("no committed scorecard yet")
     rows = [json.loads(line) for line in path.read_text().splitlines() if line]
     assert rows, "scorecard present but empty"
+
+    # §6.4 required per-session artifacts (daily positions/NAV; settled +
+    # unsettled cash ledger; cost attribution; source hashes; strategy/path id).
+    # Scope to rows scored at/after the 2026-12-16 §10 operational-readiness
+    # upgrade (positions/unsettled/cost_total/commission_total were added then);
+    # append-only history keeps the older schema, so pre-upgrade rows are
+    # exempt from the *added* fields but still checked for the universal ones.
+    universal = {
+        "session", "path", "nav", "settled_cash", "tau",
+        "gross_exposure", "snapshot_hashes", "session_input_hash", "input_hash",
+    }
+    added_2026_12_16 = {"positions", "unsettled", "cost_total", "commission_total"}
+    for r in rows:
+        missing = universal - set(r)
+        assert not missing, \
+            f"{r.get('path')} {r.get('session')}: missing artifact fields {missing}"
+        if r["scored_at"][:10] >= "2026-12-16":
+            missing = added_2026_12_16 - set(r)
+            assert not missing, \
+                f"{r.get('path')} {r.get('session')} (post-upgrade): missing {missing}"
 
     chains: dict[tuple[str, str], list[dict]] = {}
     for r in rows:
