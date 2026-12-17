@@ -15,7 +15,8 @@ from research.baselines.folds import build_folds
 from research.baselines.metrics import compute_metrics
 from research.baselines.panel import Panel, load_panel, trailing_adv
 from research.baselines.report import (b0_references, fold_table,
-                                       path_metrics, run_report)
+                                       path_metrics, run_report,
+                                       turnover_breakdown)
 from research.baselines.runner import (DEFAULT_CONFIGS, DayRecord, RunConfig,
                                        _decision_orders, run_strategy)
 from research.baselines import strategies as strat
@@ -167,6 +168,54 @@ def test_allin_vs_ongoing_turnover_reconciliation():
     usd = sum(f.shares_filled * f.order.ref_price
               for f in ledger.fills if f.shares_filled > 0)
     assert total_tau * 2 * 100_000.0 == pytest.approx(usd, rel=0.05)
+
+
+# ---------------- §6.4: establishment / terminal turnover reported separately --
+
+def test_turnover_breakdown_isolates_establishment_and_reconciles():
+    """Plan §6.4: 'Report establishment and terminal liquidation costs and
+    turnover separately and included in the all-in evaluation.' The breakdown
+    must (a) isolate an establishment leg of tau ~0.5 (g=1 from cash) on a
+    real path, (b) reconcile additively to the all-in totals, and (c) leave
+    ongoing >= 0. Terminal liquidation is None here because the panel edge
+    truncates before a next session (the runner discloses it skipped)."""
+    panel = load_panel()
+    r = run_strategy(panel, DEFAULT_CONFIGS["B1"])
+    tb = turnover_breakdown(r["days"])
+    # establishment is a genuine ~0.5 half-turn (g=1), not folded into ongoing
+    assert tb["establishment_tau"] == pytest.approx(0.5, abs=0.06)
+    assert tb["establishment_cost_usd"] > 0.0
+    assert tb["establishment_session"] is not None
+    # additive decomposition: est + terminal + ongoing == all-in exactly
+    assert tb["establishment_tau"] + tb["terminal_liquidation_tau"] \
+        + tb["ongoing_tau"] == pytest.approx(tb["all_in_tau"], abs=1e-12)
+    assert tb["establishment_cost_usd"] + tb["terminal_liquidation_cost_usd"] \
+        + tb["ongoing_cost_usd"] == pytest.approx(tb["all_in_cost_usd"], abs=1e-6)
+    assert tb["ongoing_tau"] >= 0.0
+    # all-in matches the whole-path metric tau exactly (same path). The
+    # metric's annual half-turn is rounded to 6 dp in to_dict, so multiplying
+    # back up by n/252 amplifies that rounding to ~1e-5; tolerance 1e-4.
+    pm = path_metrics(panel, r["days"], r["ledger"])
+    assert tb["all_in_tau"] == pytest.approx(pm["turnover_annual_half_turn"]
+                                             * len(r["days"]) / 252.0, abs=1e-4)
+
+
+def test_turnover_breakdown_reports_terminal_liquidation_when_present():
+    """When the runner actually liquidates at the final session (book ends
+    flat and that session has fills), the breakdown isolates the liquidation
+    leg rather than hiding it in ongoing. Synthetic flat panel with a shorter
+    end so a next session exists for liquidation to fill into."""
+    panel = flat_panel(n=120)
+    # window ends mid-panel so i1+1 exists; default liquidate_at_end=True
+    end = panel.sessions[-5]
+    cfg = DEFAULT_CONFIGS["B1"]
+    r = run_strategy(panel, cfg, end=end)
+    tb = turnover_breakdown(r["days"])
+    assert tb["terminal_liquidation_session"] is not None
+    assert tb["terminal_liquidation_tau"] > 0.0
+    # still additive
+    assert tb["establishment_tau"] + tb["terminal_liquidation_tau"] \
+        + tb["ongoing_tau"] == pytest.approx(tb["all_in_tau"], abs=1e-12)
 
 
 # ---------------- causality ----------------------------------------------------

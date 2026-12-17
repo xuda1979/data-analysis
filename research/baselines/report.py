@@ -52,6 +52,62 @@ def slice_days(days: list, start_iso: str, end_iso: str) -> list:
     return out
 
 
+def turnover_breakdown(days: list) -> dict:
+    """§6.4: report establishment and terminal-liquidation turnover SEPARATELY
+    (they stay included in the all-in totals — this is a decomposition, not an
+    exclusion).
+
+      * establishment = the first session with any fill (g=1 from cash ->
+        tau ~0.5); its tau and cost delta are isolated.
+      * terminal liquidation = a fill session whose session is the final
+        recorded session AND the ledger ends flat (all shares sold), which is
+        the runner's post-liquidation mark. Its tau and cost delta are isolated.
+      * ongoing = everything else (all-in minus the two isolated legs).
+
+    Returns tau and cost deltas (USD) for each leg plus the running totals, so
+    a reader can see the all-in number decomposes exactly. Establishment and
+    liquidation can coincide only on a degenerate single-fill path; they are
+    then reported once and ongoing stays 0."""
+    taus = [d.tau for d in days]
+    costs = [d.cost_total for d in days]
+
+    def cost_delta(i):
+        return costs[i] - (costs[i - 1] if i > 0 else 0.0)
+
+    fill_idx = [i for i, t in enumerate(taus) if t > 1e-12]
+    establish = fill_idx[0] if fill_idx else None
+    # terminal liquidation: last session has fills and the book ends flat
+    liq = None
+    if fill_idx and fill_idx[-1] == len(days) - 1:
+        if not days[-1].positions:      # no shares left -> liquidation session
+            liq = fill_idx[-1]
+
+    total_tau = sum(taus)
+    total_cost = costs[-1] if costs else 0.0
+    est_tau = taus[establish] if establish is not None else 0.0
+    est_cost = cost_delta(establish) if establish is not None else 0.0
+    liq_tau = liq_cost = 0.0
+    if liq is not None and liq != establish:
+        liq_tau = taus[liq]
+        liq_cost = cost_delta(liq)
+    elif liq is not None and liq == establish:
+        # degenerate: same session establishes and liquidates; book it once
+        liq_tau = liq_cost = 0.0
+
+    return {
+        "establishment_tau": est_tau,
+        "establishment_cost_usd": est_cost,
+        "terminal_liquidation_tau": liq_tau,
+        "terminal_liquidation_cost_usd": liq_cost,
+        "ongoing_tau": total_tau - est_tau - liq_tau,
+        "ongoing_cost_usd": total_cost - est_cost - liq_cost,
+        "all_in_tau": total_tau,
+        "all_in_cost_usd": total_cost,
+        "establishment_session": days[establish].session if establish is not None else None,
+        "terminal_liquidation_session": days[liq].session if liq is not None else None,
+    }
+
+
 def fold_table(panel: Panel, days: list, ledger) -> list:
     """Per-outer-fold §1 metrics slicing the continuous path."""
     rows = []
@@ -133,6 +189,7 @@ def run_report(panel: Panel, config) -> dict:
         "path": path_metrics(panel, days, ledger),
         "folds": fold_table(panel, days, ledger),
         "b0_references": b0_references(panel),
+        "turnover_breakdown": turnover_breakdown(days),
         "disclosure": {
             "failed_fills": r["failed"],
             "warnings": r["warnings"],
