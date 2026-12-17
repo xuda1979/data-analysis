@@ -308,3 +308,38 @@ def test_all_replay_entrypoints_use_the_same_frozen_window():
         src = (ROOT / rel).read_text()
         assert "END" in src, f"{rel} does not reference the frozen END window"
         assert "load_panel(" in src
+
+
+# ---------------- §8 P5: A3 fails promotion gate 2 (drawdown real, Sharpe not) --
+
+def test_a3_asymmetric_fails_promotion_gate_two_and_reproduces():
+    """Plan §8 promotion gate 2 / P5 A3 record: the H3 asymmetric risk budget
+    (row 8, B4 + H3) gives a REAL drawdown improvement (−9.76pp MaxDD) that
+    survives the cash-blend diagnostic, but FAILS gate 2 because the Sharpe
+    improvement over B4 (+0.032) is far short of the required +0.15. This is
+    the combined-hypothesis negative record; without a reproducing test a code
+    drift could silently turn A3 into a promotable candidate. Pin the three
+    gate-2 margins and the fail/pass/pass verdicts."""
+    panel = load_panel(end=END)
+    cfgs = dict(configs())
+    res = {}
+    for name in ("B4", "A3[asymmetric]"):
+        r = run_strategy(panel, cfgs[name])
+        res[name] = path_metrics(panel, r["days"], r["ledger"])
+    b, a = res["B4"], res["A3[asymmetric]"]
+
+    # published P5 margins: Sharpe +0.032, CAGR −0.02pp, MaxDD −9.76pp
+    sharpe_gain = a["sharpe"] - b["sharpe"]
+    cagr_pp = (a["cagr"] - b["cagr"]) * 100
+    dd_pp = (a["maxdd"] - b["maxdd"]) * 100
+    assert abs(sharpe_gain - 0.032) < 0.002, f"Sharpe gain drifted to {sharpe_gain:+.3f}"
+    assert abs(cagr_pp - (-0.02)) < 0.05, f"CAGR margin drifted to {cagr_pp:+.2f}pp"
+    assert abs(dd_pp - (-9.76)) < 0.05, f"MaxDD margin drifted to {dd_pp:+.2f}pp"
+
+    # verdicts stay as published: Sharpe fail, CAGR pass, drawdown pass
+    assert sharpe_gain < GATE2_PROMOTION["sharpe_improvement_min"], \
+        "A3 Sharpe gain now clears gate 2 — the recorded fail flipped"
+    assert cagr_pp >= -0.5 - 1e-9
+    assert dd_pp <= 1.0 + 1e-9
+    # and it must NOT be promotable overall
+    assert gate_status(a)["ALL_JOINT"] is False
