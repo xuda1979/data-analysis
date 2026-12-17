@@ -92,6 +92,24 @@ contemporaneous covariance, so this is the honest test of whether the extra
 machinery (H1 hold threshold, monthly banding) actually beats the plain banded
 control — and on development history it does not, at this power.
 
+## Selector-rerun null (blocked placebo)
+
+Plan §7: "Null tests must rerun the ENTIRE selector and costs; shuffling only
+a winning strategy's net returns understates search bias." `selector_null.py`
+does exactly that — it builds placebo panels (stationary block bootstrap,
+preserving calendar, marginals, cross-correlation and rF; ex-dates stripped),
+reruns **all 20 registered configs** through the full runner and cost model on
+each, and records the best-in-sample Sharpe the *search* finds under the null.
+
+Across 10 placebo panels (block mean 21), null best-in-sample Sharpe =
+**0.237 ± 0.223 [−0.339, 0.397]**; the real best-in-sample (A1[a-monthly],
+0.657) sits at the **100th percentile, z = +1.89**. That is **< 2σ**, so
+`outside_null_band = false`: at this panel's power the real search maximum is
+**not statistically distinguishable** from what pure search over this data's
+statistical character produces. This reinforces, and does not overturn, the
+negative result — a high percentile alone is not evidence of edge when the
+search itself manufactures high maxima. Artifact: `SELECTOR_NULL.json`.
+
 ## Verdict
 
 The best-in-sample frontier config survives the multiple-testing haircut

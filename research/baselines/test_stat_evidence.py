@@ -165,3 +165,33 @@ def test_selection_limitation_disclosure_is_pinned():
         "record dropped the 'not confirmation evidence' disclaimer"
     assert "selection bias" in flat, \
         "record dropped the selection-bias framing of the negative verdict"
+
+
+# ---------------- §7: selector-rerun null disclosed + honest -----------------
+
+def test_selector_null_disclosed_and_honestly_negative():
+    """§7: 'Null tests must rerun the ENTIRE selector and costs; shuffling only
+    a winning strategy's net returns understates search bias.' The artifact must
+    rerun all registered configs on placebo panels, and the real best-in-sample
+    Sharpe must be scored against that null band — with the verdict NOT claimed
+    as outside the band unless |z| >= 2. The published record must disclose it,
+    so a high percentile is never read as edge on its own."""
+    import json
+    art = json.loads((ROOT / "research/baselines/SELECTOR_NULL.json").read_text())
+    from research.baselines.frontier import configs
+    # the ENTIRE selector was rerun, not just the winning config
+    assert art["n_configs"] == len(configs())
+    assert art["reps"] >= 10
+    # honest band verdict follows the stated 2-sigma rule
+    z = art["real_z"]
+    assert art["outside_null_band"] == (abs(z) >= 2.0), \
+        "outside_null_band flag no longer matches the |z|>=2 rule"
+    # on this panel the real search max is inside the null band (honest-negative)
+    assert art["outside_null_band"] is False
+    assert art["real_best_sharpe"] > art["null_mean"]  # real above null mean, but <2σ
+
+    md = " ".join((ROOT / "research/baselines/STAT_EVIDENCE.md").read_text().split())
+    assert "Selector-rerun null" in md, "record dropped the selector-rerun null section"
+    assert "rerun the ENTIRE selector" in md
+    assert "not statistically distinguishable" in md, \
+        "record stopped reporting the selector null as indistinguishable"
