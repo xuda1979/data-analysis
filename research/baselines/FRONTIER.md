@@ -66,6 +66,18 @@ risk-free rate; the ratio is uninformative for zero-vol series).
 | B0-BIL | -0.03% | -1.932 | 1.36% |
 | B0-SPY | 8.82% | 0.451 | 56.47% |
 | B0-6040 | 5.81% | 0.429 | 35.24% |
+| B0-6040-capped | 4.11% | 0.277 | 38.17% |
+
+The conventional **B0-6040** holds 60% in a single ETF (SPY), which breaches
+the frozen per-ETF cap (per_non_cash_ETF = 0.35). Plan §8 (lines 529-531)
+requires this fact to be labelled and a constraint-matched version reported.
+**B0-6040-capped** keeps the same 60% aggregate equity / 40% bond split but
+splits the equity leg inside every cap: 35% SPY + 15% VEA + 10% VWO = 60%
+equity, 40% IEF, monthly re-weight, no costs. Matching the constraint lowers
+CAGR from 5.81% to 4.11% and Sharpe from 0.429 to 0.277 (MaxDD rises to
+38.17% as the diversified equity leg no longer concentrates in SPY's
+recovery path) — the conventional 60/40 figure is an unconstrained
+comparison index, not an investable path under this contract.
 
 ## Verdict (constraint retained)
 

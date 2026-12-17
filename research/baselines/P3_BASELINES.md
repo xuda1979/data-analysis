@@ -79,8 +79,13 @@ the session. Splits are a no-op (bars fully split-adjusted, P1-verified).
 | BIL buy-and-hold (Treasury reserve) | −0.03% | −1.93 | 1.4% |
 | SPY buy-and-hold | 8.82% | 0.451 | 56.5% |
 | 60/40 (SPY/IEF, monthly reweight, no costs) | 5.81% | 0.429 | 35.2% |
+| 60/40 constraint-matched (35% SPY + 15% VEA + 10% VWO / 40% IEF, monthly reweight, no costs) | 4.11% | 0.277 | 38.2% |
 
 References are indices, not tradable strategies (no costs modeled). The
+conventional 60/40 above holds 60% in SPY, breaching the frozen 35% per-ETF
+cap; plan §8 (lines 529-531) requires this label. The constraint-matched row
+splits the 60% equity leg inside every cap (35% SPY + 15% VEA + 10% VWO,
+40% IEF) and is the comparison that respects the contract. The
 zero-interest cash Sharpe is a definitional artifact (flat NAV against a
 positive risk-free path); it documents the rf-subtraction convention.
 
