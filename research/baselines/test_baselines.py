@@ -1303,6 +1303,59 @@ def test_decision_path_has_no_llm_or_ml_dependency():
         + "\n".join(offenders))
 
 
+def test_decision_path_fits_no_forward_return_labels_so_purge_is_vacuous():
+    """§7.3 requires purging/embargoing training examples whose forward-return
+    labels intersect the next walk-forward interval. That rule presumes a
+    learned model. The whole decision path here is rule-based: strategies are
+    pure functions of trailing windows, controllers are deterministic state
+    machines, and nothing fits/trains on a forward-return label. So there are
+    no label examples to purge — the §7.3 obligation is discharged by
+    construction, not silently skipped.
+
+    That property is load-bearing: if a future refactor introduced a fitted
+    estimator keyed on forward returns, §7.3's purge/embargo discipline would
+    silently become REQUIRED while this suite kept passing. Pin that no
+    decision-path module calls .fit(...)/.train(...) nor imports a fitting
+    backend, so the purge-moot claim cannot rot undetected."""
+    from pathlib import Path
+    import re
+    ROOT = Path(__file__).resolve().parents[1]  # research/
+    decision_modules = [
+        "baselines/panel.py", "baselines/folds.py", "baselines/metrics.py",
+        "baselines/report.py", "baselines/runner.py", "baselines/strategies.py",
+        "baselines/stat_evidence.py", "baselines/selector_null.py",
+        "baselines/frontier.py", "baselines/stress_grid.py",
+    ]
+    for p in sorted((ROOT / "controllers").glob("*.py")):
+        if p.name.startswith("test_") or p.name == "conftest.py":
+            continue
+        decision_modules.append(str(p.relative_to(ROOT)))
+
+    fit_backends = ("sklearn", "scipy.stats", "statsmodels", "lightgbm",
+                    "xgboost", "torch", "tensorflow", "keras")
+    fit_call = re.compile(r"\.\s*(fit|fit_predict|partial_fit|train)\s*\(")
+    offenders = []
+    for rel in decision_modules:
+        path = ROOT / rel
+        if not path.exists():
+            continue
+        for n, line in enumerate(path.read_text().splitlines(), 1):
+            s = line.strip()
+            if s.startswith("#"):
+                continue
+            if fit_call.search(s):
+                offenders.append(f"{rel}:{n}: {s}")
+            if s.startswith(("import ", "from ")):
+                for bad in fit_backends:
+                    if s.split(" ")[1].split(".")[0] == bad or f"import {bad}" in s:
+                        offenders.append(f"{rel}:{n}: import {bad}: {s}")
+    assert not offenders, (
+        "§7.3 purge-on-forward-return-labels is only vacuous while the decision "
+        "path fits no labeled model. A fitted estimator appeared — implement "
+        "exact label-end purge/embargo before relying on this path:\n"
+        + "\n".join(offenders))
+
+
 # ---------------- §3: universe honours the protocol's excluded products ------
 
 def test_universe_respects_protocol_excluded_products():

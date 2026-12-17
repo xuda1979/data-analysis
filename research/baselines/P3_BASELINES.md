@@ -48,6 +48,16 @@ train/inner/outer distinction *inside* the runner; the fold calendar
 (`research/baselines/folds.py`, 16 folds: 15 complete + fold 15 truncated at
 the panel edge) slices the continuous path into reporting windows.
 
+Purge/embargo (plan §7.3) is discharged by construction, not skipped. §7.3
+guards learned models by purging training examples whose forward-return labels
+intersect the next interval. This decision path fits nothing: strategies are
+pure trailing-window functions, controllers are deterministic state machines,
+and no module calls `.fit(...)` or trains on a forward-return label (locked by
+`test_decision_path_fits_no_forward_return_labels_so_purge_is_vacuous`). With
+no labeled training examples there is nothing to purge; the frozen fold
+calendar is a reporting slice only. If a fitted estimator is ever added, exact
+label-end purge/embargo becomes mandatory and that test fails loudly.
+
 Clock (plan §6.1): decide after close of the first session of each calendar
 month; sells fill at t+1 open, buys fill at the first session at/after the
 sells' settlement (T+2 pre-2024-05-28 → buys at t+3; T+1 after → buys at
