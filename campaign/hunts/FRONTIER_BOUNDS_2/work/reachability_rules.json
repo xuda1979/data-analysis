@@ -1,0 +1,56 @@
+{
+  "best_G2ok_causal_dSR": 0.065469,
+  "best_G2ok_causal_rule": "carry_minvar_shrink50",
+  "champ_cagr": 0.23860978335738214,
+  "champ_sr_oos": 3.6575925289707287,
+  "g1_bar": 0.15,
+  "g2_tol_pp": 0.5,
+  "oracle_region_ref": {
+    "CARRY6_best_dSR": 0.301714,
+    "FULL11_best_dSR": 0.451062
+  },
+  "rules": {
+    "carry_SRprop": {
+      "giveup_pp": -1.2467,
+      "oos_dSR": -0.246131
+    },
+    "carry_SRprop_shrink50": {
+      "giveup_pp": -0.6511,
+      "oos_dSR": -0.126231
+    },
+    "carry_invvar": {
+      "giveup_pp": 1.1446,
+      "oos_dSR": 0.014359
+    },
+    "carry_invvar_shrink50": {
+      "giveup_pp": 0.5483,
+      "oos_dSR": 0.009604
+    },
+    "carry_minvar": {
+      "giveup_pp": 0.8328,
+      "oos_dSR": 0.130306
+    },
+    "carry_minvar_shrink50": {
+      "giveup_pp": 0.4038,
+      "oos_dSR": 0.065469
+    },
+    "full_IRprop": {
+      "giveup_pp": -4.0433,
+      "oos_dSR": -0.68564
+    },
+    "full_IRprop_shrink50": {
+      "giveup_pp": -2.3076,
+      "oos_dSR": -0.445001
+    },
+    "full_SRprop": {
+      "giveup_pp": -1.7719,
+      "oos_dSR": -0.254738
+    },
+    "full_SRprop_shrink50": {
+      "giveup_pp": -0.9421,
+      "oos_dSR": -0.136565
+    }
+  },
+  "status": "REPORT_ONLY_REACHABILITY",
+  "verdict": "REGION_UNREACHABLE"
+}

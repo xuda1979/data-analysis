@@ -1,0 +1,294 @@
+{
+  "report_only": true,
+  "champ_oos_sr": 3.657592531632032,
+  "gates": {
+    "G1_bar": 0.15,
+    "G2_tol_pp": 0.5
+  },
+  "n_scanned": 111,
+  "n_survivors_G1_raw": 6,
+  "n_survivors_G1_lawful_new": 0,
+  "survivors_raw": [
+    {
+      "name": "SLV:XGB1y_deploy.csv",
+      "sr_full": 4.318923760590987,
+      "rho": 0.05201973680057856,
+      "n": 4684,
+      "g2_dsr": 2.3492049919568347,
+      "g2_w": 2.0,
+      "g2_sac_pp": -41.45066877222023,
+      "provenance": "DEAD_ARTIFACT"
+    },
+    {
+      "name": "PANEL:SPY.json",
+      "sr_full": 0.5072123488348559,
+      "rho": -0.02228327928685595,
+      "n": 6749,
+      "g2_dsr": 0.17348831112255114,
+      "g2_w": 0.11,
+      "g2_sac_pp": -1.8193057848779004,
+      "provenance": "ALREADY_IN_BOOK_ETF"
+    },
+    {
+      "name": "PANEL:HYG.json",
+      "sr_full": 0.49823715210398406,
+      "rho": -0.07370052594444858,
+      "n": 4877,
+      "g2_dsr": 0.1660441908617467,
+      "g2_w": 0.24,
+      "g2_sac_pp": -1.7024308011716949,
+      "provenance": "ALREADY_IN_BOOK_ETF"
+    },
+    {
+      "name": "PANEL:QQQ.json",
+      "sr_full": 0.44187176585381766,
+      "rho": -0.009005907997008898,
+      "n": 6703,
+      "g2_dsr": 0.15768759806850152,
+      "g2_w": 0.09,
+      "g2_sac_pp": -2.0737670632760663,
+      "provenance": "ALREADY_IN_BOOK_ETF"
+    },
+    {
+      "name": "FRED:fred_GASREGW.csv:GASREGW",
+      "sr_full": 0.6991036014666658,
+      "rho": -0.01910227908936841,
+      "n": 1882,
+      "g2_dsr": 0.155306557075523,
+      "g2_w": 0.04,
+      "g2_sac_pp": -0.526808764426967,
+      "provenance": "NO_VINTAGE_FRED"
+    },
+    {
+      "name": "SLV:Multi_Strategy_SharpeW.csv",
+      "sr_full": 0.8672784676627668,
+      "rho": 0.0037554415651667506,
+      "n": 4930,
+      "g2_dsr": 0.15037590518673838,
+      "g2_w": 0.12,
+      "g2_sac_pp": -1.991512861880218,
+      "provenance": "EXISTING_SLEEVE"
+    }
+  ],
+  "survivors_lawful_new": [],
+  "provenance_counts": {
+    "DEAD_ARTIFACT": 1,
+    "ALREADY_IN_BOOK_ETF": 19,
+    "NO_VINTAGE_FRED": 57,
+    "EXISTING_SLEEVE": 29,
+    "FLIP_BUG": 5
+  },
+  "top20": [
+    {
+      "name": "SLV:XGB1y_deploy.csv",
+      "sr_full": 4.318923760590987,
+      "rho": 0.05201973680057856,
+      "n": 4684,
+      "g2_dsr": 2.3492049919568347,
+      "g2_w": 2.0,
+      "g2_sac_pp": -41.45066877222023,
+      "provenance": "DEAD_ARTIFACT"
+    },
+    {
+      "name": "PANEL:SPY.json",
+      "sr_full": 0.5072123488348559,
+      "rho": -0.02228327928685595,
+      "n": 6749,
+      "g2_dsr": 0.17348831112255114,
+      "g2_w": 0.11,
+      "g2_sac_pp": -1.8193057848779004,
+      "provenance": "ALREADY_IN_BOOK_ETF"
+    },
+    {
+      "name": "PANEL:HYG.json",
+      "sr_full": 0.49823715210398406,
+      "rho": -0.07370052594444858,
+      "n": 4877,
+      "g2_dsr": 0.1660441908617467,
+      "g2_w": 0.24,
+      "g2_sac_pp": -1.7024308011716949,
+      "provenance": "ALREADY_IN_BOOK_ETF"
+    },
+    {
+      "name": "PANEL:QQQ.json",
+      "sr_full": 0.44187176585381766,
+      "rho": -0.009005907997008898,
+      "n": 6703,
+      "g2_dsr": 0.15768759806850152,
+      "g2_w": 0.09,
+      "g2_sac_pp": -2.0737670632760663,
+      "provenance": "ALREADY_IN_BOOK_ETF"
+    },
+    {
+      "name": "FRED:fred_GASREGW.csv:GASREGW",
+      "sr_full": 0.6991036014666658,
+      "rho": -0.01910227908936841,
+      "n": 1882,
+      "g2_dsr": 0.155306557075523,
+      "g2_w": 0.04,
+      "g2_sac_pp": -0.526808764426967,
+      "provenance": "NO_VINTAGE_FRED"
+    },
+    {
+      "name": "SLV:Multi_Strategy_SharpeW.csv",
+      "sr_full": 0.8672784676627668,
+      "rho": 0.0037554415651667506,
+      "n": 4930,
+      "g2_dsr": 0.15037590518673838,
+      "g2_w": 0.12,
+      "g2_sac_pp": -1.991512861880218,
+      "provenance": "EXISTING_SLEEVE"
+    },
+    {
+      "name": "FRED:spx.csv:value",
+      "sr_full": 0.7890618514781721,
+      "rho": -0.06672905241320369,
+      "n": 2540,
+      "g2_dsr": 0.14679928653809293,
+      "g2_w": 0.1,
+      "g2_sac_pp": -1.8283378376709125,
+      "provenance": "NO_VINTAGE_FRED"
+    },
+    {
+      "name": "SLV:L_S_Market_Neutral.csv",
+      "sr_full": 0.8670886976762685,
+      "rho": 0.006744522624285707,
+      "n": 4680,
+      "g2_dsr": 0.14308122624824948,
+      "g2_w": 0.06,
+      "g2_sac_pp": -2.0958060345660057,
+      "provenance": "FLIP_BUG"
+    },
+    {
+      "name": "SLV:L_S_120_20.csv",
+      "sr_full": 0.825357332430037,
+      "rho": 0.003022371213076217,
+      "n": 4683,
+      "g2_dsr": 0.1372080155173978,
+      "g2_w": 0.09,
+      "g2_sac_pp": -1.8556674905278348,
+      "provenance": "FLIP_BUG"
+    },
+    {
+      "name": "SLV:L_S_130_30.csv",
+      "sr_full": 0.8215513336824694,
+      "rho": 0.0047309622472515205,
+      "n": 4683,
+      "g2_dsr": 0.13150880889699845,
+      "g2_w": 0.06,
+      "g2_sac_pp": -1.6393183337689576,
+      "provenance": "FLIP_BUG"
+    },
+    {
+      "name": "SLV:L_S_Dollar_Neutral.csv",
+      "sr_full": 0.813458839926667,
+      "rho": 0.006883660851471134,
+      "n": 4682,
+      "g2_dsr": 0.12913101016042772,
+      "g2_w": 0.05,
+      "g2_sac_pp": -1.637652300533321,
+      "provenance": "FLIP_BUG"
+    },
+    {
+      "name": "FRED:dow.csv:value",
+      "sr_full": 0.6940640178736405,
+      "rho": -0.07796201574499445,
+      "n": 2511,
+      "g2_dsr": 0.12785420069560294,
+      "g2_w": 0.1,
+      "g2_sac_pp": -1.5682437832670981,
+      "provenance": "NO_VINTAGE_FRED"
+    },
+    {
+      "name": "PANEL:GLD.json",
+      "sr_full": 0.6136730652855887,
+      "rho": 0.00921439062453594,
+      "n": 5523,
+      "g2_dsr": 0.12708298812796137,
+      "g2_w": 0.11,
+      "g2_sac_pp": -1.3188128096407459,
+      "provenance": "ALREADY_IN_BOOK_ETF"
+    },
+    {
+      "name": "FRED:DGS5.csv:DGS5",
+      "sr_full": 0.17876062560001296,
+      "rho": -0.10679638315181654,
+      "n": 16148,
+      "g2_dsr": 0.12599952124953528,
+      "g2_w": 0.03,
+      "g2_sac_pp": -0.7522851499867311,
+      "provenance": "NO_VINTAGE_FRED"
+    },
+    {
+      "name": "FRED:xau.csv:value",
+      "sr_full": 0.5486297789791021,
+      "rho": 0.012608026655089009,
+      "n": 5069,
+      "g2_dsr": 0.12594790194313665,
+      "g2_w": 0.11,
+      "g2_sac_pp": -1.2805241111348398,
+      "provenance": "NO_VINTAGE_FRED"
+    },
+    {
+      "name": "SLV:Risk_Parity_Bridgewater.csv",
+      "sr_full": 0.7484197342668393,
+      "rho": -0.013419598421393765,
+      "n": 4683,
+      "g2_dsr": 0.1222603423859927,
+      "g2_w": 0.14,
+      "g2_sac_pp": -1.5790336697761198,
+      "provenance": "EXISTING_SLEEVE"
+    },
+    {
+      "name": "FRED:us2y.csv:value",
+      "sr_full": 0.3393841006345119,
+      "rho": -0.10355515974669897,
+      "n": 6682,
+      "g2_dsr": 0.11883057510350792,
+      "g2_w": 0.02,
+      "g2_sac_pp": -0.9580915773460097,
+      "provenance": "NO_VINTAGE_FRED"
+    },
+    {
+      "name": "FRED:fred_DGS2.csv:DGS2",
+      "sr_full": 0.24798210461733297,
+      "rho": -0.10355515974669897,
+      "n": 12600,
+      "g2_dsr": 0.11883057510350792,
+      "g2_w": 0.02,
+      "g2_sac_pp": -0.9580915773460097,
+      "provenance": "NO_VINTAGE_FRED"
+    },
+    {
+      "name": "FRED:DGS2.csv:DGS2",
+      "sr_full": 0.24526054502562136,
+      "rho": -0.10352788514541571,
+      "n": 12556,
+      "g2_dsr": 0.11779040698590482,
+      "g2_w": 0.02,
+      "g2_sac_pp": -0.9537696687992314,
+      "provenance": "NO_VINTAGE_FRED"
+    },
+    {
+      "name": "FRED:fred_THREEFY2.csv:THREEFY2",
+      "sr_full": 0.24193086467718491,
+      "rho": -0.07919985250191158,
+      "n": 9193,
+      "g2_dsr": 0.11411081039284676,
+      "g2_w": 0.03,
+      "g2_sac_pp": -1.1764846535107454,
+      "provenance": "NO_VINTAGE_FRED"
+    }
+  ],
+  "best_any": {
+    "name": "SLV:XGB1y_deploy.csv",
+    "sr_full": 4.318923760590987,
+    "rho": 0.05201973680057856,
+    "n": 4684,
+    "g2_dsr": 2.3492049919568347,
+    "g2_w": 2.0,
+    "g2_sac_pp": -41.45066877222023,
+    "provenance": "DEAD_ARTIFACT"
+  },
+  "verdict": "FULLY-CLOSED (no genuinely-new lawful reachable stream clears G1 at G2; every survivor is an artifact, already in the book, an existing slee/BB3 ETF, or non-vintage FRED macro)"
+}

@@ -1,0 +1,53 @@
+{
+  "note": "post-hoc design precondition; NOT a gate; WEIGHTRULE_HUNT1 measurement unchanged",
+  "g_identity": 6.869504964868156e-16,
+  "s_champ_is": 4.1948386661847445,
+  "s_champ_oos": 3.6575925316320212,
+  "thresh_rho": 0.3,
+  "script_sha256": "9fb18893fbb8264578b3ea3247faf78d1107741b4581d2bea7656ffc2983948e",
+  "S_full": {
+    "label": "S_full (sealed G6 space, 11 free sleeves)",
+    "n": 200,
+    "is_dsr_sd": 0.3972433988989977,
+    "oos_dsr_sd": 0.2051258937508314,
+    "spearman_rho": 0.19002925073126833,
+    "spearman_p": 0.007035110091945148,
+    "pearson_r": 0.22368273837406377,
+    "top20_overlap": 0,
+    "top20_k": 20,
+    "top_is_decile_mean_oos": -0.07298346180944135,
+    "space_mean_oos": -0.05624341146559351,
+    "top_is_decile_lift": -0.01674005034384784,
+    "is_dsr_range": [
+      -1.9349633798074724,
+      0.020146772643563793
+    ],
+    "oos_dsr_range": [
+      -0.7035465366178872,
+      0.5029140500812268
+    ]
+  },
+  "S_rest": {
+    "label": "S_rest (carry block held, 6 free sleeves)",
+    "n": 200,
+    "is_dsr_sd": 0.08398215948352772,
+    "oos_dsr_sd": 0.05084136756302869,
+    "spearman_rho": 0.11211730293257333,
+    "spearman_p": 0.11396328559666348,
+    "pearson_r": 0.08615995974085595,
+    "top20_overlap": 0,
+    "top20_k": 20,
+    "top_is_decile_mean_oos": 0.04151062660606584,
+    "space_mean_oos": 0.030900294341820293,
+    "top_is_decile_lift": 0.010610332264245546,
+    "is_dsr_range": [
+      -0.36595871655615264,
+      0.048302522077987575
+    ],
+    "oos_dsr_range": [
+      -0.09365482356542776,
+      0.16213476064372534
+    ]
+  },
+  "verdict": "TRANSFER_INSUFFICIENT"
+}

@@ -1,0 +1,41 @@
+{
+  "champ_cagr": 0.23860978396835986,
+  "champ_sr_oos": 3.657592531632032,
+  "g1_bar": 0.15,
+  "max_over_sets": 0.3983106566844148,
+  "sets": {
+    "generous_all42": {
+      "best_dSR": 0.3983106566844148,
+      "cagr_giveup_pp": 0.5000000000037863,
+      "clears_g1": true,
+      "k": 42,
+      "u": {
+        "L_S_Market_Neutral": 0.3789,
+        "XGB1y_deploy": 0.6211
+      },
+      "w": 0.1640319025844564
+    },
+    "honest_36": {
+      "best_dSR": 0.10303846983080023,
+      "cagr_giveup_pp": 0.500000000053058,
+      "clears_g1": false,
+      "k": 36,
+      "u": {
+        "Multi_Strategy_SharpeW": 1.0
+      },
+      "w": 0.050047547795535725
+    },
+    "strict_live90": {
+      "best_dSR": 0.10303846982314369,
+      "cagr_giveup_pp": 0.5000000000030091,
+      "clears_g1": false,
+      "k": 28,
+      "u": {
+        "Multi_Strategy_SharpeW": 1.0
+      },
+      "w": 0.0500475477905744
+    }
+  },
+  "status": "REPORT_ONLY_NOT_A_HUNT",
+  "verdict": "ORACLE_CLEARS_G1"
+}

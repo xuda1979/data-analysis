@@ -1,0 +1,152 @@
+{
+  "arms": {
+    "CARRY6": {
+      "best_dSR_G2_ok": 0.301714,
+      "best_dSR_unconstrained": 0.355122,
+      "cagr_giveup_pp": 0.4651,
+      "k_free": 6,
+      "relw_at_best": {
+        "A5r2": 0.026875,
+        "C5ng": 0.064501,
+        "C5ngsum": 0.270602,
+        "QAxasts": 0.059121,
+        "a6r7": 0.093252,
+        "brwt10": 0.0483,
+        "brwt5": 0.005147,
+        "brwt7": 0.128252,
+        "carryv2": 0.025674,
+        "diescrack": 0.211419,
+        "dualmom": 0.066858
+      },
+      "relw_unconstrained": {
+        "A5r2": 0.026875,
+        "C5ng": 0.024917,
+        "C5ngsum": 0.164556,
+        "QAxasts": 0.059121,
+        "a6r7": 0.093252,
+        "brwt10": 0.014246,
+        "brwt5": 0.014097,
+        "brwt7": 0.090667,
+        "carryv2": 0.025674,
+        "diescrack": 0.419738,
+        "dualmom": 0.066858
+      },
+      "robustness": {
+        "frac_g2_ok_clearing_bar": 0.08335,
+        "n_g2_ok": 29610,
+        "n_g2_ok_clearing_bar": 2468,
+        "pct90_ok": 0.131653,
+        "pct999_ok": 0.282616,
+        "pct99_ok": 0.250557
+      }
+    },
+    "D5": {
+      "best_dSR_G2_ok": 0.124762,
+      "best_dSR_unconstrained": 0.124762,
+      "cagr_giveup_pp": -0.3417,
+      "k_free": 5,
+      "relw_at_best": {
+        "A5r2": 0.123806,
+        "C5ng": 0.1529,
+        "C5ngsum": 0.1271,
+        "QAxasts": 0.134063,
+        "a6r7": 0.00382,
+        "brwt10": 0.106989,
+        "brwt5": 0.116139,
+        "brwt7": 0.098573,
+        "carryv2": 0.005137,
+        "diescrack": 0.12652,
+        "dualmom": 0.004953
+      },
+      "relw_unconstrained": {
+        "A5r2": 0.123806,
+        "C5ng": 0.1529,
+        "C5ngsum": 0.1271,
+        "QAxasts": 0.134063,
+        "a6r7": 0.00382,
+        "brwt10": 0.106989,
+        "brwt5": 0.116139,
+        "brwt7": 0.098573,
+        "carryv2": 0.005137,
+        "diescrack": 0.12652,
+        "dualmom": 0.004953
+      },
+      "robustness": {
+        "frac_g2_ok_clearing_bar": 0.0,
+        "n_g2_ok": 40000,
+        "n_g2_ok_clearing_bar": 0,
+        "pct90_ok": 0.065169,
+        "pct999_ok": 0.115776,
+        "pct99_ok": 0.100971
+      }
+    },
+    "FULL11": {
+      "best_dSR_G2_ok": 0.451062,
+      "best_dSR_unconstrained": 0.641516,
+      "cagr_giveup_pp": 0.0493,
+      "k_free": 11,
+      "relw_at_best": {
+        "A5r2": 0.110222,
+        "C5ng": 0.010368,
+        "C5ngsum": 0.297385,
+        "QAxasts": 0.130277,
+        "a6r7": 0.137309,
+        "brwt10": 0.053677,
+        "brwt5": 0.026287,
+        "brwt7": 0.106909,
+        "carryv2": 0.011866,
+        "diescrack": 0.026371,
+        "dualmom": 0.089328
+      },
+      "relw_unconstrained": {
+        "A5r2": 0.034195,
+        "C5ng": 0.015561,
+        "C5ngsum": 0.066137,
+        "QAxasts": 0.065304,
+        "a6r7": 0.386185,
+        "brwt10": 0.005668,
+        "brwt5": 0.025267,
+        "brwt7": 0.03114,
+        "carryv2": 0.27731,
+        "diescrack": 0.074789,
+        "dualmom": 0.018443
+      },
+      "robustness": {
+        "frac_g2_ok_clearing_bar": 0.111807,
+        "n_g2_ok": 14373,
+        "n_g2_ok_clearing_bar": 1607,
+        "pct90_ok": 0.162737,
+        "pct999_ok": 0.409606,
+        "pct99_ok": 0.325737
+      }
+    }
+  },
+  "carry_mass": 0.728221,
+  "champ_cagr": 0.23860978335738214,
+  "champ_sr": 3.7844894640997198,
+  "champ_sr_oos": 3.6575925289707287,
+  "committed_relw": {
+    "A5r2": 0.026875,
+    "C5ng": 0.1529,
+    "C5ngsum": 0.1271,
+    "CFX4": 0.0,
+    "QAxasts": 0.059121,
+    "a6r7": 0.093252,
+    "brwt10": 0.106989,
+    "brwt5": 0.116139,
+    "brwt7": 0.098573,
+    "carryv2": 0.025674,
+    "diescrack": 0.12652,
+    "dualmom": 0.066858
+  },
+  "d_mass": 0.271779,
+  "g1_bar": 0.15,
+  "g2_tol_pp": 0.5,
+  "identity_max_abs_diff_vs_build_net": 2.7755575615628914e-17,
+  "identity_max_abs_diff_vs_champion_file": 5.018849702151384e-10,
+  "max_dSR_G2_ok_over_arms": 0.451062,
+  "n_draws_per_arm": 40000,
+  "seed": 20261130,
+  "status": "REPORT_ONLY_NOT_A_HUNT",
+  "verdict": "ORACLE_CLEARS_G1"
+}

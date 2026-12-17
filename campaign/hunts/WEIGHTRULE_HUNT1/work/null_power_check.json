@@ -1,0 +1,69 @@
+{
+  "note": "post-hoc design-feasibility analysis; NOT a gate; the sealed WEIGHTRULE_HUNT1 measurement is unchanged",
+  "g_identity": 6.869504964868156e-16,
+  "script_sha256": "ced193ff04ea5d75afaa3684daeb75d71e27a13e6e4bc2f3f6522f948937cf4a",
+  "s_champ_oos": 3.6575925316320212,
+  "n_oos_rows": 2520,
+  "P1_reproduction": {
+    "max": 0.5029140500812268,
+    "n_ge": 38,
+    "matches_seal": true
+  },
+  "P2_full_null": {
+    "label": "full-simplex (sealed G6 space)",
+    "n": 200,
+    "max": 0.5029140500812268,
+    "min": -0.7035465366178872,
+    "mean": -0.05624341146559351,
+    "sd": 0.2051258937508314,
+    "p05": -0.40201486233359773,
+    "p50": -0.06801775575447322,
+    "p95": 0.2358958392844339,
+    "n_ge_0.15": 38,
+    "frac_ge_0.15": 0.19,
+    "z_of_0.15": 0.7312582397920303,
+    "half1_sd": 0.2105618228655704,
+    "half2_sd": 0.3576193769794524,
+    "half_spearman_rho": 0.06021900547513689,
+    "half_spearman_p": 0.396963704331034,
+    "half1_vs_half2_corr_pearson": 0.06863918164909247
+  },
+  "P4_restricted_null": {
+    "label": "restricted: 5 sleeves held at committed relw",
+    "n": 200,
+    "max": 0.16213476064372534,
+    "min": -0.09365482356542776,
+    "mean": 0.030900294341820293,
+    "sd": 0.05084136756302869,
+    "p05": -0.0567402449254776,
+    "p50": 0.030841735780197332,
+    "p95": 0.12102282796576329,
+    "n_ge_0.15": 2,
+    "frac_ge_0.15": 0.01,
+    "z_of_0.15": 2.950353367541561,
+    "half1_sd": 0.07829278086100877,
+    "half2_sd": 0.0283112496968984,
+    "half_spearman_rho": 0.39097277431935806,
+    "half_spearman_p": 1.0403692334181286e-08,
+    "half1_vs_half2_corr_pearson": 0.33477536065993974,
+    "held": [
+      "brwt10",
+      "brwt7",
+      "brwt5",
+      "C5ng",
+      "C5ngsum"
+    ],
+    "held_mass": 0.6017006073030299,
+    "free": [
+      "A5r2",
+      "a6r7",
+      "QAxasts",
+      "carryv2",
+      "dualmom",
+      "diescrack"
+    ],
+    "free_mass": 0.3982993926969701,
+    "n_draws_cap_binding": 63,
+    "seed": 20261127
+  }
+}

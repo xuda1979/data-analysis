@@ -1,0 +1,35 @@
+[seal] FINDINGS_PRECOMMIT.md sha256 239d4f524299da033a86d8f6a87bd319c4b7c1e55fdf823aded8172d7e7418c5 OK (unchanged)
+[run ] run_hunt.py sha256 bfed19ba4d4942ddb8bdaec7626567158344c3187492bbaa18bd1050c89da6e9
+[pins] 12 sleeve sha16 match; champ a8ed233bd0f6fd5d; weights 2b0f5fbc43113149
+[G-1]   n=4806 max|new-old|=6.870e-16 SR 3.7844894672048910 ann 0.2386097839683592 mdd -0.0330484916944048
+[panel] have=11 IS complete-case rows=1809 2009-09-18..2016-12-30 n/p=164
+[char]  mean off-diag |corr| 0.1070; brwt 0.836/0.702/0.823; C5ng/C5ngsum 0.572; cond 86.1
+[HRP]   linkage leaves order: A5r2 dualmom QAxasts C5ng C5ngsum a6r7 carryv2 diescrack brwt5 brwt10 brwt7
+[HRP]   unprojected sum 1.000000000000000; PROJ moved 0.160862 (half-L1)
+[D1]    full complete-case panel rows=4155 2009-09-18..2026-08-03
+[weights] M (projected): brwt10=0.031170 brwt7=0.034889 brwt5=0.065841 C5ng=0.071883 C5ngsum=0.086409 A5r2=0.022386 a6r7=0.181818 QAxasts=0.062183 carryv2=0.181818 dualmom=0.079785 diescrack=0.181818 CFX4=0.000000
+[weights] M (unproj)   : brwt10=0.031170 brwt7=0.034889 brwt5=0.065841 C5ng=0.071883 C5ngsum=0.086409 A5r2=0.011478 a6r7=0.271492 QAxasts=0.031884 carryv2=0.101038 dualmom=0.040909 diescrack=0.253007 CFX4=0.000000
+[weights] V (projected): brwt10=0.092442 brwt7=0.097802 brwt5=0.099185 C5ng=0.081690 C5ngsum=0.089564 A5r2=0.031202 a6r7=0.154103 QAxasts=0.043420 carryv2=0.097461 dualmom=0.058906 diescrack=0.154224 CFX4=0.000000
+[weights] D2 (proj)    : brwt10=0.181818 brwt7=0.064955 brwt5=0.181818 C5ng=0.181818 C5ngsum=0.079639 A5r2=0.007042 a6r7=0.133923 QAxasts=0.032702 carryv2=0.000000 dualmom=0.052024 diescrack=0.084260 CFX4=0.000000
+
+GATE TABLE (sealed thresholds, fail-closed)
+  G0: PASS  {'pass': True, 'n_better': 3, 'detail': {'E1': {'M': -0.030375373410346906, 'champ': -0.033048491694404714, 'better': True}, 'E2': {'M': -0.0212067463716773, 'champ': -0.032516689314690206, 'better': True}, 'E3': {'M': -0.023104378489968824, 'champ': -0.027620084425269642, 'better': True}}}
+  G1: PASS  {'pass': True, 'value': 0.3184047390012732, 'threshold': 0.15}
+  G2: FAIL  {'pass': False, 'value': 0.04218259521687129, 'threshold': 0.005}
+  G3: PASS  {'pass': True, 'value': -0.030375373410347017, 'champ': -0.033048491694404825, 'threshold': 0.04304849169440483}
+  G4: PASS  {'pass': True, 'value': np.float64(6.320592363244385e-05), 'threshold': 0.005}
+  G5: PASS  {'pass': True, 'value': 0.00015581809942813668, 'threshold': 0.0075}
+  G6: FAIL  {'pass': False, 'max': 0.5029140500812268, 'mean': -0.05624341146559351, 'p95': 0.2358958392844339, 'n_ge_thresh': 38, 'threshold': 0.15}
+  G7: PASS  {'pass': True, 'value': 0.3895540943220759, 'threshold': 0.05}
+  DEGENERATE: False  max|w_M - 1/k| = 0.090909
+
+  champ full SR 3.784489 ann 0.238610 mdd -0.033048 | IS SR 4.194839 OOS SR 3.657593
+  M     full SR 3.806898 ann 0.196427 mdd -0.030375 | IS SR 3.881051 OOS SR 3.975997
+  V     full SR 3.650242 ann 0.226744 mdd -0.034045 | IS SR 4.001053 OOS SR 3.586443
+  W     full SR 3.778666 ann 0.227753 mdd -0.030016 | IS SR 4.034400 OOS SR 3.739348
+  D1    full SR 3.628984 ann 0.212522 mdd -0.031530 | IS SR 3.953194 OOS SR 3.616421
+  D2    full SR 3.700591 ann 0.231622 mdd -0.040084 | IS SR 4.178120 OOS SR 3.537089
+  report-only: M rolling-252 SR min 1.7090; null rank of M's OOS dSR 5/200; brwt share M 0.131900 vs champ 0.321701
+
+VERDICT: INVALID_G6_NULL_NOT_DISCRIMINATING  (all gates pass = False)
+[pins] post-run sha16 unchanged for all 12 sleeves

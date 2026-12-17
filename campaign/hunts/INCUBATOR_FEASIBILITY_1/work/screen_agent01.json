@@ -1,0 +1,61 @@
+{
+  "champion_sha16": "a8ed233bd0f6fd5d",
+  "panel_meta": {
+    "sha16": "a4b598f5c793bbc4",
+    "rows": 6268,
+    "synthetic": true
+  },
+  "gates": {
+    "T1": {
+      "S1": true,
+      "S2": true,
+      "S3": false,
+      "S4": false,
+      "S5": true
+    },
+    "T2": {
+      "S1": false,
+      "S2": false,
+      "S3": false,
+      "S4": false,
+      "S5": false
+    }
+  },
+  "stats": {
+    "T1": {
+      "S1_oos_cov": 0.944047619047619,
+      "S2_corr_full": -0.010043197248069817,
+      "S2_corr_oos": -0.02145405523700593,
+      "S3_t_is": 0.25125408103719093,
+      "S3_t_oos": -0.8216117059337623,
+      "S4_t_isx2020": 0.25125408103719093,
+      "S4_t_oosx2020": -0.23959487062872814,
+      "S5_SRlo_SRhi_isx2020": [
+        4.875822884800075,
+        3.597331795596127
+      ],
+      "S5_SRlo_SRhi_oosx2020": [
+        4.959864214614233,
+        3.2873724996907985
+      ]
+    },
+    "T2": {
+      "S1_oos_cov": 0.0,
+      "S2_corr_full": NaN,
+      "S2_corr_oos": NaN,
+      "S3_t_is": NaN,
+      "S3_t_oos": NaN,
+      "S4_t_isx2020": NaN,
+      "S4_t_oosx2020": NaN,
+      "S5_SRlo_SRhi_isx2020": [
+        NaN,
+        NaN
+      ],
+      "S5_SRlo_SRhi_oosx2020": [
+        NaN,
+        NaN
+      ]
+    }
+  },
+  "verdict": "CLOSE_ALL"
+}

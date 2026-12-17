@@ -1,0 +1,38 @@
+{
+  "status": "REPORT_ONLY_NOT_A_HUNT",
+  "verdict": "IN_BOOK_ORACLE_CLEARS_G1",
+  "g1_bar": 0.15,
+  "g2_tol_pp": 0.5,
+  "identity_maxabs": 6.869504964868156e-16,
+  "champ_full_sr": 3.7844894672049048,
+  "champ_ann": 0.23860978396835986,
+  "champ_oos_sr": 3.657592531632032,
+  "best_gross_feas_dSR": 0.44059693737354877,
+  "best_gross_any_dSR": 0.603313677103058,
+  "best_net": {
+    "best_net_oos_dSR": 0.3839578434806894,
+    "best_net_full_sr": 3.8863220253650264,
+    "best_net_ann": 0.2336097839683533,
+    "best_net_mdd": -0.04012093876105538,
+    "best_net_oos_sr": 4.041550375112721,
+    "g2_giveup_pp": 0.5000000000006555,
+    "weights": {
+      "brwt10": 0.04233784564719688,
+      "brwt7": 0.14350076406852522,
+      "brwt5": 0.033221934886963914,
+      "C5ng": 0.10400693507603435,
+      "C5ngsum": 0.1666666666666662,
+      "A5r2": 0.1542293057116189,
+      "a6r7": 0.1666666666666667,
+      "QAxasts": 0.1666666666666667,
+      "carryv2": 0.0,
+      "dualmom": 0.022703214609660616,
+      "diescrack": 3.261359332908006e-16,
+      "CFX4": 0.0
+    }
+  },
+  "n_draws": 60000,
+  "seed": 20261130,
+  "script_sha256": "3c4554577d04f06b17d4ea5598289ceb28878e2686177b42af8078d00a843c2b",
+  "champ_csv_sha256": "a8ed233bd0f6fd5dad4056fda8fbd4cdde10d87ca4886c104c25b93c8014fbf4"
+}

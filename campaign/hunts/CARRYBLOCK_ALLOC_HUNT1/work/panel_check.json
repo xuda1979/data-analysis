@@ -1,0 +1,45 @@
+{
+  "panel": {
+    "n_rows": 1819,
+    "start": "2009-09-18",
+    "end": "2016-12-30",
+    "n_assets": 5,
+    "cols": [
+      "A5r2",
+      "a6r7",
+      "QAxasts",
+      "carryv2",
+      "dualmom"
+    ],
+    "mean_offdiag_abs_corr": 0.11967535611440609,
+    "cov_cond_ann": 29.322281859248523,
+    "ann_vols": {
+      "A5r2": 0.21503241807306353,
+      "a6r7": 0.043604602805757876,
+      "QAxasts": 0.15485377349473076,
+      "carryv2": 0.06956938832590642,
+      "dualmom": 0.11421882021226905
+    }
+  },
+  "block": {
+    "M_C": 0.7282206723345901,
+    "M_D": 0.27177932766541013,
+    "brwt_only": 0.32170060730302985
+  },
+  "champ_csv_sha16": "a8ed233bd0f6fd5d",
+  "weights_csv_sha16": "2b0f5fbc43113149",
+  "sleeve_sha16": {
+    "brwt10": "b0a0bd99338e2bb4",
+    "brwt7": "680c5468856361c8",
+    "brwt5": "ca5151f346524469",
+    "C5ng": "3d2b80691ef7a448",
+    "C5ngsum": "0f572f6f8fea2c0d",
+    "A5r2": "7ec85336e7f7d00f",
+    "a6r7": "e281e8c4cc5682fb",
+    "QAxasts": "c40d008ddbf7c579",
+    "carryv2": "03f4d0e099da9759",
+    "dualmom": "7462a8dfa391b18f",
+    "diescrack": "1b07ad09049b0b11",
+    "CFX4": "0e448b301fba08c7"
+  }
+}

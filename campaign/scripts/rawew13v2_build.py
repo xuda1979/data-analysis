@@ -69,10 +69,10 @@ Usage: python3 campaign/scripts/rawew13v2_build.py [--verify]
   (the canonical gear is now 1.0; pass --gear 1.6 to rebuild the archived pre-ITER21
    vintages byte-exactly)
 """
-import sys; sys.path.insert(0, 'campaign')
+import sys, os; sys.path.insert(0, 'campaign')
 import numpy as np, pandas as pd
 from scipy.optimize import minimize
-ROOT = "/Users/daxu/software/world-trader"
+ROOT = os.environ.get("WTROOT") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 POOL = {
  # ITER19 (2026-09-13, operator-approved): brwt15 is PRUNED. It was the weakest and dominated

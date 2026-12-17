@@ -37,11 +37,46 @@ No peeking, no re-tuning after the panel lands. Discovery record:
 | pagination | `from`=0,100,200,… per quarter; stop at short page (<100); page size fixed 100 (size param ignored, verified) |
 | UA | `Research Feasibility Probe research.contact@example.com` (SEC-compliant contact UA; 403 otherwise) |
 | rate | 0.45 s between requests; parse/HTTP-guarded retries ×5 (transient 000s observed) |
-| RED gates | any quarter total ≥ 9500 → FAIL (window-cap proximity, no partial pin); collected rows ≠ sum(quarter totals) → FAIL |
-| output | `work/edgar_10k_panel.csv.gz` + `.sha256.json` (adsh, form, file_date, period_end, file_type, cik, name; dedup by adsh; sha256 of the uncompressed CSV) |
+| RED gates | any quarter total ≥ 9500 → FAIL (window-cap proximity, no partial pin); per-quarter `pages != ceil(total/100)` → FAIL (pagination incomplete: truncated fetch or window docroll shift); empty `_id` in a page → FAIL; per-year identity `kept == raw_hits − dup_hits` → FAIL (every fetched hit is kept or counted as a duplicate; a shortfall means silent loss) |
+| output | `work/edgar_10k_panel.csv.gz` + `.sha256.json` (adsh, form, file_date, period_end, file_type, file_desc, cik, name, doc_id, file; dedup by doc `_id`; sha256 of the uncompressed CSV) |
 | generator | `work/acquire_edgar_10k.py` (frozen at seal, sha256 recorded after run) |
 
-Panel sha16 to be recorded here after acquisition: **________ (filled post-acquisition, never re-opens the contract)**.
+**Contract amendment (2026-12-10, fail-closed diagnosis, recorded here):** the
+first run (submission-level dedup by adsh) hit the reconciliation RED gate:
+2008 collected 8476 adsh != sum(quarter totals) 8742 — fail-closed, no artifact
+written, exactly as the contract requires. Diagnosis: EFTS indexes DOCUMENTS
+(elasticsearch `edgar_file`): one submission (adsh) carries multiple document
+hits that share an adsh (verified: "FORM 10-K" + "ANNUAL REPORT" + "10-K
+UNOFFICIAL PDF"; sample page 100 doc-rows / 98 unique adsh). The API `total`
+is a DOCUMENT count, so submission-dedup can never reconcile. Amendment:
+collect ALL document rows (dedup by doc `_id`), reconcile at document level,
+pin the document panel; the submission-level (one 10-K event per adsh) panel
+is derived downstream in `screen_agent01.py` (documented derivation rule). All
+gate thresholds and fail-closed behavior unchanged.
+
+**Contract amendment (2) (2026-12-10, second fail-closed diagnosis, recorded
+here):** the amended (doc-dedup) 2008 run ALSO hit the RED gate:
+collected 8740 != sum(quarter totals) 8742. Full diagnostic re-fetch of all
+2008 pages showed why: ES `hits.total` DOUBLE-COUNTS an internal duplication —
+Q1 served doc `0001193125-08-051485:d10k.htm` (file_date 2008-03-10) TWICE
+within the window (Q1 total 6012 = 6011 distinct + 1 dup; sum(quarter totals)
+8742 vs 8741 distinct `_id`s; year-window total also 8742, i.e. it includes
+the same dup). `kept == sum(quarter totals)` is therefore structurally
+unsatisfiable even on a perfect fetch. Amendment: reconciliation is now
+per-year identity `kept == raw_hits − dup_hits` (each fetched hit is kept or
+counted as a duplicate; any shortfall = silent loss → RED) PLUS per-quarter
+pagination completeness `pages == ceil(total/100)` (truncated fetch or
+window docroll shift → RED) PLUS empty-`_id` RED. All hit rows are still
+collected as documents and deduped by `_id`; the submitted panel is unchanged
+in shape. Gate thresholds, fail-closed behavior, and all subsequent gates
+(S1–S5) are unchanged.
+
+Panel sha16 to be recorded here after acquisition: **7b03efde21123f91** (full-span
+re-acquired pin `work/edgar_10k_panel_full.csv.gz`, 148,311 docs,
+2008-01-01..2026-12-31; every per-year RED gate passed. Original 2008-only pin
+`c688cc25aee4722b` preserved unchanged. Filled post-acquisition 2026-12-16;
+never re-opens the contract). Screen result: **CLOSE** (see
+FINDINGS_AGENT01_SCREEN.md).
 
 ## 3. Hypothesis
 

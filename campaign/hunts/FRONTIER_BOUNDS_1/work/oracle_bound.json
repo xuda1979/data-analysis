@@ -1,0 +1,17 @@
+{
+  "champ_cagr": 0.23860978396835986,
+  "champ_sr": 3.7844894672049048,
+  "champ_sr_oos": 3.657592531632032,
+  "g1_bar": 0.15,
+  "g2_tol_pp": 0.5,
+  "oracle_max_dSR": 0.138412,
+  "oracle_max_sleeve": "L_S_Market_Neutral",
+  "oracle_max_w": 0.055,
+  "status": "REPORT_ONLY_NOT_A_HUNT",
+  "verdict": "ORACLE_CANNOT_CLEAR_G1",
+  "w_grid": [
+    0.0,
+    0.6,
+    0.005
+  ]
+}

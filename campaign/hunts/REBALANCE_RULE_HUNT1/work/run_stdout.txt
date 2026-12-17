@@ -1,0 +1,55 @@
+pins: 14/14 GREEN (run-time sha16 verification)
+seal sha256 = bf99454617b604f3164fd4b0428a2606c10e9d7500a363045fc4b77643c90070
+seal sha256 MATCH — measuring against the sealed spec
+run_hunt.py sha256[:16] = 04f1eb4fbd1fceae (recorded at execution, §7)
+G-1 identity: max|p=1 book - champion CSV| = 6.870e-16 (threshold 1e-12) -> GREEN
+grid: 4806 rows 2008-03-31..2026-08-28 | IS 2286 | OOS 2520
+live sleeves: 11/12 (CFX4 relw pinned 0)
+champion : full SR 3.784489 CAGR 23.8610% MDD -3.3048% | IS SR 4.194839 ann 20.2621% MDD -2.7133% negyr 0
+M1 selected p = 1.0 (max IS SR s.t. IS ann>=20%, IS MDD>=-6%, 0 neg yrs)
+M2 selected p = 1.25 (same rule, p != 1.00)
+arms built: M1 (p=1.0), M2 (p=1.25), P (time-reversed @p_M1), N (iid cross-shuffle seed 20261127 @p_M1), V (constant-mix p=0)
+
+========================================================================
+REBALANCE_RULE_HUNT1 — frozen single run (FINDINGS_PRECOMMIT sealed 2026-11-27)
+========================================================================
+P_GRID (full / OOS / IS):
+       p    fullSR     ann%     MDD%    OOS_SR     dOOS      to  feas
+    0.00  4.145716  20.0235  -3.9073  4.124543 +0.466951   0.000 False
+    0.25  4.093461  21.3519  -4.1110  4.056361 +0.398768   1.260 False
+    0.50  4.007772  22.4220  -4.0046  3.945166 +0.287574   2.405 False
+    0.75  3.900042  23.2413  -3.6981  3.805672 +0.148079   3.387 False
+    1.00  3.784489  23.8610  -3.3048  3.657593 +0.000000   4.192  True
+    1.25  3.674672  24.3358  -3.5859  3.519237 -0.138356   4.836  True
+    1.50  3.578195  24.7084  -3.8734  3.400282 -0.257310   5.349  True
+    2.00  3.429818  25.2543  -4.3126  3.224496 -0.433096   6.102  True
+   -0.50  4.031593  16.9491  -2.6071  3.974392 +0.316800   2.539 False
+   -1.00  3.558894  14.4196  -2.8331  3.336464 -0.321129   4.712 False
+  champ  3.784489  23.8610  -3.3048  3.657593 +0.000000   4.192     -
+family dominance (OOS dSR>=+0.15 & G2 pass): []
+------------------------------------------------------------------------
+M1 (p=1.0): SR 3.784489 CAGR 23.8610% MDD -3.3048% to 4.1917 bp/yr | OOS SR 3.657593 (dSR +0.000000)
+  G0 n_better=0/3 -> FAIL
+  G1 OOS dSR=+0.000000 (>=+0.15) -> FAIL
+  G2 CAGR sacrifice=+0.0000pp (<=0.5) -> PASS
+  G3 MDD=-3.3048% -> PASS
+  G4 incr cost=0.0000bp/yr -> PASS
+  G5 max roll252=0.0000bp -> PASS
+  G6 P=+0.419560 N=-3.150733 (both<+0.15) -> FAIL
+  G7 dSR(T-V)=-0.466951 (>=+0.05) -> FAIL
+  ALL GATES: FAIL
+------------------------------------------------------------------------
+M2 (p=1.25): SR 3.674672 CAGR 24.3358% MDD -3.5859% to 4.8358 bp/yr | OOS SR 3.519237 (dSR -0.138356)
+  G0 n_better=1/3 -> PASS
+  G1 OOS dSR=-0.138356 (>=+0.15) -> FAIL
+  G2 CAGR sacrifice=-0.4748pp (<=0.5) -> PASS
+  G3 MDD=-3.5859% -> PASS
+  G4 incr cost=0.6441bp/yr -> PASS
+  G5 max roll252=1.7693bp -> PASS
+  G6 P=+0.419560 N=-3.150733 (both<+0.15) -> FAIL
+  G7 dSR(T-V)=-0.605306 (>=+0.05) -> FAIL
+  ALL GATES: FAIL
+V constant-mix: OOS SR 4.124543 (dSR +0.466951) | CAGR 20.0235%
+activity (report-only): 0.00% (band [2%,60%])
+------------------------------------------------------------------------
+VERDICT: INVALID (P or N passes G1 -> gates not discriminating); recorded NEGATIVE, no promotion
