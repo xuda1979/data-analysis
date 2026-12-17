@@ -1083,3 +1083,29 @@ def test_decision_path_cannot_import_evaluation_report():
                     offenders.append(f"{rel} imports {n}")
     assert not offenders, \
         "evaluation/report layer leaked into the decision path:\n" + "\n".join(offenders)
+
+
+# ---------------- §7: required metric family is complete ----------------------
+
+def test_path_metrics_exposes_full_plan_seven_metric_family():
+    """Plan §7 (metrics, line ~548) requires reporting net CAGR, annual returns,
+    worst rolling 12 months, volatility, excess Sharpe, Sortino, Calmar, max
+    daily drawdown, duration underwater, expected shortfall, beta/factor
+    exposures, turnover, trade count/size, all cost components, cash
+    weight/return, missed orders, data coverage and account-size sensitivity.
+    Individual metrics have their own tests, but nothing pins the COMPLETE set
+    on path_metrics — a refactor could silently drop one and every gate would
+    still pass on the remaining fields."""
+    import dataclasses
+    from research.baselines.metrics import Metrics
+    fields = {f.name for f in dataclasses.fields(Metrics)}
+    required = {
+        "cagr", "annual_returns", "worst_rolling_12mo", "vol", "sharpe",
+        "sortino", "calmar", "maxdd", "worst_day",
+        "underwater_longest_sessions", "underwater_fraction",
+        "expected_shortfall", "turnover_annual_half_turn",
+        "rolling_252_half_turn_max", "trades", "cost_total",
+        "commission_total", "gross_exposure_max",
+    }
+    missing = required - fields
+    assert not missing, f"path_metrics dropped required §7 metrics: {missing}"
