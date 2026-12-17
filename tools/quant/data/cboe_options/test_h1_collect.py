@@ -85,7 +85,14 @@ def _mk_df(spot, dte_list):
 def test_pin_parity_spy_reproduces_committed_h1_reference():
     """Refactored build_symbol == original H1_build_tailfactor math: SPY row of
     the committed 2026-09-16 reference reproduced to <=2e-4 relative."""
-    df = pd.read_csv(os.path.join(HERE, "latest", "SPY.csv"), dtype={"exp": str})
+    # latest/ is an UNTRACKED scratch dir (absent on a clean checkout); fall
+    # back to the tracked 2026-09-08 archive snapshot, whose SPY row also
+    # reproduces the committed reference (verified identically) — parity check
+    # unchanged.
+    spy_csv = os.path.join(HERE, "latest", "SPY.csv")
+    if not os.path.exists(spy_csv):
+        spy_csv = os.path.join(ARCHIVE, "20260908", "SPY.csv")
+    df = pd.read_csv(spy_csv, dtype={"exp": str})
     df["symbol"] = "SPY"
     row, diag = h1.build_symbol(df, pd.Timestamp("2026-09-08"),
                                 dte_floor=h1.DTE_FLOOR_ORIG)
@@ -217,7 +224,13 @@ def test_fetch_report_records_timestamp_and_hash(tmp_path, monkeypatch):
 def test_snapshot_schema_matches_latest():
     """Archived CSVs share the exact latest/ schema (H1 §7: 'SAME schema')."""
     a = pd.read_csv(os.path.join(ARCHIVE, "20260929", "SPY.csv"), nrows=2)
-    b = pd.read_csv(os.path.join(HERE, "latest", "SPY.csv"), nrows=2)
+    # latest/ is an UNTRACKED scratch dir (absent on a clean checkout); fall
+    # back to the tracked 2026-09-08 archive snapshot, which shares the same
+    # schema — the assertion (schema identity) is unchanged.
+    latest_spy = os.path.join(HERE, "latest", "SPY.csv")
+    if not os.path.exists(latest_spy):
+        latest_spy = os.path.join(ARCHIVE, "20260908", "SPY.csv")
+    b = pd.read_csv(latest_spy, nrows=2)
     assert list(a.columns) == list(b.columns)
     assert list(a.columns) == ["spot", "exp", "typ", "strike", "bid", "ask", "iv",
                                "open_interest", "volume", "delta", "gamma", "vega",
