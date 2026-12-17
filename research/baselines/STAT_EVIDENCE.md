@@ -110,6 +110,23 @@ statistical character produces. This reinforces, and does not overturn, the
 negative result — a high percentile alone is not evidence of edge when the
 search itself manufactures high maxima. Artifact: `SELECTOR_NULL.json`.
 
+## Valuation concern — smooth / stale prices
+
+Plan §7: "Daily NAV includes non-trade days and accrued cash, not only winning
+trades ... Mark smooth or stale prices as a valuation concern." `stale_price_report`
+records, per symbol, the fraction of zero-return (flat-close) days, the longest
+consecutive flat run, and flags any symbol whose longest run reaches 3 sessions
+(smoothed prices understate volatility and inflate Sharpe).
+
+On the frozen panel the equity/bond ETFs are clean — SPY 0.27%, VEA 0.91%,
+VWO 0.68%, IEF 0.82%, TLT 0.43%, TIP 1.55%, GLD 0.27% flat closes, longest run
+≤ 2, none flagged. **BIL is the sole flagged symbol** (37.57% flat closes,
+longest run 18): it is the cash proxy whose return accrues as distributions, so
+a long run of flat closes is *expected*, not a stale-data defect — annotated as
+such in the artifact, not silently excused. No traded ETF path carries a
+smoothing valuation concern, so the frontier's Sharpe is not inflated by stale
+marks. Field: `STAT_EVIDENCE.json → stale_price_report`.
+
 ## Verdict
 
 The best-in-sample frontier config survives the multiple-testing haircut

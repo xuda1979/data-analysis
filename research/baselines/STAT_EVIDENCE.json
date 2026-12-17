@@ -24,10 +24,12 @@
    "2026": 0.04995221788814397
   },
   "cagr": 0.061703,
+  "calmar": 0.519567,
   "commission_total": 1209.725,
   "cost_total": 8837.557341,
   "elapsed_years": 19.274469541409992,
   "end": "2026-11-03",
+  "expected_shortfall": -0.010808,
   "gross_exposure_max": 0.999971,
   "maxdd": 0.118758,
   "n_sessions": 4850,
@@ -35,11 +37,15 @@
   "nav_start": 100000.0,
   "rolling_252_half_turn_max": 4.820294,
   "sharpe": 0.657112,
+  "sortino": 0.930074,
   "start": "2007-07-26",
   "trades": 633,
   "turnover_annual_half_turn": 2.259984,
+  "underwater_fraction": 0.881031,
+  "underwater_longest_sessions": 601,
   "vol": 0.072108,
-  "worst_day": -0.032052
+  "worst_day": -0.032052,
+  "worst_rolling_12mo": -0.105067
  },
  "bootstrap_ci_by_block": {
   "126": {
@@ -122,5 +128,77 @@
   "reps": 30,
   "sd": 0.19965320079478213
  },
- "raw_trials": 24
+ "raw_trials": 24,
+ "stale_price_report": {
+  "flagged_symbols": [
+   "BIL"
+  ],
+  "run_threshold": 3,
+  "symbols": {
+   "BIL": {
+    "flagged": true,
+    "longest_flat_run": 18,
+    "n_days": 4849,
+    "note": "cash proxy: return accrues as distributions, flat close is expected (not a stale-data defect)",
+    "zero_return_days": 1822,
+    "zero_return_fraction": 0.3757475768199629
+   },
+   "GLD": {
+    "flagged": false,
+    "longest_flat_run": 1,
+    "n_days": 4849,
+    "note": "",
+    "zero_return_days": 13,
+    "zero_return_fraction": 0.002680965147453083
+   },
+   "IEF": {
+    "flagged": false,
+    "longest_flat_run": 2,
+    "n_days": 4849,
+    "note": "",
+    "zero_return_days": 40,
+    "zero_return_fraction": 0.008249123530624871
+   },
+   "SPY": {
+    "flagged": false,
+    "longest_flat_run": 1,
+    "n_days": 4849,
+    "note": "",
+    "zero_return_days": 13,
+    "zero_return_fraction": 0.002680965147453083
+   },
+   "TIP": {
+    "flagged": false,
+    "longest_flat_run": 2,
+    "n_days": 4849,
+    "note": "",
+    "zero_return_days": 75,
+    "zero_return_fraction": 0.015467106619921633
+   },
+   "TLT": {
+    "flagged": false,
+    "longest_flat_run": 1,
+    "n_days": 4849,
+    "note": "",
+    "zero_return_days": 21,
+    "zero_return_fraction": 0.004330789853578057
+   },
+   "VEA": {
+    "flagged": false,
+    "longest_flat_run": 2,
+    "n_days": 4849,
+    "note": "",
+    "zero_return_days": 44,
+    "zero_return_fraction": 0.009074035883687359
+   },
+   "VWO": {
+    "flagged": false,
+    "longest_flat_run": 1,
+    "n_days": 4849,
+    "note": "",
+    "zero_return_days": 33,
+    "zero_return_fraction": 0.006805526912765519
+   }
+  }
+ }
 }

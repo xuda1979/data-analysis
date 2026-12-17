@@ -142,6 +142,54 @@ def test_stat_evidence_artifact_matches_registry_and_gate4_verdict():
 
 # ---------------- §7: selection-adjustment limitations disclosed -------------
 
+def test_stale_price_report_flags_long_flat_runs_and_pins_bil_note():
+    """§7 line 505: 'Mark smooth or stale prices as a valuation concern.'
+    The diagnostic must count zero-return days and flag a symbol whose longest
+    flat run reaches the threshold, while carrying the caller's annotation so a
+    cash proxy (BIL) is disclosed as expected rather than a silent pass."""
+    class _P:
+        pass
+    p = _P()
+    # AAA: mostly moving with one long flat stretch of 4 identical closes.
+    p.close = {
+        "AAA": [10.0, 10.1, 10.1, 10.1, 10.1, 10.2, 10.3],
+        "BIL": [100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0],
+    }
+    rep = se.stale_price_report(p, symbols_note={"BIL": "cash proxy"})
+    aaa = rep["symbols"]["AAA"]
+    assert aaa["zero_return_days"] == 3          # 10.1 repeats at idx 2,3,4
+    assert aaa["longest_flat_run"] == 3
+    assert aaa["flagged"] is True
+    assert aaa["zero_return_fraction"] == 3 / 6
+    bil = rep["symbols"]["BIL"]
+    assert bil["longest_flat_run"] == 6 and bil["flagged"] is True
+    assert bil["note"] == "cash proxy"
+    assert set(rep["flagged_symbols"]) == {"AAA", "BIL"}
+
+
+def test_stale_price_report_quiet_panel_not_flagged():
+    class _P:
+        pass
+    p = _P()
+    p.close = {"X": [1.0, 2.0, 3.0, 4.0, 5.0]}
+    rep = se.stale_price_report(p)
+    assert rep["symbols"]["X"]["zero_return_days"] == 0
+    assert rep["symbols"]["X"]["flagged"] is False
+    assert rep["flagged_symbols"] == []
+
+
+def test_stat_evidence_artifact_carries_stale_report():
+    """Lock that the tracked artifact actually records the valuation concern, so
+    a regen that dropped it (or a silent panel change) is caught."""
+    import json
+    art = json.loads((ROOT / "research/baselines/STAT_EVIDENCE.json").read_text())
+    assert "stale_price_report" in art, "artifact lost the §7 stale-price diagnostic"
+    rep = art["stale_price_report"]
+    # BIL is the expected cash proxy: flagged by flat closes but annotated.
+    assert "BIL" in rep["symbols"]
+    assert rep["symbols"]["BIL"]["note"], "BIL cash-proxy note was dropped"
+
+
 def test_selection_limitation_disclosure_is_pinned():
     """§8 item 4 / §7: 'Report selection-adjustment limitations even if
     ordinary confidence intervals look positive.' The record must keep saying

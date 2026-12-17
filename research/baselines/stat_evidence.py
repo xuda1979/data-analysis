@@ -265,6 +265,61 @@ def paired_block_bootstrap_sharpe_diff(port, bench, mean_block: int = 21,
     }
 
 
+# --------------------------------------------------------------------------- #
+# Valuation concern: smooth / stale prices (plan §7 line 505)
+# --------------------------------------------------------------------------- #
+def stale_price_report(panel, symbols=None, symbols_note: dict | None = None,
+                       run_threshold: int = 3) -> dict:
+    """Mark smooth or stale prices as a valuation concern (plan §7: 'Daily NAV
+    includes non-trade days and accrued cash, not only winning trades ... Mark
+    smooth or stale prices as a valuation concern').
+
+    A close equal to the prior close is a zero-return day. For a liquid equity
+    or bond ETF that is a rare stale print; a run of them inflates risk-adjusted
+    metrics by understating volatility (a smoothed series). A cash-proxy ETF such
+    as BIL carries its return as distributions, so a long run of flat closes is
+    expected and NOT a data defect — it is disclosed, not excused silently.
+
+    For each symbol this returns:
+      - zero_return_days / n_days / zero_return_fraction
+      - longest_flat_run  (max consecutive identical closes)
+      - flagged           (longest_flat_run >= run_threshold)
+    plus a per-symbol `note` for the caller to annotate expected case (BIL).
+
+    This is a *diagnostic*: it changes no gate, metric or NAV. It exists so the
+    valuation concern the plan requires marking is recorded with the returns."""
+    syms = list(symbols) if symbols is not None else list(panel.close.keys())
+    notes = symbols_note or {}
+    out = {"run_threshold": run_threshold, "symbols": {}}
+    flagged = []
+    for s in syms:
+        c = panel.close[s]
+        n = len(c)
+        zero = 0
+        best = run = 0
+        for i in range(1, n):
+            if c[i] == c[i - 1]:
+                zero += 1
+                run += 1
+                best = max(best, run)
+            else:
+                run = 0
+        frac = zero / (n - 1) if n > 1 else 0.0
+        is_flagged = best >= run_threshold
+        out["symbols"][s] = {
+            "zero_return_days": zero,
+            "n_days": n - 1,
+            "zero_return_fraction": frac,
+            "longest_flat_run": best,
+            "flagged": is_flagged,
+            "note": notes.get(s, ""),
+        }
+        if is_flagged:
+            flagged.append(s)
+    out["flagged_symbols"] = flagged
+    return out
+
+
 def block_bootstrap_sharpe_ci(returns, mean_block: int = 21, n_boot: int = 2000,
                               alpha: float = 0.05, seed: int = 20261104) -> dict:
     """Politis-Romano stationary bootstrap CI for the annualized Sharpe.

@@ -130,6 +130,21 @@ def main() -> int:
           f"[{paired['ci_low']:+.3f}, {paired['ci_high']:+.3f}]; "
           f"excludes 0: {paired['excludes_zero']}")
 
+    # Plan §7 line 505: mark smooth/stale prices as a valuation concern. BIL is
+    # a T-bill proxy whose return is distributions, not price — its long flat
+    # runs are annotated as expected, not a defect; equity/bond ETFs are not.
+    stale = se.stale_price_report(
+        panel,
+        symbols_note={"BIL": "cash proxy: return accrues as distributions, flat "
+                             "close is expected (not a stale-data defect)"},
+    )
+    print()
+    print("Valuation concern — smooth/stale prices (plan §7 line 505)")
+    for sym, r in stale["symbols"].items():
+        tag = " FLAGGED" if r["flagged"] else ""
+        print(f"  {sym}: {r['zero_return_fraction']*100:5.2f}% flat closes, "
+              f"longest run {r['longest_flat_run']}{tag}")
+
     out = {
         "end": END, "n_obs": T, "n_configs": int(R.shape[1]),
         "raw_trials": RAW_TRIALS,
@@ -142,6 +157,7 @@ def main() -> int:
         "bootstrap_ci_by_block": {str(k): v for k, v in ci_by_block.items()},
         "effective_sample_size": ess,
         "paired_diff_vs_B4": paired,
+        "stale_price_report": stale,
     }
     Path(ROOT / "research/baselines/STAT_EVIDENCE.json").write_text(
         json.dumps(out, indent=1, sort_keys=True))
