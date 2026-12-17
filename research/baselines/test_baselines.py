@@ -1182,3 +1182,57 @@ def test_inner_window_selection_table_reproduces():
     # the selection rationale still holds: highest inner mean CAGR is B1
     best = max(got, key=lambda k: got[k][0])
     assert best == "B1", f"strongest-inner-CAGR control drifted to {best}"
+
+
+# ---------------- §7 R17: historical prediction/execution stays model-free ----
+
+# Plan §7 (lines 520-525): pretrained LLMs can contain historical outcomes even
+# when prompts are date-filtered; historical prediction/execution must remain
+# INDEPENDENT of those models. This lock enforces the invariant by construction:
+# no non-test module on the decision path may import an LLM/ML framework. A
+# future attempt to inject a model into forecasting/execution fails this test,
+# forcing the leakage audit the plan requires before any such claim.
+_FORBIDDEN_IMPORTS = (
+    "openai", "anthropic", "transformers", "torch", "tensorflow", "keras",
+    "sklearn", "xgboost", "lightgbm", "catboost", "sentence_transformers",
+    "langchain", "llama_index", "google.generativeai", "vertexai", "cohere",
+)
+
+
+def test_decision_path_has_no_llm_or_ml_dependency():
+    """R17: the historical prediction/execution path (panel, folds, metrics,
+    report, runner, stat_evidence, selector_null, controllers) imports no
+    LLM/ML framework. Guards the leakage invariant the plan mandates."""
+    from pathlib import Path
+    ROOT = Path(__file__).resolve().parents[1]  # research/
+    decision_modules = [
+        "baselines/panel.py", "baselines/folds.py", "baselines/metrics.py",
+        "baselines/report.py", "baselines/runner.py",
+        "baselines/stat_evidence.py", "baselines/selector_null.py",
+        "baselines/frontier.py", "baselines/stress_grid.py",
+    ]
+    ctrl_dir = ROOT / "controllers"
+    for p in sorted(ctrl_dir.glob("*.py")):
+        if p.name.startswith("test_") or p.name == "conftest.py":
+            continue
+        decision_modules.append(str(p.relative_to(ROOT)))
+
+    offenders = []
+    for rel in decision_modules:
+        path = ROOT / rel
+        if not path.exists():
+            continue
+        src = path.read_text()
+        for line in src.splitlines():
+            s = line.strip()
+            if not (s.startswith("import ") or s.startswith("from ")):
+                continue
+            for bad in _FORBIDDEN_IMPORTS:
+                if f" {bad}" in f" {s}" and (s.startswith(f"import {bad}")
+                                             or s.startswith(f"from {bad}")
+                                             or f"import {bad}" in s):
+                    offenders.append(f"{rel}: {s}")
+    assert not offenders, (
+        "R17 violation — decision path must stay independent of pretrained/"
+        "ML models (plan §7); a leakage audit is required before importing:\n"
+        + "\n".join(offenders))
