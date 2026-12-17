@@ -75,6 +75,14 @@ def test_fold_calendar_matches_plan_seven_design():
     assert 36 <= months_between(anchor.isoformat(), f0.inner[0]) <= 37, \
         f"fold 0 train is {months_between(anchor.isoformat(), f0.inner[0])}m, want ~36"
 
+    # §7.4: exactly 16 folds — 15 complete + the single panel-edge-truncated
+    # final fold. Pinning the count catches a calendar drift that silently
+    # dropped, duplicated or re-truncated a fold (the spans/roll checks alone
+    # would still pass on a 15- or 17-fold calendar).
+    assert len(folds) == 16, f"expected 16 folds, got {len(folds)}"
+    assert sum(1 for f in folds if not f.partial) == 15, "expected 15 complete folds"
+    assert sum(1 for f in folds if f.partial) == 1, "expected exactly one partial fold"
+
     prev_outer_end = None
     for f in folds:
         # contiguous train -> inner -> outer. inner windows are stored as
