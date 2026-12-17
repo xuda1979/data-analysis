@@ -93,6 +93,26 @@ def test_gate_thresholds_match_frozen_protocol():
     assert GATES["maxdd_max"] == 0.15
 
 
+def test_config_count_within_trial_budget():
+    """§7 "Model selection": reserve a maximum of 24 development
+    configurations for the first study (excluding mechanical stress replays).
+    The frontier replays the full registered set; if a change pushes it past
+    the budget, the extra configs must be logged as a new registered family
+    (or retired), not silently scored. Ties the live count to the protocol's
+    trial_budget.max_development_configs, and pins that budget at 24."""
+    import json
+    proto = json.loads(
+        (ROOT / "research/protocols/unlevered_v1.json").read_text())
+    budget = proto["trial_budget"]["max_development_configs"]
+    assert budget == 24, f"protocol trial budget drifted to {budget}"
+    n = len(configs())
+    assert n <= budget, \
+        f"frontier replays {n} configs > trial budget {budget} (§7)"
+    # the study actually used its full budget (20 configs + 4 B0 refs/aliases
+    # accounting is not part of this count); guard against a silent shrink too
+    assert n == 20, f"frontier config count moved off 20 -> {n} (redisclose)"
+
+
 def test_b0_references_reconcile():
     """B0 bookkeeping references must match the published CAGRs
     (P3_BASELINES.md §B0). These are context indices, not gate candidates,
