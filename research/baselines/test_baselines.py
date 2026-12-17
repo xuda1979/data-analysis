@@ -1057,6 +1057,20 @@ def test_used_price_source_is_recorded_and_keyless():
     assert "Integrity gate for promotion still requires an independent entitled source" in qual, \
         "P1 integrity-gate limitation disclosure was dropped"
 
+    # 5) §10 stop conditions: 'if free historical data is inadequate, say exactly
+    #    which fields/dates are missing and collect prospectively'. The four
+    #    named limitations must stay enumerated — dropping one would hide a real
+    #    gap behind a qualified-looking panel. Pin each missing-field/date fact
+    #    plus the prospective-collection mandate for the PIT-vintage gap.
+    for must in (
+        "**Inception truncation**",          # missing dates: pre-2000 history
+        "**No point-in-time vintage**",      # missing field: historical vintage
+        "**BIL launch 2007-05-30**",         # missing date: reserve pre-2007
+        "**Single-provider risk**",          # missing field: independent source
+        "must re-fetch at",                  # §10.1 collect prospectively
+    ):
+        assert must in qual, f"P1 §10.1 adequacy disclosure dropped {must!r}"
+
 
 # ---------------- §8 admission item 4: account constraints ----------------
 
