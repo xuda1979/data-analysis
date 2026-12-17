@@ -38,7 +38,8 @@ No live orders. At least six months of mechanical evidence is the minimum
 before any confirmation claim (plan §9 P6); no short-run Sharpe certainty
 is claimed at any horizon. Rows for sessions before T0 = 2026-11-04 are
 development-history seed anchors; confirmation analysis uses post-T0
-sessions only.
+sessions only and is only claim-eligible after CONFIRMATION_MIN_DAYS of
+mechanical evidence. `confirmation_window(rows)` enforces both rules.
 
 Usage: .venv/bin/python research/paper/run_daily.py [--offline]
 """
@@ -66,6 +67,9 @@ ET = ZoneInfo("America/New_York")
 CLOSE_ET = time(16, 0)          # US regular-session close
 RF_STALE_DAYS = 7               # DGS3MO staleness warning threshold
 T0 = "2026-11-04"               # data-exposure registry T0
+# Plan §9 P6 / data-exposure registry: six calendar months of mechanical
+# post-T0 evidence before any confirmation claim.
+CONFIRMATION_MIN_DAYS = 183
 
 FROZEN = {
     "B1": lambda: RunConfig(strategy="B1", reserve="BIL"),
@@ -246,6 +250,34 @@ def _existing_sessions() -> dict:
         row = json.loads(line)
         out[(row["path"], row["session"])] = row["session_input_hash"]
     return out
+
+
+def confirmation_window(rows: list) -> dict:
+    """Confirmation analysis over post-T0 sessions only (plan §9 P6 +
+    data-exposure registry §3). Rows before T0 = `_T0` are development-history
+    seed anchors and are EXCLUDED here; this is the only place the post-T0
+    separation is enforced, so confirmation claims must route through it.
+
+    A confirmation claim additionally requires six calendar months of
+    mechanical evidence: `eligible` is True only once the last post-T0
+    session is at least CONFIRMATION_MIN_DAYS after T0. Below that the
+    window is reported for accrual monitoring but is not claim-eligible.
+    """
+    t0 = date.fromisoformat(T0)
+    post = [r for r in rows if r["session"] > T0]
+    sessions = sorted({r["session"] for r in post})
+    span_days = 0
+    if sessions:
+        span_days = (date.fromisoformat(sessions[-1]) - t0).days
+    return {
+        "t0": T0,
+        "sessions": len(sessions),
+        "first": sessions[0] if sessions else None,
+        "last": sessions[-1] if sessions else None,
+        "span_days": span_days,
+        "eligibility_days": CONFIRMATION_MIN_DAYS,
+        "eligible": bool(sessions) and span_days >= CONFIRMATION_MIN_DAYS,
+    }
 
 
 def _score_window(sessions: list, existing: dict, last: str) -> list:

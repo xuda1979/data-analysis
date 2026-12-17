@@ -312,6 +312,45 @@ def test_existing_sessions_reads_both_key_styles():
         Path(name).unlink()
 
 
+# ---------------- confirmation window (post-T0 separation) ---------------------
+
+def test_confirmation_window_excludes_pre_t0_rows():
+    """Data-exposure registry §3: confirmation analysis uses post-T0
+    sessions only. Pre-T0 rows are development-history anchors and must
+    never enter the confirmation window."""
+    rows = [{"path": "B1", "session": "2026-10-30"},
+            {"path": "B1", "session": "2026-11-03"},   # pre-T0
+            {"path": "B1", "session": "2026-11-04"},   # T0 itself: excluded
+            {"path": "B1", "session": "2026-11-05"},
+            {"path": "B4", "session": "2026-11-05"},
+            {"path": "B4", "session": "2026-12-15"}]
+    w = rd.confirmation_window(rows)
+    assert w["t0"] == "2026-11-04"
+    assert w["first"] == "2026-11-05"    # strictly after T0
+    assert w["last"] == "2026-12-15"
+    assert w["sessions"] == 2            # 2026-11-05, 2026-12-15
+    assert w["eligible"] is False        # 41 days < 183
+
+
+def test_confirmation_window_eligibility_needs_six_months():
+    """Plan §9 P6: six calendar months of mechanical post-T0 evidence is the
+    minimum before any confirmation claim. Exactly 183 days is eligible;
+    182 is not."""
+    def rows_through(last):
+        return [{"path": "B1", "session": "2026-11-05"},
+                {"path": "B1", "session": last}]
+    assert rd.confirmation_window(rows_through("2027-05-05"))["eligible"] is False  # 182d
+    assert rd.confirmation_window(rows_through("2027-05-06"))["eligible"] is True   # 183d
+    assert rd.confirmation_window(rows_through("2027-05-06"))["span_days"] == 183
+
+
+def test_confirmation_window_empty_when_no_post_t0():
+    w = rd.confirmation_window([{"path": "B1", "session": "2026-11-03"}])
+    assert w["sessions"] == 0
+    assert w["first"] is None and w["last"] is None
+    assert w["eligible"] is False
+
+
 # ---------------- §10 operational readiness: reconciliation --------------------
 
 def _run_path(panel, name):

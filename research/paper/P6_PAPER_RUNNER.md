@@ -7,7 +7,7 @@ without claiming short-run Sharpe certainty."
 
 **Scope:** `research/paper/run_daily.py` (harness),
 `research/paper/scorecard.jsonl` (append-only evidence),
-`research/paper/test_run_daily.py` (11 tests). No live orders — the
+`research/paper/test_run_daily.py` (27 tests). No live orders — the
 scorecard records mechanically replayed marks of frozen reference paths.
 
 ## Frozen paths (P5 verdict)
@@ -61,7 +61,10 @@ match the published P3/P5 records (B1 $321,285.51 vs record $321,286;
 B4 $285,329.91 vs record $285,330) — same replay, same marks, confirming
 the harness reproduces the development-history paths it extends.
 Sessions before T0 = 2026-11-04 are development-history anchors;
-**confirmation analysis uses post-T0 sessions only.**
+**confirmation analysis uses post-T0 sessions only**, and is only
+claim-eligible once six calendar months of post-T0 evidence exist — both
+rules are enforced in code by `run_daily.confirmation_window` (pre-T0 rows
+excluded; `eligible` gated on ≥183 days after T0).
 
 ## Disclosed limitations
 
@@ -87,7 +90,7 @@ Sessions before T0 = 2026-11-04 are development-history anchors;
 
 ## Test coverage
 
-`research/paper/test_run_daily.py` (19): content hash stable across
+`research/paper/test_run_daily.py` (27): content hash stable across
 fetch metadata; sensitive to bar/dividend/split revisions; record blob
 excludes bookkeeping fields; per-session hash invariant to future
 appends; sensitive to past revisions; ET guard basic/none/DST-boundary
@@ -97,7 +100,8 @@ scorecard key reads per-session hash; §10 reconciliation: reference
 paths pass, field-coverage roundtrip, tampered NAV / positions /
 missing-fill-cost detection, rf-staleness note threshold, in-process
 restart replay invariance, duplicate-order guard through the runner
-ledger. Full suite: 182 passed (174 prior + 8).
+ledger; confirmation window excludes pre-T0 rows, requires ≥183 post-T0
+days for eligibility, and is empty without post-T0 sessions.
 
 ## Operations log (appended notes, never rewrites)
 
