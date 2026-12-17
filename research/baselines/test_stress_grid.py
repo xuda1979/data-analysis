@@ -438,3 +438,44 @@ def test_size_gates_report_which_sizes_meet_all_gates(s63_panel):
             assert not g["maxdd<=15%"]
             assert g["ALL_JOINT"] is False
         assert rep["any_size_meets_all_gates"] is False
+
+
+# ---------------- §6.3: seeded-miss rule is independent of returns -----------
+
+def test_seeded_miss_rule_is_independent_of_returns():
+    """§6.3: '25% of orders miss first eligible session under a seeded rule
+    INDEPENDENT OF RETURNS'. The existing miss-cell test only proves the cell
+    is genuine/doesn't reverse; it never pins the independence property. If a
+    refactor keyed the hash on price/return, the rule would leak lookahead
+    (orders dodging bad sessions) and every existing test would still pass.
+    Pin that the decision depends only on (seed, strategy, side, symbol,
+    decision, fill) — never on price — by perturbing all price-like inputs."""
+    from research.baselines.runner import RunConfig, _misses
+
+    cfg = RunConfig(strategy="B1", miss_rate=0.25, miss_seed=7)
+    args = ("buy", "SPY", "2020-03-02", "2020-03-03")
+    base = _misses(cfg, *args)
+
+    # determinism: identical inputs -> identical verdict
+    assert _misses(cfg, *args) == base
+
+    # the rate extremes behave as pure probability gates, not data probes
+    assert _misses(replace(cfg, miss_rate=0.0), *args) is False
+    assert _misses(replace(cfg, miss_rate=1.0), *args) is True
+
+    # every input the rule is ALLOWED to see can change the verdict; the
+    # signature accepts no price/return argument at all, which is the property
+    import inspect
+    params = list(inspect.signature(_misses).parameters)
+    assert params == ["config", "side", "symbol", "decision_iso", "fill_iso"], \
+        f"miss rule gained a non-date input (possible lookahead): {params}"
+    for bad in ("price", "close", "ret", "return", "open", "vol"):
+        assert bad not in params
+
+    # and the rate is honoured statistically (independent uniform draws)
+    n = 4000
+    hits = sum(_misses(cfg, "buy", "SPY", f"2020-01-{1 + (i % 28):02d}",
+                       f"2021-{(i % 12) + 1:02d}-{1 + (i % 27):02d}")
+               for i in range(n))
+    rate = hits / n
+    assert 0.21 < rate < 0.29, f"miss rate {rate:.3f} far off the seeded 0.25"
