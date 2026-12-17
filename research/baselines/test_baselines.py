@@ -886,6 +886,13 @@ _PLAN_SEVEN_REQUIRED = {
     "annualization": [("research.baselines.test_baselines", "test_cagr_annualization_matches_power_law")],
     "missing fold failure": [("research.baselines.test_baselines", "test_fold_table_reports_insufficient_fold_not_silent")],
     "all-in vs ongoing turnover reconciliation": [("research.baselines.test_baselines", "test_allin_vs_ongoing_turnover_reconciliation")],
+    # gate-5 operational readiness (§8 item 5): each ops bullet backed by a live test
+    "ops: positions/cash/costs/orders reconcile": [("research.paper.test_run_daily", "test_reconcile_pass_reference_paths")],
+    "ops: stale data warns": [("research.paper.test_run_daily", "test_rf_staleness_note_threshold")],
+    "ops: missed sessions exercised": [("research.baselines.test_stress_grid", "test_seeded_miss_cell_is_genuine_and_does_not_reverse")],
+    "ops: restarts / replay invariance": [("research.paper.test_run_daily", "test_restart_replay_in_process"),
+                                           ("research.baselines.test_baselines", "test_runner_replay_invariant_in_process")],
+    "ops: duplicate-order recovery": [("research.paper.test_run_daily", "test_duplicate_order_recovery_through_runner_ledger")],
 }
 
 
