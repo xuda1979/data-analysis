@@ -138,3 +138,30 @@ def test_stat_evidence_artifact_matches_registry_and_gate4_verdict():
     # Both bootstrap intervals were produced; they are development diagnostics.
     assert {b["mean_block"] for b in art["bootstrap_ci_by_block"].values()} \
         == {21, 63, 126}
+
+
+# ---------------- §7: selection-adjustment limitations disclosed -------------
+
+def test_selection_limitation_disclosure_is_pinned():
+    """§8 item 4 / §7: 'Report selection-adjustment limitations even if
+    ordinary confidence intervals look positive.' The record must keep saying
+    the diagnostics are development, not confirmation, evidence; the DSR must
+    use the RAW trial count (24) with an effective-trial sensitivity band; and
+    the gate-4 incremental claim must stay inconclusive. A silent regen that
+    dropped any of these would let a selection-biased number read as proven."""
+    import json
+    art = json.loads((ROOT / "research/baselines/STAT_EVIDENCE.json").read_text())
+    # raw trial count is the actual registry count, with an effective band
+    assert art["dsr_raw"]["n_trials"] == 24
+    assert set(art["dsr_effective"].keys()) == {"5", "10", "20", "24"}
+    # gate-4 incremental claim stays honest-negative
+    assert art["paired_diff_vs_B4"]["excludes_zero"] is False
+
+    md = (ROOT / "research/baselines/STAT_EVIDENCE.md").read_text()
+    flat = " ".join(md.split())   # normalize markdown line wraps
+    assert "development diagnostic" in flat, \
+        "record stopped labelling the figures a development diagnostic"
+    assert "Not confirmation evidence" in flat, \
+        "record dropped the 'not confirmation evidence' disclaimer"
+    assert "selection bias" in flat, \
+        "record dropped the selection-bias framing of the negative verdict"
