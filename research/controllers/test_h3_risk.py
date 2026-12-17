@@ -347,3 +347,27 @@ def test_h3_decision_log_carries_plan5_core_fields():
                "no-data (warmup)"}
     for e in trades:
         assert e["constraint"] in allowed, f"unknown H3 constraint {e['constraint']!r}"
+
+
+# ---------------- §5: H3 frozen thresholds match the protocol ----------------
+
+def test_h3_frozen_thresholds_match_protocol_hypothesis():
+    """§5 / protocol hypotheses.H3_slow_risk_budgets_asymmetric pre-registers
+    '10% annual volatility budget ... 8% caution / 12% reduction drawdown
+    thresholds with 20-session recovery rule'. The controller carries these as
+    frozen constants; pin BOTH the numeric constants and that the protocol text
+    still states them, so a threshold cannot be quietly retuned after seeing
+    results (a §10 anti-relaxation concern) while the prose stays authoritative."""
+    import json
+    from pathlib import Path
+    assert h3_risk.VOL_TARGET == 0.10
+    assert h3_risk.DD_CAUTION == 0.08
+    assert h3_risk.DD_REDUCE == 0.12
+    assert h3_risk.RECOVERY_SESSIONS == 20
+
+    root = Path(__file__).resolve().parents[2]
+    proto = json.loads((root / "research/protocols/unlevered_v1.json").read_text())
+    desc = proto["hypotheses"]["H3_slow_risk_budgets_asymmetric"]["description"]
+    assert "10% annual volatility budget" in desc
+    assert "8% caution / 12% reduction drawdown thresholds" in desc
+    assert "20-session recovery rule" in desc
