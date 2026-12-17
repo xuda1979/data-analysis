@@ -870,3 +870,46 @@ def test_used_price_source_is_recorded_and_keyless():
         "P1 qualification no longer records the keyless v8 chart endpoint"
     assert "Integrity gate for promotion still requires an independent entitled source" in qual, \
         "P1 integrity-gate limitation disclosure was dropped"
+
+
+# ---------------- §8 admission item 4: account constraints ----------------
+
+def test_account_constraints_no_borrow_margin_fractional_fx():
+    """Plan §8 admission item 4 / §6: do not assume borrow, margin, fractional
+    shares or FX is available. Pin the four structural assumptions so a future
+    change that quietly relies on any of them is caught:
+      * long-only: no shorting, shares clamp >= 0;
+      * no margin: buys resize to affordable cash, never overdraw (cash >= 0);
+      * whole shares: ledger rounds affordability down to integer shares;
+      * no FX: the traded universe is US-listed USD ETFs only.
+    """
+    from research.execution.ledger import Ledger, Order
+    from research.baselines import strategies as strat
+
+    # whole-share schedule is the default (no fractional shares assumed)
+    led = Ledger(initial_cash=100_000.0)
+    assert led.whole_shares is True, "ledger must not assume fractional shares"
+
+    # no FX / no leveraged or inverse products: the universe is a fixed set of
+    # US-listed single-country/sector USD ETFs (equities, bonds, gold, T-bills)
+    universe = set(strat.EQUITY) | set(strat.BONDS) | {strat.GOLD, strat.RESERVE}
+    assert universe == {"SPY", "VEA", "VWO", "IEF", "TLT", "TIP", "GLD", "BIL"}
+    forbidden = {"TQQQ", "SQQQ", "SSO", "UPRO", "SPXU", "UGLD", "TMF", "TMV"}
+    assert not (universe & forbidden), "leveraged/inverse ETF entered the universe"
+
+    # long-only, cash-funded: a buy that exceeds cash resizes/rejects, cash
+    # never goes negative; a sell never creates a short (shares clamp to held)
+    led2 = Ledger(initial_cash=10_000.0)
+    led2.execute(Order("SPY", "buy", 1000, 100.0, date(2026, 1, 6), "t",
+                       date(2026, 1, 5)),
+                 fill_price=100.0, adv_dollars=1e12, daily_vol=0.01,
+                 half_spread=0.0, extra_slippage=0.0)
+    assert led2.settled_cash >= 0.0, "buy overdraw produced negative cash (margin)"
+    held = led2.positions["SPY"].shares
+    assert held == int(held), "position is not a whole number of shares"
+    led2.execute(Order("SPY", "sell", held + 500, 100.0, date(2026, 1, 7), "t",
+                       date(2026, 1, 6)),
+                 fill_price=100.0, adv_dollars=1e12, daily_vol=0.01,
+                 half_spread=0.0, extra_slippage=0.0)
+    assert led2.positions["SPY"].shares >= 0.0, "sell created a short position"
+    led2.assert_invariants({"SPY": 100.0})
