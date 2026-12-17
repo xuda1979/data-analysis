@@ -717,3 +717,34 @@ def test_ledger_replay_is_bit_identical_and_restart_reproduces():
     assert ief_fill.shares_filled == fb[1].shares_filled
     assert ief_fill.commission_usd == fb[1].commission_usd
     assert d.positions["IEF"].shares == b.positions["IEF"].shares
+
+
+# ---------------- §6.2: commission schedules match the protocol cost_model ---
+
+def test_commission_schedules_match_protocol_cost_model():
+    """§6.2 / protocol cost_model.commission_reference freezes the IBKR Pro
+    US whole-share schedule: Fixed 0.005/share min 1.00; Tiered 0.0035/share
+    min 0.35; cap 1% of trade value. The ledger hardcodes these in commission().
+    Pin both surfaces to each other so a rate edit in the code (a silent cost
+    reduction that would flatter every net-CAGR) is caught, and the protocol
+    text still states the same numbers."""
+    import json
+    from research.execution.ledger import commission
+
+    # Fixed: rate 0.005, floor 1.00, cap 1%
+    assert commission(1000, 10.0) == pytest.approx(max(0.005 * 1000, 1.00))
+    assert commission(100, 10.0) == pytest.approx(1.00)          # floor binds
+    assert commission(5, 100.0) == pytest.approx(1.00)           # $1 floor
+    # cap binds on a tiny notional with many shares
+    assert commission(1000, 0.5) == pytest.approx(0.01 * 500.0)  # 1% of $500
+    # Tiered: rate 0.0035, floor 0.35
+    assert commission(1000, 10.0, "ibkr_pro_tiered") == pytest.approx(3.50)
+    assert commission(10, 10.0, "ibkr_pro_tiered") == pytest.approx(0.35)
+
+    proto = json.loads(
+        (Path(__file__).resolve().parents[2]
+         / "research/protocols/unlevered_v1.json").read_text())
+    ref = proto["cost_model"]["commission_reference"]
+    for must in ("0.005/share", "min USD 1.00", "0.0035/share",
+                 "min USD 0.35", "cap 1%"):
+        assert must in ref, f"protocol cost_model dropped {must!r}"
