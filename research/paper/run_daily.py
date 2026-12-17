@@ -80,8 +80,22 @@ def _record_blob(record: dict) -> str:
     """Canonical string for one snapshot record: market content only
     (record_id + data). Fetch metadata (fetched_at, response_sha256,
     available_at, ...) is excluded so a re-fetch of identical data hashes
-    identically."""
-    return json.dumps([record["record_id"], record["data"]], sort_keys=True) + "\n"
+    identically.
+
+    `adjclose` is excluded from bar blobs. It is a DERIVED transform
+    (dividend-back-adjusted close) that the panel loader never reads — marks
+    use split-adjusted `close`, and dividend cash comes from the separate
+    dividends table. Crucially, Yahoo re-back-adjusts `adjclose` on EVERY
+    historical bar each time a new dividend is appended (BIL/IEF/TIP/TLT add
+    one monthly), so hashing it re-keyed the entire scored history on every
+    dividend event with identical NAV — spurious "correction" rows that
+    polluted the P6 confirmation evidence. Hashing only the analytic inputs
+    keeps past sessions stable while still catching a genuine `close`/`open`/
+    `volume` revision (and dividend/split records key on their own ex-date)."""
+    data = record.get("data", {})
+    if "adjclose" in data:
+        data = {k: v for k, v in data.items() if k != "adjclose"}
+    return json.dumps([record["record_id"], data], sort_keys=True) + "\n"
 
 
 def _sorted_records(snap: dict) -> list:

@@ -75,6 +75,28 @@ def test_record_blob_excludes_non_data_fields():
     assert rd._record_blob(r1) == rd._record_blob(r2)
 
 
+def test_record_blob_ignores_adjclose_backadjustment():
+    """2026-12-17 incident: Yahoo re-back-adjusts `adjclose` on EVERY historical
+    bar each time a new dividend is appended (BIL/IEF/TIP/TLT monthly), so the
+    old full-data blob re-keyed a scored past session on every dividend event
+    with an UNCHANGED NAV — spurious correction rows. The per-session skip key
+    must ignore `adjclose` (a derived transform the panel loader never reads)
+    while still catching a genuine close/open/volume revision."""
+    base = {"record_id": "2026-10-30",
+            "data": {"open": 90.0, "close": 91.0, "volume": 1e6,
+                     "adjclose": 89.5}}
+    # new dividend -> Yahoo back-adjusts adjclose on this old bar: SAME skip key
+    readjusted = {"record_id": "2026-10-30",
+                  "data": {"open": 90.0, "close": 91.0, "volume": 1e6,
+                           "adjclose": 88.1}}
+    assert rd._record_blob(base) == rd._record_blob(readjusted)
+    # a genuine analytic revision (close moved) MUST change the key
+    revised = {"record_id": "2026-10-30",
+               "data": {"open": 90.0, "close": 92.0, "volume": 1e6,
+                        "adjclose": 89.5}}
+    assert rd._record_blob(base) != rd._record_blob(revised)
+
+
 # ---------------- per-session input hashing (causality) -------------------------
 
 def test_session_input_hash_invariant_to_future_data(tmp_path, monkeypatch):
