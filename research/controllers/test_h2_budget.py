@@ -208,3 +208,23 @@ def test_h2_decision_log_carries_plan5_core_fields():
         if abs(e["target"] - e["drifted"]) > 1e-9:
             assert "benefit" in e and "cost_worst" in e, \
                 f"H2 discretionary row missing benefit/cost: {e}"
+
+
+# ---------------- §5: H2 frozen constants match the protocol ----------------
+
+def test_h2_frozen_constants_match_protocol_hypothesis():
+    """§5 / protocol hypotheses.H2_persistent_holdings_turnover_budget
+    pre-registers a 'Rolling 252-session trading budget'. Pin both the numeric
+    constants (1.0 half-turn per rolling 252 sessions) and that the protocol
+    text still states the 252-session window, so the budget cannot be quietly
+    retuned after seeing results (§10 anti-relaxation)."""
+    import json
+    from pathlib import Path
+    assert ANNUAL_BUDGET == 1.0
+    assert WINDOW == 252
+
+    root = Path(__file__).resolve().parents[2]
+    proto = json.loads((root / "research/protocols/unlevered_v1.json").read_text())
+    desc = proto["hypotheses"]["H2_persistent_holdings_turnover_budget"]["description"]
+    assert "252-session" in desc, "protocol H2 dropped the 252-session window"
+    assert "trading budget" in desc
