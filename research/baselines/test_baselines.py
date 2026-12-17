@@ -1301,3 +1301,32 @@ def test_decision_path_has_no_llm_or_ml_dependency():
         "R17 violation — decision path must stay independent of pretrained/"
         "ML models (plan §7); a leakage audit is required before importing:\n"
         + "\n".join(offenders))
+
+
+# ---------------- §3: universe honours the protocol's excluded products ------
+
+def test_universe_respects_protocol_excluded_products():
+    """§3 investment contract freezes an `excluded_products` list (margin,
+    shorts, options, futures, CFDs, leveraged/inverse ETFs, futures-based
+    commodity funds, structured notes, derivative overlays) and an `eligible`
+    list. The traded universe must contain only plain unlevered vehicles — a
+    leveraged/inverse/futures-based ticker sneaking into ALLOC would breach the
+    no-leverage contract silently. Pin both the protocol text and that the
+    universe is a known set of plain ETFs with no leverage multiplier."""
+    import json
+    from pathlib import Path
+    proto = json.loads(
+        (Path(__file__).resolve().parents[2]
+         / "research/protocols/unlevered_v1.json").read_text())
+    excl = proto["investment_contract"]["excluded_products"]
+    # the anti-leverage exclusions must still be enumerated in the protocol
+    for must in ("margin borrowing", "shorts", "options", "futures",
+                 "leveraged ETFs", "inverse ETFs"):
+        assert must in excl, f"protocol stopped excluding {must!r}"
+
+    universe = set(strat.EQUITY) | set(strat.BONDS) | {strat.GOLD, strat.RESERVE}
+    # every traded ticker is a plain unlevered fund (no Nx-leverage / inverse /
+    # futures-based family). A fixed allowlist makes an accidental swap loud.
+    plain = {"SPY", "VEA", "VWO", "IEF", "TLT", "TIP", "GLD", "BIL"}
+    assert universe == plain, \
+        f"traded universe drifted off the plain-ETF set: {universe ^ plain}"
