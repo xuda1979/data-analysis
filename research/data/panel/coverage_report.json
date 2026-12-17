@@ -1,90 +1,90 @@
 {
- "fetched_at": "2026-12-16T05:37:48.429197+00:00",
+ "fetched_at": "2026-12-17T02:15:15.031587+00:00",
  "symbols": {
   "SPY": {
    "status": "OK",
-   "bars": 6779,
+   "bars": 6780,
    "dividends": 108,
    "splits": 0,
    "first": "2000-01-03",
-   "last": "2026-12-15",
+   "last": "2026-12-16",
    "gaps_over_10d": 0,
    "largest_gaps": [],
    "null_closes": 1
   },
   "VEA": {
    "status": "OK",
-   "bars": 4879,
+   "bars": 4880,
    "dividends": 67,
    "splits": 0,
    "first": "2007-07-26",
-   "last": "2026-12-15",
+   "last": "2026-12-16",
    "gaps_over_10d": 0,
    "largest_gaps": [],
    "null_closes": 1
   },
   "VWO": {
    "status": "OK",
-   "bars": 5477,
+   "bars": 5478,
    "dividends": 63,
    "splits": 1,
    "first": "2005-03-10",
-   "last": "2026-12-15",
+   "last": "2026-12-16",
    "gaps_over_10d": 0,
    "largest_gaps": [],
    "null_closes": 1
   },
   "IEF": {
    "status": "OK",
-   "bars": 6135,
+   "bars": 6136,
    "dividends": 293,
    "splits": 0,
    "first": "2002-07-30",
-   "last": "2026-12-15",
+   "last": "2026-12-16",
    "gaps_over_10d": 0,
    "largest_gaps": [],
    "null_closes": 1
   },
   "TLT": {
    "status": "OK",
-   "bars": 6135,
+   "bars": 6136,
    "dividends": 291,
    "splits": 0,
    "first": "2002-07-30",
-   "last": "2026-12-15",
+   "last": "2026-12-16",
    "gaps_over_10d": 0,
    "largest_gaps": [],
    "null_closes": 1
   },
   "TIP": {
    "status": "OK",
-   "bars": 5793,
+   "bars": 5794,
    "dividends": 204,
    "splits": 0,
    "first": "2003-12-05",
-   "last": "2026-12-15",
+   "last": "2026-12-16",
    "gaps_over_10d": 0,
    "largest_gaps": [],
    "null_closes": 1
   },
   "GLD": {
    "status": "OK",
-   "bars": 5553,
+   "bars": 5554,
    "dividends": 0,
    "splits": 0,
    "first": "2004-11-18",
-   "last": "2026-12-15",
+   "last": "2026-12-16",
    "gaps_over_10d": 0,
    "largest_gaps": [],
    "null_closes": 1
   },
   "BIL": {
    "status": "OK",
-   "bars": 4919,
+   "bars": 4920,
    "dividends": 130,
    "splits": 1,
    "first": "2007-05-30",
-   "last": "2026-12-15",
+   "last": "2026-12-16",
    "gaps_over_10d": 0,
    "largest_gaps": [],
    "null_closes": 1
@@ -112,17 +112,17 @@
  },
  "failures": [],
  "manifest": {
-  "research/data/panel/SPY.json": "d73407913cffe6b884e6f5d932fbc71b13949f957c3d0f9e0f2d1f069b6b394d",
-  "research/data/panel/VEA.json": "a43d5466664575e263434ca5cace526e40a05c89f75a958c086af0097ef1051a",
-  "research/data/panel/VWO.json": "f3f94cbcfd9f87b5a5696ec8362ab827ec3b53bd5b91a46674f9eb162003a2e3",
-  "research/data/panel/IEF.json": "35a95187b1254acc04f67269be9f336577d847c930ec446fb7cbc2778dd6922e",
-  "research/data/panel/TLT.json": "0e09174a019ae1569a1d199aec6717c696a0a92f400e2a6eb2d38b4797b517dd",
-  "research/data/panel/TIP.json": "24d9140f20945d24934d2b279ac56b6643456bd6a783b69e09e6aea11d9e29ad",
-  "research/data/panel/GLD.json": "14b12f360b4b452627ebe31899ee67749e3a647bef42d30022fa15ca85c29abb",
-  "research/data/panel/BIL.json": "ae7ac03299fed159691588729f1f925b73e0e86c2c61cfb5250a685bc4e0a4cd"
+  "research/data/panel/SPY.json": "f32e28f958da62f4487b9fe6c88a1ba8935da25eda5d48d256b8b364b57a40ac",
+  "research/data/panel/VEA.json": "3d87cd1dfa0a3e7cbd9a9185d83267fd5ee860c65c8291084ceb2c1d6f46a271",
+  "research/data/panel/VWO.json": "c2fcc4ef6d2e63adaf19fd07ae78b17279e298468cfad6df35d4a2025343286c",
+  "research/data/panel/IEF.json": "8c9f86b786846ca63b373523c07a678128d706c78250f661ceae34e9556d54d6",
+  "research/data/panel/TLT.json": "4b132ef0324975b6ead6df08637d4caf9cec0eaa21f4b624b3f46e64809bce23",
+  "research/data/panel/TIP.json": "6939f0eed9d8aa530b32b19b6e1cee082f5d1b29cd6487ba94407d0dda817d34",
+  "research/data/panel/GLD.json": "63cecfc267319807662715ecb9f386c009ead01f805e59086abd6a6cb991948f",
+  "research/data/panel/BIL.json": "f3de63a3503859709f410fb401375a0e0bf5510bc0be914064721a6ebc384fc9"
  },
  "window": [
   "2000-01-01",
-  "2026-12-16"
+  "2026-12-17"
  ]
 }
