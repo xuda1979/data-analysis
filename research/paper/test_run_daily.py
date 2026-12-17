@@ -581,3 +581,40 @@ def test_committed_scorecard_supersession_and_no_leverage():
     for r in rows:
         assert r["gross_exposure"] <= 1.0 + 1e-9, \
             f"{r['path']} {r['session']}: gross_exposure {r['gross_exposure']} > 1.0"
+
+
+# ---------------- §9 P6: paper runner places NO live orders ----------------
+
+def test_paper_runner_has_no_live_order_path():
+    """Plan §9 P6: 'Frozen daily paper runner and append-only scorecard ...
+    no live orders.' The runner is a pure replay+scoring harness: it may read
+    the panel, replay the frozen strategies, and append a scorecard row, but it
+    must never reach a broker/order-submission API. Pin that by AST-scanning
+    run_daily.py for any broker/exchange import or order-placement call so a
+    future 'just wire it to Alpaca' change is caught before it can trade."""
+    import ast
+    from pathlib import Path as _P
+
+    src = (_P(rd.__file__)).read_text()
+    tree = ast.parse(src)
+    banned_modules = ("alpaca", "ib_insync", "ibapi", "ccxt", "broker",
+                      "binance", "robinhood", "tda", "schwab", "oandapy")
+    offenders = []
+    for node in ast.walk(tree):
+        names = []
+        if isinstance(node, ast.Import):
+            names = [a.name for a in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            names = [node.module]
+        for n in names:
+            root = n.split(".")[0]
+            if any(b in root for b in banned_modules):
+                offenders.append(f"imports {n}")
+    assert not offenders, \
+        "paper runner gained a broker/order dependency:\n" + "\n".join(offenders)
+
+    # and no obvious order-submission call sites in the source text
+    for bad in ("submit_order", "place_order", "create_order", "post_order"):
+        assert bad not in src, f"paper runner references {bad!r}"
+    # the no-live-orders contract stays stated in the module docstring
+    assert "No live orders" in src
