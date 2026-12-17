@@ -104,6 +104,30 @@ dSharpe far under +0.15. This is consistent with the gate-4 paired bootstrap
 claim is **inconclusive, not validated**. Locked by
 `test_frontier.py::test_no_config_is_promotable_over_b4`.
 
+## Matched static cash blend — explanatory diagnostic (§8 line 544-545)
+
+Plan §8 requires "a matched static cash blend at comparable realized
+volatility as an explanatory diagnostic; its hindsight risk match is not an
+investable selection rule." `frontier.py` reports it for every config against
+the B4 control path (every A-family config is "B4 + Hx"):
+
+- **w_vol** = the cash/control mix whose daily-return variance equals the
+  candidate's (the plan's literal "comparable realized volatility"),
+  `sqrt(var_c/var_s)` clipped to [0,1] (never leverages).
+- **w_dd** = the mix whose whole-path MaxDD equals the candidate's (the H3
+  pre-registration rejection test).
+- the blend's own CAGR / Sharpe / MaxDD at w_vol.
+
+Reconciliation: for A3[asymmetric] the MaxDD-matched weight is **0.530** —
+exactly the published 53.0% static / 47.0% cash (P5_H3_COMBINED.md), so the
+general diagnostic reproduces the H3 rejection test. Read across the table,
+the volatility-matched blend never recovers the candidate's Sharpe / CAGR at
+the same risk, i.e. no drawdown improvement here is explained by a static
+cash allocation alone. Locked by
+`test_frontier.py::test_matched_static_cash_blend_reconciles_h3_published_weight`
+and `..._clips_and_handles_flat_control`. **Explanatory only** — the
+hindsight volatility/MaxDD match is not a selection rule (§8).
+
 ## Reconciliation with per-phase records
 
 All 18 published terminal NAVs (plus the 4 B0 CAGRs) reproduce **exactly**

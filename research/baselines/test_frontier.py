@@ -18,7 +18,8 @@ sys.path.insert(0, str(ROOT))
 from research.baselines.frontier import (END, GATES, GATE2_PROMOTION, configs,
                                          gate_status, promotion_vs_control)
 from research.baselines.panel import load_panel
-from research.baselines.report import b0_references, path_metrics
+from research.baselines.report import (b0_references, matched_static_cash_blend,
+                                       path_metrics)
 from research.baselines.runner import run_strategy
 
 # Published terminal NAVs (P3_BASELINES.md, P4_CONTROLLERS.md,
@@ -177,6 +178,70 @@ def test_no_config_is_promotable_over_b4(replay):
     assert GATE2_PROMOTION["sharpe_improvement_min"] == 0.15
     assert GATE2_PROMOTION["cagr_sacrifice_max_pp"] == 0.5
     assert GATE2_PROMOTION["maxdd_deterioration_max_pp"] == 1.0
+
+
+# ---------------- §8: matched static cash blend diagnostic ------------------
+
+def test_matched_static_cash_blend_reconciles_h3_published_weight(replay):
+    """Plan §8 (line 544-545): the matched static cash blend is an explanatory
+    diagnostic. For A3[asymmetric], the MaxDD-matched cash weight must
+    reconcile with the H3 record's published 53.0% static / 47.0% cash
+    (P5_H3_COMBINED.md), proving the general diagnostic reproduces the
+    pre-registered rejection test. The vol-matched blend must also match the
+    candidate's realized volatility by construction."""
+    panel = load_panel(end=END)
+    b4 = replay[GATE2_PROMOTION["control"]]
+    a3 = replay["A3[asymmetric]"]
+    # replay dict holds metrics, not day paths -> rebuild the two paths
+    b4_days = None
+    a3_days = None
+    for label, cfg in configs():
+        if label == "B4":
+            b4_days = run_strategy(panel, cfg)["days"]
+        elif label == "A3[asymmetric]":
+            a3_days = run_strategy(panel, cfg)["days"]
+    assert b4_days and a3_days
+    b = matched_static_cash_blend(panel, a3_days, b4_days)
+    assert "error" not in b
+    # w_dd = MaxDD-matched risky weight ~= published 53.0%
+    assert abs(b["risky_weight_maxdd_matched"] - 0.53) < 0.02, \
+        f"w_dd {b['risky_weight_maxdd_matched']:.3f} moved off the published 0.530"
+    # vol-matched blend must hit the candidate's realized volatility
+    # (blend_vol is metrics-rounded to 6 dp, candidate_vol is raw -> 1e-6 tol)
+    assert abs(b["blend_vol"] - b["candidate_vol"]) < 1e-6
+    # the diagnostic is flagged as explanatory, not an investable rule
+    assert "not an investable selection rule" in b["note"]
+
+
+def test_matched_static_cash_blend_clips_and_handles_flat_control():
+    """A constant (zero-variance) control path must return an error, not a
+    division blowup; and a candidate more volatile than the control clips
+    w_vol at 1.0 (never leverages)."""
+    panel = load_panel(end=END)
+    sessions = panel.sessions[:50]
+    b4 = run_strategy(panel, dict(configs())["B4"])["days"] if False else None
+    # rebuild a short B4 path restricted to the first 50 sessions
+    from research.baselines.runner import DayRecord
+    flat = [DayRecord(s, 100_000.0, 0.0, 0.0, panel.rf_daily[i], 100_000.0)
+            for i, s in enumerate(panel.sessions)]
+    # candidate: mild upward drift with noise via B0-SPY-like path is overkill;
+    # use a synthetic candidate nav on the same sessions
+    cand = [DayRecord(s, 100_000.0 * (1.0 + 0.0003 * i), 0.0, 0.0,
+                      panel.rf_daily[i], 0.0)
+            for i, s in enumerate(panel.sessions)]
+    e = matched_static_cash_blend(panel, cand, flat)
+    assert "error" in e and "zero return variance" in e["error"]
+    # high-vol candidate vs low-vol control: w_vol clips to 1.0
+    cand2 = [DayRecord(s, 100_000.0 * (1.0 + (0.02 if i % 2 else -0.02)), 0.0,
+                       0.0, panel.rf_daily[i], 0.0)
+             for i, s in enumerate(panel.sessions)]
+    lowvol = [DayRecord(s, 100_000.0 * (1.0 + 0.001 * i), 0.0, 0.0,
+                        panel.rf_daily[i], 0.0)
+              for i, s in enumerate(panel.sessions)]
+    b = matched_static_cash_blend(panel, cand2, lowvol)
+    assert "error" not in b
+    assert b["risky_weight_vol_matched"] == 1.0
+    assert b["risky_weight_vol_matched_unclipped"] > 1.0
 
 
 # ---------------- §8: thresholds cannot be met by mixing cases --------------

@@ -12,6 +12,8 @@ Pre-T0 outer intervals are retrospective development diagnostics.
 """
 from __future__ import annotations
 
+import math
+
 from research.baselines.folds import build_folds
 from research.baselines.metrics import compute_metrics
 from research.baselines.panel import Panel
@@ -161,6 +163,106 @@ def _6040_days(panel: Panel, account_size: float = 100_000.0) -> list:
         nav = spy + ief
         days.append(DayRecord(s, nav, 0.0, 1.0, panel.rf_daily[i], 0.0))
     return days
+
+
+def _nav_metrics(panel: Panel, sessions: list, nav: list) -> dict:
+    """§1 metrics for a synthetic NAV path (no fills, no costs)."""
+    rf = [panel.rf_daily[panel.idx(s)] for s in sessions]
+    return compute_metrics(sessions, nav, rf).to_dict()
+
+
+def _maxdd(nav: list) -> float:
+    peak, dd = nav[0], 0.0
+    for v in nav:
+        peak = max(peak, v)
+        dd = max(dd, 1.0 - v / peak)
+    return dd
+
+
+def matched_static_cash_blend(panel: Panel, candidate_days: list,
+                              static_days: list,
+                              static_label: str = "B4") -> dict:
+    """Plan §8 (line 544-545): a matched static cash blend at comparable
+    realized volatility, as an explanatory diagnostic.
+
+    "Static" = the strongest simple control path (B4 for every A-family
+    candidate, per plan §8's A1-A3 = "B4 + Hx"); "cash" = the zero-interest
+    settlement sleeve (plan §3.2: the ledger credits no interest). The blend
+    holds w in the control and (1-w) in cash, re-weighted every session
+    (daily rebalanced, no band, no costs — a diagnostic, not a strategy).
+
+    Primary match: realized volatility. w_vol = sqrt(var_c / var_s), clipped
+    to [0, 1] — the constant cash/risky mix whose daily-return variance
+    equals the candidate's (the plan's "comparable realized volatility").
+    Also reported: w_dd, the weight whose whole-path MaxDD equals the
+    candidate's (the H3 pre-registration rejection test), and the blend's own
+    CAGR / Sharpe / MaxDD at w_vol.
+
+    Its hindsight risk match is not an investable selection rule (plan §8,
+    disclosed). Returns error dicts on degenerate inputs.
+    """
+    sessions = [d.session for d in candidate_days]
+    sd = {d.session: d.nav for d in static_days}
+    if any(s not in sd for s in sessions):
+        return {"error": "static path does not cover the candidate sessions"}
+    cand_nav = [d.nav for d in candidate_days]
+    if len(sessions) < 3 or cand_nav[0] <= 0:
+        return {"error": "candidate path too short"}
+
+    r_c = [cand_nav[i] / cand_nav[i - 1] - 1.0 for i in range(1, len(cand_nav))]
+    base = [sd[s] for s in sessions]
+    r_s = [base[i] / base[i - 1] - 1.0 for i in range(1, len(base))]
+
+    n = len(r_c)
+    mean_c = sum(r_c) / n
+    var_c = sum((x - mean_c) ** 2 for x in r_c) / (n - 1) if n > 1 else 0.0
+    mean_s = sum(r_s) / n
+    var_s = sum((x - mean_s) ** 2 for x in r_s) / (n - 1) if n > 1 else 0.0
+    if var_s <= 0:
+        return {"error": "static control path has zero return variance"}
+
+    w_vol = math.sqrt(var_c / var_s)
+    w_vol_clipped = min(1.0, max(0.0, w_vol))
+
+    def blend_nav(w: float) -> list:
+        nav = [cand_nav[0]]
+        for i in range(n):
+            nav.append(nav[-1] * (1.0 + w * r_s[i]))
+        return nav
+
+    target_dd = _maxdd(cand_nav)
+    w_dd = None
+    if _maxdd(blend_nav(1.0)) > target_dd > 0.0:
+        lo, hi = 0.0, 1.0
+        for _ in range(60):
+            mid = 0.5 * (lo + hi)
+            if _maxdd(blend_nav(mid)) < target_dd:
+                lo = mid
+            else:
+                hi = mid
+        w_dd = 0.5 * (lo + hi)
+    elif target_dd >= _maxdd(blend_nav(1.0)):
+        w_dd = 1.0
+
+    bm = _nav_metrics(panel, sessions, blend_nav(w_vol_clipped))
+    return {
+        "static_sleeve": static_label,
+        "risky_weight_vol_matched": w_vol_clipped,
+        "risky_weight_vol_matched_unclipped": w_vol,
+        "risky_weight_maxdd_matched": w_dd,
+        "blend_cagr": bm["cagr"],
+        "blend_sharpe": bm["sharpe"],
+        "blend_maxdd": bm["maxdd"],
+        "blend_vol": bm["vol"],
+        "candidate_vol": math.sqrt(var_c * 252.0),
+        "candidate_maxdd": target_dd,
+        "control_maxdd": _maxdd(base),
+        "note": ("daily-rebalanced w*(" + static_label + ") + (1-w)*zero-"
+                 "interest cash. w_vol matches the candidate's realized "
+                 "volatility (plan §8 line 545); w_dd matches whole-path "
+                 "MaxDD (the H3 rejection test). Explanatory only; its "
+                 "hindsight risk match is not an investable selection rule."),
+    }
 
 
 def b0_references(panel: Panel) -> dict:

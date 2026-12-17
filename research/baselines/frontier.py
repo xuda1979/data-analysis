@@ -27,7 +27,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from research.baselines.panel import load_panel
-from research.baselines.report import b0_references, path_metrics
+from research.baselines.report import (b0_references, matched_static_cash_blend,
+                                       path_metrics)
 from research.baselines.runner import DEFAULT_CONFIGS, RunConfig, run_strategy
 from research.controllers.h1_hold import H1Controller
 from research.controllers.h2_budget import H2Controller
@@ -127,8 +128,10 @@ def main() -> int:
 
     panel = load_panel(end=END)
     rows = []
+    days_by_label = {}
     for label, cfg in configs():
         r = run_strategy(panel, cfg)
+        days_by_label[label] = r["days"]
         m = path_metrics(panel, r["days"], r["ledger"])
         g = gate_status(m)
         rows.append({"label": label, "metrics": m, "gates": g})
@@ -143,6 +146,15 @@ def main() -> int:
                    if x["label"] == GATE2_PROMOTION["control"])
     for x in rows:
         x["promotion_vs_B4"] = promotion_vs_control(x["metrics"], control)
+
+    # §8 (line 544-545) matched static cash blend — explanatory diagnostic.
+    # "Static" sleeve = the B4 control path (every A-family config is
+    # "B4 + Hx" per plan §8). Reuses the replay's day paths, no re-run.
+    b4_days = days_by_label[GATE2_PROMOTION["control"]]
+    for x in rows:
+        x["matched_static_cash_blend"] = matched_static_cash_blend(
+            panel, days_by_label[x["label"]], b4_days,
+            static_label=GATE2_PROMOTION["control"])
 
     # Frontier ordering for the published table: by Sharpe descending.
     ranked = sorted(rows, key=lambda x: (x["metrics"]["sharpe"] or -9), reverse=True)
@@ -170,6 +182,28 @@ def main() -> int:
     for name, bm in b0.items():
         sh = f"{bm['sharpe']:.3f}" if bm["sharpe"] is not None else "  -  "
         print(f"| {name:<9} | {bm['cagr']*100:5.2f}% | {sh} | {bm['maxdd']*100:5.2f}% |")
+
+    # §8 (line 544-545) matched static cash blend at comparable realized
+    # volatility — explanatory diagnostic, never an investable rule.
+    print()
+    print("| config | w_vol | w_dd | blend CAGR | blend Sharpe | blend MaxDD | "
+          "candidate vol | blend vol |")
+    print("|---|---|---|---|---|---|---|---|")
+    for x in ranked:
+        b = x["matched_static_cash_blend"]
+        if "error" in b:
+            print(f"| {x['label']:<11} | - | - | - | - | - | - | - |")
+            continue
+        wv = f"{b['risky_weight_vol_matched']:.3f}"
+        wd = f"{b['risky_weight_maxdd_matched']:.3f}" \
+            if b["risky_weight_maxdd_matched"] is not None else "  -  "
+        bs = f"{b['blend_sharpe']:.3f}" if b["blend_sharpe"] is not None else "  -  "
+        print(f"| {x['label']:<11} | {wv} | {wd} | {b['blend_cagr']*100:5.2f}% | "
+              f"{bs} | {b['blend_maxdd']*100:5.2f}% | "
+              f"{b['candidate_vol']*100:5.2f}% | {b['blend_vol']*100:5.2f}% |")
+    print("  (w_vol: cash/control mix matching the candidate's realized volatility;")
+    print("   w_dd: mix matching whole-path MaxDD. Explanatory only — hindsight")
+    print("   risk match is not an investable selection rule, plan §8.)")
 
     passing = [x["label"] for x in rows if x["gates"]["ALL_JOINT"]]
     print()
