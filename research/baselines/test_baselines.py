@@ -376,8 +376,17 @@ def test_b0_references_cover_four_paths():
 def test_run_report_discloses_everything():
     panel = load_panel()
     rep = run_report(panel, DEFAULT_CONFIGS["B3-ivvol"])
-    for key in ("strategy", "path", "folds", "b0_references", "disclosure"):
+    for key in ("strategy", "path", "folds", "b0_references", "disclosure",
+                "turnover_breakdown"):
         assert key in rep
+    # §6.4: establishment / terminal-liquidation legs reported separately AND
+    # included in the all-in totals the reader sees in `path`.
+    tb = rep["turnover_breakdown"]
+    for key in ("establishment_tau", "terminal_liquidation_tau", "ongoing_tau",
+                "all_in_tau", "establishment_cost_usd",
+                "terminal_liquidation_cost_usd", "ongoing_cost_usd",
+                "all_in_cost_usd"):
+        assert key in tb
     d = rep["disclosure"]
     for key in ("failed_fills", "warnings", "partial_fills",
                 "rejected_fills", "terminal_liquidation", "pre_t0_status"):

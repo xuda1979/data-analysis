@@ -493,6 +493,31 @@ def test_sliced_parent_shares_participation_cap():
     assert sum(led.participation_used.values()) == pytest.approx(100.0)
 
 
+def test_order_to_record_emits_canonical_schema_honest_nulls():
+    """Plan §6.4 order record: the canonical per-record schema must link the
+    decision and fill sessions, carry the real linkage fields (id, symbol,
+    side, shares, ref_price, origin) and label the fill as simulated. Fields
+    the runner does not yet populate are emitted as None, never fabricated."""
+    o = Order("SPY", "buy", 12, 100.5, date(2026, 1, 6), "sleeve-a",
+              decision_session=date(2026, 1, 5), order_id=7)
+    rec = o.to_record()
+    assert rec["record_type"] == "order"
+    assert rec["order_id"] == 7
+    assert rec["symbol"] == "SPY" and rec["side"] == "buy"
+    assert rec["shares"] == pytest.approx(12.0)
+    assert rec["ref_price"] == pytest.approx(100.5)
+    assert rec["strategy_origin"] == "sleeve-a"
+    assert rec["decision_session"] == "2026-01-05"
+    assert rec["fill_session"] == "2026-01-06"
+    assert rec["simulated"] is True
+    # not-yet-wired §6.4 fields are honest None, not faked
+    for k in ("timestamp", "timezone", "raw_price_source",
+              "strategy_version", "source_hashes"):
+        assert rec[k] is None
+    # unassigned id round-trips as None (not a fake integer)
+    assert buy_order("SPY", 1, 100.0).to_record()["order_id"] is None
+
+
 def test_participation_cap_is_not_shared_across_sessions():
     # The cap aggregates per (symbol, session, side) only: an identical child
     # on a different session gets the full cap again (the account's ADV is
@@ -508,3 +533,52 @@ def test_participation_cap_is_not_shared_across_sessions():
     assert fa.status == "filled" and fa.shares_filled == pytest.approx(60.0)
     assert fb.status == "filled" and fb.shares_filled == pytest.approx(60.0)
     assert led.positions["SPY"].shares == pytest.approx(120.0)
+
+
+# ---------------- §6.4: per-record linkage schema ----------------------------
+
+def test_order_and_fill_records_carry_required_linkage_fields():
+    """Plan §6.4: 'Each decision/order/fill has a unique linked ID,
+    timestamp/timezone, quantity, raw price source, status, cost components,
+    strategy version, source hashes, and reason. A fill sourced from a
+    simulation is labelled simulated.' The to_record() serializers emit this
+    canonical schema; linkage/quantity/cost/status fields are always real,
+    while fields the runner does not yet populate are honest None (never
+    fabricated), and every record is labelled simulated."""
+    order = Order("SPY", "buy", 100.0, 400.0, date(2020, 1, 7),
+                  "B1", date(2020, 1, 6), order_id=42)
+    led = Ledger(initial_cash=100_000.0)
+    fill = led.execute(order, fill_price=400.5, adv_dollars=1e9,
+                       daily_vol=0.01, half_spread=0.0002, extra_slippage=0.0002)
+
+    o = order.to_record()
+    required_order = {"record_type", "order_id", "symbol", "side", "shares",
+                      "ref_price", "decision_session", "fill_session",
+                      "strategy_origin", "timestamp", "timezone",
+                      "raw_price_source", "strategy_version", "source_hashes",
+                      "simulated"}
+    assert required_order <= set(o), f"order record missing {required_order - set(o)}"
+    assert o["record_type"] == "order"
+    assert o["order_id"] == 42                       # unique linked id, real
+    assert o["shares"] == 100.0                      # quantity
+    assert o["strategy_origin"] == "B1"              # strategy/version attribution id
+    assert o["simulated"] is True                    # labelled simulated
+    # honest None where the runner does not yet populate (never fabricated)
+    for k in ("timestamp", "timezone", "raw_price_source",
+              "strategy_version", "source_hashes"):
+        assert o[k] is None
+
+    f = fill.to_record()
+    required_fill = {"record_type", "order_id", "symbol", "side", "status",
+                     "shares_filled", "fill_price", "commission_usd",
+                     "friction_usd", "cost_total_usd", "settles_on", "reason",
+                     "simulated"}
+    assert required_fill <= set(f), f"fill record missing {required_fill - set(f)}"
+    assert f["record_type"] == "fill"
+    assert f["order_id"] == order.order_id           # links back to the order
+    assert f["status"] == "filled"
+    assert f["shares_filled"] == pytest.approx(100.0)  # quantity actually filled
+    # cost components present and additive
+    assert f["cost_total_usd"] == pytest.approx(f["commission_usd"] + f["friction_usd"])
+    assert f["cost_total_usd"] > 0.0
+    assert f["simulated"] is True

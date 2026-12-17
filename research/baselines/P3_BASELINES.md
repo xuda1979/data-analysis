@@ -142,6 +142,16 @@ reset).
   pre-liquidation. When the panel extends (P6 prospective), the runner
   liquidates at the next session's open and includes its costs/turnover in
   the all-in evaluation (plan §6.4).
+- **Establishment / terminal turnover reported separately (§6.4)**:
+  `report.turnover_breakdown` decomposes each path's all-in turnover into
+  establishment (first fill from cash, `g=1, τ≈0.5`), terminal liquidation
+  (final-session liquidation when the book ends flat), and ongoing — the
+  three legs sum exactly to the all-in totals (locked by
+  `test_turnover_breakdown_isolates_establishment_and_reconciles`). On the
+  development panel (no next-session liquidation exists at the 2026-11-03
+  edge) the establishment leg is B1 τ 0.485 / $63, B2 τ 0.474 / $56,
+  B3-minvar τ 0.025 / $3, B3-ivvol τ 0.025 / $3; terminal-liquidation τ is
+  0 for all (edge-truncated), so all-in == establishment + ongoing here.
 - **Warmup abstention**: decisions before trailing ADV exists (first ~20
   sessions) abstain order-by-order with warnings; no doomed orders are
   generated (B1: 2 warmup months; the other strategies establish later in

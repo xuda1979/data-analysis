@@ -111,6 +111,29 @@ class Order:
                                           or self.order_id < 0):
             raise LedgerError("order_id must be a non-negative int (or None)")
 
+    def to_record(self) -> dict:
+        """Plan §6.4 order record: unique linked id, timestamp/timezone,
+        quantity, raw price source, status, strategy version, source hashes,
+        reason. Emits the canonical per-record schema. Fields the runner does
+        not yet populate (wall-clock timestamp/timezone, raw price-source
+        label, strategy version, source hashes) are emitted as None rather
+        than fabricated; the linkage fields it does carry are always real."""
+        return {
+            "record_type": "order",
+            "order_id": self.order_id,          # unique broker/linked id (None if unassigned)
+            "symbol": self.symbol,
+            "side": self.side,
+            "shares": self.shares,              # quantity requested
+            "ref_price": self.ref_price,        # raw reference price for cost math
+            "decision_session": self.decision_session.isoformat(),
+            "fill_session": self.session.isoformat(),
+            "strategy_origin": self.origin,     # strategy/sleeve id for attribution
+            # §6.4 fields not yet wired by the runner (honest None, not faked):
+            "timestamp": None, "timezone": None, "raw_price_source": None,
+            "strategy_version": None, "source_hashes": None,
+            "simulated": True,                  # prices are simulated fills, labelled
+        }
+
 
 @dataclass
 class Fill:
@@ -126,6 +149,27 @@ class Fill:
     @property
     def notional(self) -> float:
         return self.shares_filled * self.fill_price
+
+    def to_record(self) -> dict:
+        """Plan §6.4 fill record: linked order id, status, quantity, cost
+        components (commission + friction split), fill price, settlement date,
+        resize reason. Every field here is real; the fill is labelled simulated
+        (prices come from the simulated cost model, not a live tape)."""
+        return {
+            "record_type": "fill",
+            "order_id": self.order.order_id,     # links back to the order record
+            "symbol": self.order.symbol,
+            "side": self.order.side,
+            "status": self.status,               # filled | partial | rejected
+            "shares_filled": self.shares_filled,  # quantity actually filled
+            "fill_price": self.fill_price,
+            "commission_usd": self.commission_usd,   # cost component 1
+            "friction_usd": self.friction_usd,       # cost component 2 (spread/slip/impact)
+            "cost_total_usd": self.commission_usd + self.friction_usd,
+            "settles_on": self.settles_on.isoformat(),
+            "reason": self.resize_reason,        # why partial/rejected (None if full fill)
+            "simulated": True,                    # plan §6.4: labelled simulated
+        }
 
 
 @dataclass
