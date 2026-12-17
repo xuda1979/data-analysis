@@ -165,6 +165,38 @@ def _6040_days(panel: Panel, account_size: float = 100_000.0) -> list:
     return days
 
 
+def _6040_constraint_matched_days(panel: Panel,
+                                  account_size: float = 100_000.0) -> list:
+    """Constraint-matched 60/40 reference (plan §8: 'publish ... a
+    constraint-matched version where appropriate; a conventional 60/40
+    benchmark may exceed the candidate's single-ETF cap and must be labelled
+    accordingly').
+
+    The standard B0-6040 holds 60% in SPY, which breaches the protocol's
+    per-non-cash-ETF cap of 35%. This variant keeps the same 60% aggregate
+    equity / 40% Treasury intent but splits the equity sleeve across three
+    panel ETFs inside every cap: 35% SPY + 15% VEA + 10% VWO = 60% equity
+    (each <= 35%, aggregate equity <= 60%), 40% IEF. Monthly re-weighted at
+    the first close, no costs — a reference index, not a tradable strategy."""
+    weights = {"SPY": 0.35, "VEA": 0.15, "VWO": 0.10, "IEF": 0.40}
+    dollars = {sym: 0.0 for sym in weights}
+    days = []
+    decided = None
+    for i, s in enumerate(panel.sessions):
+        mk = (s[:4], s[5:7])
+        if mk != decided:
+            decided = mk
+            total = sum(dollars.values()) or account_size
+            for sym, w in weights.items():
+                dollars[sym] = w * total
+        for sym in weights:
+            r = panel.close[sym][i] / panel.close[sym][i - 1] - 1 if i else 0.0
+            dollars[sym] *= 1.0 + r
+        nav = sum(dollars.values())
+        days.append(DayRecord(s, nav, 0.0, 0.60, panel.rf_daily[i], 0.0))
+    return days
+
+
 def _nav_metrics(panel: Panel, sessions: list, nav: list) -> dict:
     """§1 metrics for a synthetic NAV path (no fills, no costs)."""
     rf = [panel.rf_daily[panel.idx(s)] for s in sessions]
@@ -267,12 +299,15 @@ def matched_static_cash_blend(panel: Panel, candidate_days: list,
 
 def b0_references(panel: Panel) -> dict:
     """B0 bookkeeping references (plan §8): zero-interest cash, Treasury
-    reserve buy-and-hold, equity buy-and-hold, conventional 60/40."""
+    reserve buy-and-hold, equity buy-and-hold, conventional 60/40, and a
+    constraint-matched 60/40 (the conventional one breaches the 35%
+    per-ETF cap; plan §8 line 529-531 requires both, labelled)."""
     out = {}
     for name, days in (("B0-cash", _cash_days(panel)),
                        ("B0-BIL", _bh_days(panel, "BIL")),
                        ("B0-SPY", _bh_days(panel, "SPY")),
-                       ("B0-6040", _6040_days(panel))):
+                       ("B0-6040", _6040_days(panel)),
+                       ("B0-6040-capped", _6040_constraint_matched_days(panel))):
         out[name] = path_metrics(panel, days, ledger=None,
                                  cost_total=0.0, commission_total=0.0)
     return out

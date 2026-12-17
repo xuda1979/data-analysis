@@ -41,8 +41,11 @@ PUBLISHED_NAV = {
 }
 
 # B0 bookkeeping references: published CAGR (P3_BASELINES.md §B0).
+# B0-6040-capped is the plan §8 line 529-531 constraint-matched 60/40
+# (60% equity across SPY/VEA/VWO inside the 35% per-ETF cap; 40% IEF).
 PUBLISHED_B0_CAGR = {
     "B0-cash": 0.00, "B0-BIL": -0.03, "B0-SPY": 8.82, "B0-6040": 5.81,
+    "B0-6040-capped": 4.11,
 }
 
 
@@ -276,3 +279,32 @@ def test_gate_evaluation_cannot_mix_across_cases(replay):
     mixed = dict(bad, cagr=0.5)   # great CAGR alone must not rescue the rest
     assert gate_status(mixed)["ALL_JOINT"] is False, \
         "mixing one favourable metric let the joint gate pass"
+
+
+# ---------------- §8: all replays share one frozen window / cost model --------
+
+def test_all_replay_entrypoints_use_the_same_frozen_window():
+    """§8: 'All strategy comparisons use the same available dates, action
+    handling, funding convention, actual price feeds and fee schedules.' Every
+    artifact-producing replay must load the panel over the SAME frozen window.
+    Most entrypoints pin load_panel(end=END); the stress grid calls
+    load_panel() bare, which is only safe because load_panel's DEFAULT end
+    happens to equal frontier.END. If those ever diverge, a replay would
+    silently use a different window — so pin the default to END and require the
+    entrypoints that build published artifacts to reference END."""
+    import ast
+    import inspect
+    from research.baselines.panel import load_panel
+
+    # the implicit default window must BE the frozen frontier window
+    assert inspect.signature(load_panel).parameters["end"].default == END, \
+        "load_panel default end drifted from frontier.END (silent window split)"
+
+    # each artifact-producing entrypoint must reference END (not a bare window)
+    for rel in ("research/baselines/frontier.py",
+                "research/baselines/run_fold_report.py",
+                "research/baselines/run_stat_evidence.py",
+                "research/baselines/run_selector_null.py"):
+        src = (ROOT / rel).read_text()
+        assert "END" in src, f"{rel} does not reference the frozen END window"
+        assert "load_panel(" in src

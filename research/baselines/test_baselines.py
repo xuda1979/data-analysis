@@ -461,9 +461,27 @@ def test_b2_abstains_in_cash_not_BIL():
 def test_b0_references_cover_four_paths():
     panel = load_panel()
     refs = b0_references(panel)
-    assert set(refs) == {"B0-cash", "B0-BIL", "B0-SPY", "B0-6040"}
+    assert set(refs) == {"B0-cash", "B0-BIL", "B0-SPY", "B0-6040",
+                         "B0-6040-capped"}
     assert refs["B0-cash"]["cagr"] == 0.0
     assert refs["B0-SPY"]["cagr"] > 0
+
+
+def test_b0_constraint_matched_6040_respects_single_etf_cap():
+    """Plan §8 line 529-531: a conventional 60/40 benchmark may exceed the
+    candidate's single-ETF cap and must be labelled accordingly; publish a
+    constraint-matched version. The capped variant keeps 60% aggregate equity
+    across SPY/VEA/VWO inside the 35% per-ETF cap; the uncapped B0-6040 puts
+    60% in SPY (a cap breach, labelled in P3/FRONTIER). Splitting the equity
+    sleeve is not the same path as 60% SPY, so the two references must differ;
+    the capped variant's gross exposure is the 60% equity sleeve."""
+    panel = load_panel()
+    refs = b0_references(panel)
+    assert abs(refs["B0-6040"]["cagr"] - refs["B0-6040-capped"]["cagr"]) > 1e-3
+    assert refs["B0-6040-capped"]["cagr"] > 0
+    from research.baselines.report import _6040_constraint_matched_days
+    days = _6040_constraint_matched_days(panel)
+    assert all(abs(d.gross_exposure - 0.60) < 1e-12 for d in days)
 
 
 # ---------------- run_report end-to-end ----------------------------------------------
