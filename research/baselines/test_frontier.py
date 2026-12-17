@@ -49,6 +49,11 @@ PUBLISHED_B0_CAGR = {
 }
 
 
+# Runner-recorded integrity disclosure, captured during the single module
+# replay so the gate-1 "any failure blocks the claim" check needs no re-run.
+REPLAY_DISCLOSURE = {}
+
+
 @pytest.fixture(scope="module")
 def replay():
     panel = load_panel(end=END)
@@ -56,6 +61,8 @@ def replay():
     for label, cfg in configs():
         r = run_strategy(panel, cfg)
         out[label] = path_metrics(panel, r["days"], r["ledger"])
+        REPLAY_DISCLOSURE[label] = {"failed": r["failed"],
+                                    "warnings": r["warnings"]}
     return out
 
 
@@ -70,6 +77,24 @@ def test_no_config_passes_all_gates(replay):
     jointly, so the frontier constraint is retained (stop_condition #3)."""
     passing = [k for k, m in replay.items() if gate_status(m)["ALL_JOINT"]]
     assert passing == [], f"unexpected joint pass(es): {passing}"
+
+
+def test_published_frontier_records_no_failures_or_rejections(replay):
+    """§8 gate-1 integrity: '... ledger reconciles, no leverage or funding
+    violations. Any failure blocks the performance claim, however attractive
+    the result.' gate_status scores purely from metrics and never consults the
+    runner's recorded failures, so an invariant breach or a rejected fill could
+    ride through a passing gate silently. The published frontier must record
+    zero failures across every config (a fill rejection is logged in r['failed']
+    and would surface here)."""
+    offenders = {lbl: d["failed"] for lbl, d in REPLAY_DISCLOSURE.items()
+                 if d["failed"]}
+    assert offenders == {}, (
+        "gate-1 integrity breach: a frontier config recorded failures "
+        "(these block the performance claim):\n" + repr(offenders))
+    # and the fixture actually captured disclosure for every config
+    assert set(REPLAY_DISCLOSURE) == set(replay), \
+        "replay disclosure not captured for every config"
 
 
 def test_gate_thresholds_match_frozen_protocol():
