@@ -138,6 +138,20 @@ def test_stat_evidence_artifact_matches_registry_and_gate4_verdict():
     # Both bootstrap intervals were produced; they are development diagnostics.
     assert {b["mean_block"] for b in art["bootstrap_ci_by_block"].values()} \
         == {21, 63, 126}
+    # Other §7 artifacts must survive a regen: ESS disclosure, the
+    # measured-CSCV-null calibration, the stale-price valuation report, and the
+    # CSCV PBO itself. A silent drop of any one would erase a mandated
+    # diagnostic while the surviving keys kept the artifact looking complete.
+    ess = art["effective_sample_size"]
+    assert {"n", "ess", "sum_rho", "k_used"} <= set(ess), \
+        f"ESS disclosure lost fields: {ess}"
+    assert ess["n"] == art["n_obs"], "ESS n must equal the scored obs count"
+    assert 0 < ess["ess"] <= ess["n"], f"ESS {ess['ess']} outside (0, n_obs]"
+    assert {"pbo", "n_splits", "mean_oos_logit"} <= set(art["pbo"]), \
+        "CSCV PBO artifact lost required keys"
+    assert {"mean", "sd", "real_z"} <= set(art["pbo_null"]), \
+        "PBO null calibration lost required keys"
+    assert "symbols" in art["stale_price_report"], "stale-price report lost symbols"
 
 
 # ---------------- §7: selection-adjustment limitations disclosed -------------
