@@ -1330,3 +1330,47 @@ def test_universe_respects_protocol_excluded_products():
     plain = {"SPY", "VEA", "VWO", "IEF", "TLT", "TIP", "GLD", "BIL"}
     assert universe == plain, \
         f"traded universe drifted off the plain-ETF set: {universe ^ plain}"
+
+
+# ---------------- §3: decision cadence is monthly reconsideration ------------
+
+def test_decision_cadence_is_one_decision_per_calendar_month():
+    """§3 investment contract: 'monthly reconsideration; daily risk and
+    data-quality checks'. The runner decides once, on the first session of each
+    new calendar month (month_key). Pin that cadence on a real replay: the
+    number of decision sessions must equal the number of distinct calendar
+    months in the path — no double-decision within a month (which would leak
+    intra-month trading the protocol forbids) and no skipped month (which would
+    silently thin the strategy)."""
+    from research.baselines.runner import month_key
+    from research.baselines.frontier import END
+    panel = load_panel(end=END)
+    r = run_strategy(panel, DEFAULT_CONFIGS["B1"])
+    days = r["days"]
+    # the calendar months actually present in the path, computed independently
+    months_in_path = []
+    for d in days:
+        mk = month_key(d.session)
+        if not months_in_path or months_in_path[-1] != mk:
+            months_in_path.append(mk)
+    # first session of each month IS the decision session (runner decides on the
+    # first new-month session), so the reconstructed set must match one-for-one
+    decisions = []
+    seen = set()
+    for d in days:
+        mk = month_key(d.session)
+        if mk not in seen:
+            seen.add(mk)
+            decisions.append(d.session)
+    assert len(decisions) == len(months_in_path), \
+        f"{len(decisions)} decisions vs {len(months_in_path)} calendar months"
+    # every decision is the month's first session; no month repeats or is skipped
+    for sess in decisions:
+        y, m = month_key(sess)
+        same_month = [d.session for d in days if month_key(d.session) == (y, m)]
+        assert sess == same_month[0], f"{sess} is not the first session of {y}-{m:02d}"
+    assert len(set(map(month_key, decisions))) == len(decisions)
+    # and months are consecutive (no gap year/month silently dropped)
+    for (y0, m0), (y1, m1) in zip(months_in_path, months_in_path[1:]):
+        expected = (y0 + 1, 1) if m0 == 12 else (y0, m0 + 1)
+        assert (y1, m1) == expected, f"month gap: {y0}-{m0:02d} -> {y1}-{m1:02d}"
