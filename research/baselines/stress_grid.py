@@ -170,11 +170,179 @@ def run_cell(panel, name: str, overrides: dict) -> dict:
     return out
 
 
+# ---------------------------------------------------------------------------
+# §6.3 quantitative deliverables (plan lines 419-420):
+#   "Report break-even total cost in basis points, capacity as a curve rather
+#    than one number, and which account sizes meet all gates."
+# The grid above is a list of named cells; these functions turn it into the
+# three measured quantities the plan actually asks for.
+# ---------------------------------------------------------------------------
+
+def _path_configs(overrides: dict) -> list:
+    """(path, RunConfig) pairs for the two reference paths under overrides."""
+    ra = overrides.get("risk_aversion", 4.0)
+    return [("B1", _apply(DEFAULT_CONFIGS["B1"], overrides)),
+            ("B4", _apply(RunConfig(strategy="B4",
+                                    controller=H1Controller("b-cost-band",
+                                                            risk_aversion=ra)),
+                          overrides))]
+
+
+def _run_path(panel, cfg: RunConfig) -> dict:
+    r = run_strategy(panel, cfg)
+    days = r["days"]
+    m = compute_metrics([d.session for d in days], [d.nav for d in days],
+                        [d.rf_daily for d in days], [d.tau for d in days],
+                        [d.gross_exposure for d in days],
+                        cost_total=r["ledger"].cost_total,
+                        commission_total=r["ledger"].commission_total,
+                        trades=len(r["ledger"].fills))
+    rf = [d.rf_daily for d in days]
+    prod = 1.0
+    for x in rf[1:]:
+        prod *= (1.0 + x)
+    rf_ann = prod ** (252.0 / len(rf[1:])) - 1.0 if len(rf) > 1 else 0.0
+    mean_nav = sum(d.nav for d in days) / len(days)
+    cost_bps_per_year = (r["ledger"].cost_total / mean_nav / m.elapsed_years
+                         * 1e4) if mean_nav > 0 and m.elapsed_years > 0 else None
+    return {"nav_end": days[-1].nav, "cagr": m.cagr, "rf_annualized": rf_ann,
+            "excess_cagr": m.cagr - rf_ann, "sharpe": m.sharpe,
+            "maxdd": m.maxdd, "ann_half_turn": m.turnover_annual_half_turn,
+            "roll252_max": m.rolling_252_half_turn_max,
+            "cost_total": r["ledger"].cost_total,
+            "commission_total": r["ledger"].commission_total,
+            "cost_bps_per_year": cost_bps_per_year,
+            "failed": len(r["failed"])}
+
+
+def _scaled_costs(k: float) -> dict:
+    """Multiply BOTH cost components by k: spread/slippage/impact coefficient
+    and the commission multiplier. k is the uniform 'all-in cost multiple' that
+    the break-even search walks; k=1 is the frozen base case."""
+    return {"costs": {**BASE_COSTS,
+                      "half_spread": BASE_COSTS["half_spread"] * k,
+                      "extra_slippage": BASE_COSTS["extra_slippage"] * k,
+                      "impact_coeff": BASE_COSTS["impact_coeff"] * k},
+            "commission_multiplier": k}
+
+
+def path_at_cost_multiple(panel, path: str, k: float) -> dict:
+    """Excess CAGR and cost-bps endpoints for one reference path at an all-in
+    cost multiple k (both friction and commission scaled by k)."""
+    for name, cfg in _path_configs(_scaled_costs(k)):
+        if name == path:
+            return _run_path(panel, cfg)
+    raise KeyError(path)
+
+
+def break_even_cost(panel, path: str, lo: float = 1.0, hi: float = 4096.0,
+                    iters: int = 14) -> dict:
+    """Break-even total cost (plan §6.3): the all-in cost multiple k at which
+    cumulative net excess CAGR reaches zero, reported in basis points per year
+    of NAV. Base excess is positive; excess is monotone decreasing in k on the
+    frozen window, so a log-scale bisection on [lo, hi] brackets the crossing.
+    Returns the multiplier, the annualized-fraction bps at that multiplier, and
+    the bracket endpoints for auditability."""
+    excess_lo = path_at_cost_multiple(panel, path, lo)["excess_cagr"]
+    excess_hi = path_at_cost_multiple(panel, path, hi)["excess_cagr"]
+    if excess_lo <= 0.0:
+        return {"path": path, "error": "excess CAGR non-positive at base cost",
+                "excess_at_lo": excess_lo}
+    if excess_hi >= 0.0:
+        return {"path": path, "error": "excess CAGR still positive at hi",
+                "excess_at_hi": excess_hi, "hi": hi}
+    a, b = lo, hi
+    for _ in range(iters):
+        mid = (a * b) ** 0.5
+        e = path_at_cost_multiple(panel, path, mid)["excess_cagr"]
+        if e > 0.0:
+            a = mid
+        else:
+            b = mid
+    k_be = (a * b) ** 0.5
+    at = path_at_cost_multiple(panel, path, k_be)
+    return {"path": path, "k_break_even": k_be,
+            "break_even_cost_bps_per_year": at["cost_bps_per_year"],
+            "break_even_cost_bps_per_turn":
+                (at["cost_bps_per_year"] / at["ann_half_turn"]
+                 if at["ann_half_turn"] else None),
+            "excess_cagr_at_break_even": at["excess_cagr"],
+            "bracket_lo": a, "bracket_hi": b,
+            "base_excess_cagr": excess_lo,
+            "friction_multiple": k_be, "commission_multiple": k_be,
+            "note": ("All-in cost (spread+slippage+impact coefficient AND "
+                     "commission) scaled uniformly by k; bps = total cost / "
+                     "mean NAV / elapsed years. Window-frozen diagnostic.")}
+
+
+CAPACITY_SIZES = (10_000.0, 25_000.0, 100_000.0, 250_000.0, 1_000_000.0,
+                  10_000_000.0, 100_000_000.0)
+
+
+def capacity_curve(panel, path: str, sizes=CAPACITY_SIZES,
+                   volume_scales=(1.0,)) -> list:
+    """Capacity as a CURVE (plan §6.3), not one number: net CAGR, excess CAGR,
+    Sharpe, drawdown, turnover and all-in cost bps per year at each account
+    size (and optional trailing-volume scale). Integer shares + the $1
+    commission floor + the participation cap all re-evaluate at each point."""
+    out = []
+    for s in sizes:
+        for vs in volume_scales:
+            ov = {"account_size": float(s), "volume_scale": float(vs)}
+            for name, cfg in _path_configs(ov):
+                if name != path:
+                    continue
+                r = _run_path(panel, cfg)
+                out.append({"path": path, "account_size": float(s),
+                            "volume_scale": float(vs),
+                            "nav_end": r["nav_end"], "cagr": r["cagr"],
+                            "excess_cagr": r["excess_cagr"],
+                            "sharpe": r["sharpe"], "maxdd": r["maxdd"],
+                            "ann_half_turn": r["ann_half_turn"],
+                            "roll252_max": r["roll252_max"],
+                            "cost_bps_per_year": r["cost_bps_per_year"],
+                            "failed": r["failed"]})
+    return out
+
+
+def size_gate_report(panel, path: str,
+                     sizes=(10_000.0, 25_000.0, 100_000.0, 1_000_000.0)) -> dict:
+    """Which account sizes meet ALL §1 gates jointly (plan §6.3 last clause).
+    Reuses the frontier GATES + gate_status so there is exactly one gate
+    definition; returns the per-gate checks per size and the joint verdict."""
+    from research.baselines.frontier import gate_status
+    rows = {}
+    for s in sizes:
+        for name, cfg in _path_configs({"account_size": float(s)}):
+            if name != path:
+                continue
+            r = _run_path(panel, cfg)
+            m = {"cagr": r["cagr"], "sharpe": r["sharpe"],
+                 "maxdd": r["maxdd"],
+                 "turnover_annual_half_turn": r["ann_half_turn"],
+                 "rolling_252_half_turn_max": r["roll252_max"]}
+            rows[f"{s:.0f}"] = {"metrics": m, "gates": gate_status(m)}
+    return {"path": path, "sizes": rows,
+            "any_size_meets_all_gates": any(
+                v["gates"]["ALL_JOINT"] for v in rows.values())}
+
+
 def main() -> None:
     panel = load_panel()
     grid = {}
     for name, overrides in cells().items():
         grid[name] = run_cell(panel, name, overrides)
+
+    # §6.3 quantitative deliverables
+    section = {}
+    for path in ("B1", "B4"):
+        section[path] = {
+            "break_even": break_even_cost(panel, path),
+            "capacity_curve": capacity_curve(panel, path),
+            "size_gates": size_gate_report(panel, path),
+        }
+    grid["_section_6_3"] = section
+
     with open(".tmp/gate3_grid.json", "w") as fh:
         json.dump(grid, fh, indent=1)
     print(json.dumps(grid, indent=1))

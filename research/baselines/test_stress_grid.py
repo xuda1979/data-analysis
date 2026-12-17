@@ -44,7 +44,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from research.baselines.panel import load_panel
-from research.baselines.stress_grid import cells, run_cell
+from research.baselines.stress_grid import (break_even_cost, capacity_curve,
+                                            cells, path_at_cost_multiple,
+                                            run_cell, size_gate_report)
 # 2026-12-15 provider dividend restatement on BIL/IEF/TIP/TLT: locks re-pinned
 # to the restated replay (see test_frontier.py addendum).
 PUBLISHED_NAV = {"B1": 321286, "B4": 285330}   # P3/P6 records, $1 tolerance
@@ -363,3 +365,76 @@ def test_account_size_cells_are_genuine_and_do_not_reverse(grid, path):
                     for k, c in sizes.items()}
     assert comm_per_nav["size-10k"] > comm_per_nav["size-25k"] > comm_per_nav["size-1m"], \
         f"{path} commission-per-NAV not monotone in size: {comm_per_nav}"
+
+
+# ---------------------------------------------------------------------------
+# §6.3 quantitative deliverables (plan lines 419-420): break-even total cost in
+# bps, capacity as a curve, and which account sizes meet all §1 gates.
+# ---------------------------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def s63_panel():
+    return load_panel()
+
+
+def test_break_even_cost_brackets_zero_excess(s63_panel):
+    """§6.3 'report break-even total cost in basis points'. The all-in cost
+    multiple at which net excess CAGR hits zero must genuinely bracket the
+    crossing: excess is positive just below the multiplier and negative just
+    above, and the reported bps are positive. B1 is cheaper per turn than the
+    B4 cost-band path, so B1's break-even multiple is strictly larger."""
+    be_b1 = break_even_cost(s63_panel, "B1")
+    be_b4 = break_even_cost(s63_panel, "B4")
+    for be in (be_b1, be_b4):
+        assert "error" not in be, be
+        assert be["excess_cagr_at_break_even"] == pytest.approx(0.0, abs=2e-3)
+        assert be["break_even_cost_bps_per_year"] > 0.0
+        # genuine bracket: positive below the reported multiplier, negative above
+        below = path_at_cost_multiple(s63_panel, be["path"], be["bracket_lo"])
+        above = path_at_cost_multiple(s63_panel, be["path"], be["bracket_hi"])
+        assert below["excess_cagr"] > 0.0
+        assert above["excess_cagr"] < 0.0
+    # B1 base excess > B4 base excess and its turn is cheaper, so it survives
+    # a larger uniform cost multiple before breaking even.
+    assert be_b1["k_break_even"] > be_b4["k_break_even"]
+    assert be_b1["break_even_cost_bps_per_year"] > be_b4["break_even_cost_bps_per_year"]
+
+
+def test_capacity_curves_are_curves_not_single_numbers(s63_panel):
+    """§6.3 'capacity as a CURVE rather than one number'. Each path yields a
+    monotone-in-size list of points, each with its own net/excess CAGR, Sharpe,
+    drawdown, turnover and all-in cost bps; the small-account commission floor
+    makes per-NAV cost bps strictly higher at $10k than at $1m."""
+    for path in ("B1", "B4"):
+        curve = capacity_curve(s63_panel, path)
+        sizes = [c["account_size"] for c in curve]
+        assert sizes == sorted(sizes) and len(curve) >= 5, sizes
+        for c in curve:
+            assert c["failed"] == 0
+            assert c["cagr"] > 0.0 and c["sharpe"] is not None
+        by_size = {c["account_size"]: c for c in curve}
+        # the $1.00 commission floor is a fixed cost the small account cannot
+        # dilute: all-in cost bps are worst at $10k and improve by $1m.
+        assert (by_size[10_000.0]["cost_bps_per_year"]
+                > by_size[1_000_000.0]["cost_bps_per_year"])
+
+
+def test_size_gates_report_which_sizes_meet_all_gates(s63_panel):
+    """§6.3 'which account sizes meet all gates' — the study's stopping
+    condition #3 outcome: on the frozen window NO account size clears all §1
+    gates jointly (CAGR<10%, Sharpe<1.0 and MaxDD>15% at every size), so the
+    measured feasible frontier is published and the constraint retained. The
+    report must carry the per-gate checks and the joint verdict, using the
+    SAME gate definition as the frontier (one shared GATES dict)."""
+    for path in ("B1", "B4"):
+        rep = size_gate_report(s63_panel, path)
+        assert set(rep["sizes"]) == {"10000", "25000", "100000", "1000000"}
+        for size, row in rep["sizes"].items():
+            g = row["gates"]
+            assert g["half_turn<=1.00"] and g["roll252<=1.50"], (path, size, g)
+            # the binding failures on this window are CAGR, Sharpe and drawdown
+            assert not g["cagr>=10%"]
+            assert not g["sharpe>=1.00"]
+            assert not g["maxdd<=15%"]
+            assert g["ALL_JOINT"] is False
+        assert rep["any_size_meets_all_gates"] is False

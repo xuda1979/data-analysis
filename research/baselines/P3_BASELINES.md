@@ -291,6 +291,61 @@ Readings (properties locked by tests):
   is *also* handled operationally by the P6 per-session input-hash correction
   rows; the grid above quantifies its economic magnitude.
 
+## §6.3 quantitative deliverables: break-even cost, capacity curve, size gates (2026-12-18)
+
+Plan §6.3 (lines 419-420) asks for three measured quantities beyond the named
+stress cells: *"Report break-even total cost in basis points, capacity as a
+curve rather than one number, and which account sizes meet all gates."*
+`research/baselines/stress_grid.py` derives all three from the same frozen
+runner/panel (window 2007-07-26..2026-11-03, \$100k unless stated); locked by
+`test_stress_grid.py::test_break_even_cost_brackets_zero_excess`,
+`::test_capacity_curves_are_curves_not_single_numbers`,
+`::test_size_gates_report_which_sizes_meet_all_gates`.
+
+**Break-even total cost (bps per year).** Scaling *both* cost components
+(spread+slippage+impact coefficient AND the commission multiplier) uniformly by
+a multiple `k`, net excess CAGR declines monotonically to zero. Log-scale
+bisection brackets the crossing and reports the all-in cost at that point as
+bps of mean NAV per year:
+
+| path | base excess CAGR | break-even `k` | break-even cost (bps/yr) | bps per half-turn |
+|---|---|---|---|---|
+| B1 | 4.71% | 509.8× | 394.4 | 7,469 |
+| B4 (cost-band) | 4.06% | 332.3× | 232.0 | 4,329 |
+
+B1 survives a larger uniform cost multiple than B4 because its per-turn cost
+is cheaper and its base excess is higher; the B4 cost-band controller trades
+less as costs rise, so its break-even is lower but still over 300× the frozen
+base cost — the economic conclusion has a wide, well-measured cost margin.
+
+**Capacity as a curve** (`capacity_curve`), not one number — each point
+re-evaluates integer-share sizing, the \$1 commission floor and the
+participation cap:
+
+| account size | B1 CAGR / exc / SR / MaxDD | B1 bps/yr | B4 CAGR / exc / SR / MaxDD | B4 bps/yr |
+|---|---|---|---|---|
+| \$10,000 | 6.10% / 4.56% / 0.535 / 23.8% | 1.1 | 4.67% / 3.14% / 0.420 / 22.7% | 2.5 |
+| \$25,000 | 5.85% / 4.32% / 0.504 / 24.3% | 0.7 | 4.90% / 3.37% / 0.449 / 22.3% | 2.0 |
+| \$100,000 | 6.24% / 4.71% / 0.551 / 24.3% | 0.5 | 5.59% / 4.06% / 0.532 / 21.9% | 1.1 |
+| \$250,000 | 5.79% / 4.26% / 0.511 / 24.6% | 0.5 | 5.59% / 4.06% / 0.544 / 21.3% | 0.6 |
+| \$1,000,000 | 6.08% / 4.55% / 0.525 / 24.3% | 0.5 | 5.87% / 4.34% / 0.574 / 22.1% | 0.4 |
+| \$10,000,000 | 5.99% / 4.45% / 0.558 / 21.4% | 0.6 | 7.31% / 5.78% / 0.625 / 22.6% | 0.3 |
+| \$100,000,000 | 4.81% / 3.28% / 0.514 / 18.0% | 0.5 | 7.29% / 5.76% / 0.637 / 24.0% | 0.3 |
+
+The \$1.00 commission floor is a fixed cost the small accounts cannot dilute,
+so all-in cost bps are worst at \$10k and improve with size; at \$100m the
+participation cap starts to bind on B1 (CAGR slips to 4.81%). Every point is a
+zero-failure path with positive CAGR — a genuine capacity curve, not a relabel.
+
+**Which sizes meet all §1 gates** (`size_gate_report`, reusing the frontier's
+single `GATES`/`gate_status` definition): on the frozen window **no account
+size at any tested scale clears all five §1 gates jointly** — CAGR < 10%,
+Sharpe < 1.00 and MaxDD > 15% at every size, while turnover/roll252 gates pass
+comfortably. That is the study's stopping-condition #3 outcome: publish the
+measured feasible frontier and retain the constraint (no leverage). The report
+carries the per-gate checks and the joint verdict per size so the failure
+pattern is reproducible, not asserted.
+
 
 `research/execution/test_ledger.py`, covering the §9 required evaluation
 tests (rf subtraction incl. zero-variance Sharpe=None, constant-price
