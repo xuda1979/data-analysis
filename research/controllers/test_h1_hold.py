@@ -160,3 +160,47 @@ def test_constants_frozen():
     assert DELTA == 0.0010
     assert COST_SCENARIOS == (1.0, 2.0)
     assert ROUND_TRIP_FLOOR == 0.0015
+
+
+# ---------------- §5 H1: pre-registered ablation verdict is REFUTED ----------
+
+def test_h1_preregistered_ablation_verdict_stays_refuted():
+    """Plan §5 H1: the ablation expectation is pre-registered —
+    'Full data/cost uncertainty (d) reduces half-turn turnover by >= 20%
+    versus cost-only no-trade bands (b), loses <= 0.5pp net CAGR, and does not
+    worsen drawdown by > 1pp on development folds.'
+
+    The published P4 verdict is REFUTED on the turnover margin (d) actually
+    trades +39.2% more than (b) because almost-idle (b) leaves (d)'s risk term
+    free to de-risk). Pin the whole-path margins so a code drift cannot flip
+    the recorded negative result back into a 'supported' claim without a
+    redisclosure — the same anti-relaxation guarantee the §10 gates carry.
+    """
+    from research.baselines.frontier import END
+    from research.baselines.report import path_metrics
+
+    panel = load_panel(end=END)
+    m = {}
+    for arm in ("b-cost-band", "d-full"):
+        r = run_strategy(panel, RunConfig(strategy="A1",
+                                          controller=H1Controller(arm)))
+        m[arm] = path_metrics(panel, r["days"], r["ledger"])
+    b, d = m["b-cost-band"], m["d-full"]
+
+    # published P4 values: (b) 0.0626 / 5.59% / 21.92%, (d) 0.0871 / 5.78% / 22.19%
+    assert abs(b["turnover_annual_half_turn"] - 0.0626) < 2e-4
+    assert abs(d["turnover_annual_half_turn"] - 0.0871) < 2e-4
+    assert abs(b["cagr"] * 100 - 5.59) < 0.02
+    assert abs(d["cagr"] * 100 - 5.78) < 0.02
+    assert abs(b["maxdd"] * 100 - 21.92) < 0.05
+    assert abs(d["maxdd"] * 100 - 22.19) < 0.05
+
+    # the REFUTED margin: turnover must NOT have fallen 20%
+    turn_change = d["turnover_annual_half_turn"] / b["turnover_annual_half_turn"] - 1.0
+    assert turn_change > 0.0, \
+        f"(d) now reduces turnover ({turn_change:+.1%}) — the refuted verdict flipped"
+    assert abs(turn_change - 0.3921) < 0.002, \
+        f"turnover margin drifted to {turn_change:+.3%} off the published +39.2%"
+    # the two supported margins stay within their pre-registered bounds
+    assert (d["cagr"] - b["cagr"]) * 100 <= 0.5 + 1e-9
+    assert (d["maxdd"] - b["maxdd"]) * 100 <= 1.0 + 1e-9
