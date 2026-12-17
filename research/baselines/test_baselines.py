@@ -748,3 +748,46 @@ def test_plan_section_9_required_tests_exist():
             if not hasattr(m, attr):
                 missing.append(f"{bullet}: {mod}.{attr}")
     assert not missing, "missing required §9 tests:\n" + "\n".join(missing)
+
+
+# ---------------- gate-1: free-access source provenance recorded -------------
+
+def test_used_price_source_is_recorded_and_keyless():
+    """Gate-1 (integrity) 'free-access recorded': the price source the panel
+    ACTUALLY loads must be the same free/keyless source whose qualification is
+    recorded, not a silent swap to a paid/entitled endpoint.
+
+    The panel fetches via world_trader.sources.eod (Yahoo v8 chart, keyless);
+    every on-disk snapshot is labelled 'yahoo-chart'. This lock ties the code
+    constant, the snapshot label, and the recorded P1 qualification together so
+    a change to the source endpoint or label cannot pass unrecorded. The sealed
+    manifest is NOT edited here (its hash is checked by verify_freeze)."""
+    from pathlib import Path
+    import glob, json
+
+    ROOT = Path(__file__).resolve().parents[2]
+
+    # 1) the adapter's base endpoint is the Yahoo v8 chart API (keyless)
+    import world_trader.sources.eod as eod
+    assert "query1.finance.yahoo.com/v8/finance/chart" in eod.BASE, \
+        f"price-source endpoint drifted: {eod.BASE}"
+
+    # 2) fetch_panel labels the snapshot with the recorded dataset source
+    src = (ROOT / "research/data/fetch_panel.py").read_text()
+    assert '"source": "yahoo-chart"' in src, "fetch_panel source label drifted"
+
+    # 3) any on-disk snapshot carries that label (when snapshots exist)
+    snaps = [p for p in glob.glob(str(ROOT / "research/data/panel/*.json"))
+             if "coverage_report" not in p]
+    for p in snaps:
+        label = json.loads(Path(p).read_text()).get("source")
+        assert label == "yahoo-chart", f"{Path(p).name}: source label {label!r}"
+
+    # 4) the qualification record documents this exact keyless endpoint and
+    #    discloses that gate-1 integrity still needs an independent entitled
+    #    source before promotion (the honest single-provider limitation).
+    qual = (ROOT / "research/data/P1_QUALIFICATION.md").read_text()
+    assert "query1/v8/finance/chart/{sym}` keyless" in qual, \
+        "P1 qualification no longer records the keyless v8 chart endpoint"
+    assert "Integrity gate for promotion still requires an independent entitled source" in qual, \
+        "P1 integrity-gate limitation disclosure was dropped"

@@ -1,0 +1,27 @@
+2008: total=8742 raw=8742 dup=0 kept=8742 pages=89 [01q total=6012 kept=6012 dup=0; 04q total=1177 kept=1177 dup=0; 07q total=787 kept=787 dup=0; 10q total=766 kept=766 dup=0] run=806s
+2009: total=9632 raw=9632 dup=0 kept=9632 pages=99 [01q total=5883 kept=5883 dup=0; 04q total=1707 kept=1707 dup=0; 07q total=1022 kept=1022 dup=0; 10q total=1020 kept=1020 dup=0] run=1683s
+2010: total=9269 raw=9269 dup=3 kept=9266 pages=95 [01q total=5745 kept=5743 dup=2; 04q total=1634 kept=1633 dup=1; 07q total=889 kept=889 dup=0; 10q total=1001 kept=1001 dup=0] run=2449s
+2011: total=9180 raw=9180 dup=2 kept=9178 pages=94 [01q total=5742 kept=5740 dup=2; 04q total=1565 kept=1565 dup=0; 07q total=948 kept=948 dup=0; 10q total=925 kept=925 dup=0] run=3288s
+2012: total=8598 raw=8598 dup=5 kept=8593 pages=88 [01q total=5439 kept=5434 dup=5; 04q total=1483 kept=1483 dup=0; 07q total=825 kept=825 dup=0; 10q total=851 kept=851 dup=0] run=3983s
+2013: total=8373 raw=8373 dup=3 kept=8370 pages=86 [01q total=4832 kept=4829 dup=3; 04q total=1861 kept=1861 dup=0; 07q total=876 kept=876 dup=0; 10q total=804 kept=804 dup=0] run=4702s
+2014: total=8253 raw=8253 dup=4 kept=8249 pages=84 [01q total=5361 kept=5357 dup=4; 04q total=1390 kept=1390 dup=0; 07q total=742 kept=742 dup=0; 10q total=760 kept=760 dup=0] run=5357s
+2015: total=7964 raw=7964 dup=1 kept=7963 pages=82 [01q total=5439 kept=5438 dup=1; 04q total=1225 kept=1225 dup=0; 07q total=687 kept=687 dup=0; 10q total=613 kept=613 dup=0] run=5955s
+2016: total=7549 raw=7549 dup=1 kept=7548 pages=77 [01q total=5244 kept=5243 dup=1; 04q total=1088 kept=1088 dup=0; 07q total=641 kept=641 dup=0; 10q total=576 kept=576 dup=0] run=6475s
+2017: total=7217 raw=7217 dup=1 kept=7216 pages=75 [01q total=5107 kept=5106 dup=1; 04q total=1001 kept=1001 dup=0; 07q total=551 kept=551 dup=0; 10q total=558 kept=558 dup=0] run=7023s
+2018: total=7101 raw=7101 dup=0 kept=7101 pages=74 [01q total=4709 kept=4709 dup=0; 04q total=1338 kept=1338 dup=0; 07q total=529 kept=529 dup=0; 10q total=525 kept=525 dup=0] run=7633s
+2019: total=6874 raw=6874 dup=0 kept=6874 pages=71 [01q total=4651 kept=4651 dup=0; 04q total=1188 kept=1188 dup=0; 07q total=517 kept=517 dup=0; 10q total=518 kept=518 dup=0] run=8156s
+2020: total=6674 raw=6674 dup=0 kept=6674 pages=68 [01q total=4870 kept=4870 dup=0; 04q total=865 kept=865 dup=0; 07q total=492 kept=492 dup=0; 10q total=447 kept=447 dup=0] run=8648s
+2021: total=7459 raw=7459 dup=0 kept=7459 pages=77 [01q total=5311 kept=5311 dup=0; 04q total=1084 kept=1084 dup=0; 07q total=524 kept=524 dup=0; 10q total=540 kept=540 dup=0] run=9257s
+2022: total=7907 raw=7907 dup=8 kept=7899 pages=80 [01q total=5893 kept=5885 dup=8; 04q total=1046 kept=1046 dup=0; 07q total=470 kept=470 dup=0; 10q total=498 kept=498 dup=0] run=10039s
+Traceback (most recent call last):
+  File "/home/david/software/data-analysis/campaign/hunts/INCUBATOR_FEASIBILITY_1/work/acquire_edgar_10k.py", line 204, in <module>
+    main()
+  File "/home/david/software/data-analysis/campaign/hunts/INCUBATOR_FEASIBILITY_1/work/acquire_edgar_10k.py", line 153, in main
+    (qrows, qpages, qtotal, qraw, qdup) = enumerate_period(y, lo, hi, seen_docs)
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/david/software/data-analysis/campaign/hunts/INCUBATOR_FEASIBILITY_1/work/acquire_edgar_10k.py", line 105, in enumerate_period
+    d = fetch(period_url(y, lo, hi, off))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/david/software/data-analysis/campaign/hunts/INCUBATOR_FEASIBILITY_1/work/acquire_edgar_10k.py", line 78, in fetch
+    raise RuntimeError(f"fetch failed after {tries} tries: {last!r}")
+RuntimeError: fetch failed after 5 tries: URLError(gaierror(-3, 'Temporary failure in name resolution'))

@@ -1,0 +1,150 @@
+{
+  "source": "https://efts.sec.gov/LATEST/search-index",
+  "forms": "10-K,10-K/A",
+  "q": "\"item 1a\"",
+  "periods": "2008-01-01..2026-12-31",
+  "unit": "document (adsh may multi)",
+  "docs": 148311,
+  "raw_hits": 148344,
+  "dup_hits": 33,
+  "sha256": "7b03efde21123f915519df183adfc6e2e5ebdce7b537dc74e2fc790b52851bb8",
+  "sha16": "7b03efde21123f91",
+  "per_year": {
+    "2008": {
+      "total_docs": 8742,
+      "raw": 8742,
+      "dup": 3,
+      "pages": 89,
+      "kept": 8739
+    },
+    "2009": {
+      "total_docs": 9632,
+      "raw": 9632,
+      "dup": 0,
+      "pages": 99,
+      "kept": 9632
+    },
+    "2010": {
+      "total_docs": 9269,
+      "raw": 9269,
+      "dup": 2,
+      "pages": 95,
+      "kept": 9267
+    },
+    "2011": {
+      "total_docs": 9180,
+      "raw": 9180,
+      "dup": 0,
+      "pages": 94,
+      "kept": 9180
+    },
+    "2012": {
+      "total_docs": 8598,
+      "raw": 8598,
+      "dup": 5,
+      "pages": 88,
+      "kept": 8593
+    },
+    "2013": {
+      "total_docs": 8373,
+      "raw": 8373,
+      "dup": 3,
+      "pages": 86,
+      "kept": 8370
+    },
+    "2014": {
+      "total_docs": 8253,
+      "raw": 8253,
+      "dup": 2,
+      "pages": 84,
+      "kept": 8251
+    },
+    "2015": {
+      "total_docs": 7964,
+      "raw": 7964,
+      "dup": 0,
+      "pages": 82,
+      "kept": 7964
+    },
+    "2016": {
+      "total_docs": 7549,
+      "raw": 7549,
+      "dup": 0,
+      "pages": 77,
+      "kept": 7549
+    },
+    "2017": {
+      "total_docs": 7217,
+      "raw": 7217,
+      "dup": 0,
+      "pages": 75,
+      "kept": 7217
+    },
+    "2018": {
+      "total_docs": 7101,
+      "raw": 7101,
+      "dup": 1,
+      "pages": 74,
+      "kept": 7100
+    },
+    "2019": {
+      "total_docs": 6874,
+      "raw": 6874,
+      "dup": 1,
+      "pages": 71,
+      "kept": 6873
+    },
+    "2020": {
+      "total_docs": 6674,
+      "raw": 6674,
+      "dup": 0,
+      "pages": 68,
+      "kept": 6674
+    },
+    "2021": {
+      "total_docs": 7459,
+      "raw": 7459,
+      "dup": 1,
+      "pages": 77,
+      "kept": 7458
+    },
+    "2022": {
+      "total_docs": 7907,
+      "raw": 7907,
+      "dup": 7,
+      "pages": 80,
+      "kept": 7900
+    },
+    "2023": {
+      "total_docs": 7434,
+      "raw": 7434,
+      "dup": 6,
+      "pages": 76,
+      "kept": 7428
+    },
+    "2024": {
+      "total_docs": 6919,
+      "raw": 6919,
+      "dup": 1,
+      "pages": 71,
+      "kept": 6918
+    },
+    "2025": {
+      "total_docs": 6647,
+      "raw": 6647,
+      "dup": 0,
+      "pages": 68,
+      "kept": 6647
+    },
+    "2026": {
+      "total_docs": 6552,
+      "raw": 6552,
+      "dup": 1,
+      "pages": 66,
+      "kept": 6551
+    }
+  },
+  "poll_s": 0.45,
+  "runtime_s": 4575,
+  "generator": "acquire_edgar_10k.py"
+}

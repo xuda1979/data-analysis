@@ -11,18 +11,18 @@
   "pin_ok": true,
   "verdict": "PIN-OK",
   "detail": {
-   "n_bytes": 36397,
-   "n_lines_total": 319,
-   "n_rows_total": 318,
+   "n_bytes": 37440,
+   "n_lines_total": 328,
+   "n_rows_total": 327,
    "sealed_prefix_sha256": "cae23d09649b1917a77d978e1fbfcac49b52b88961479bdece1a576384339fd1"
   }
  },
  "coverage_audit": {
-  "n_rows": 318,
-  "n_dates": 36,
+  "n_rows": 327,
+  "n_dates": 37,
   "n_symbols": 9,
   "first_date": "2026-09-08",
-  "last_date": "2026-12-15",
+  "last_date": "2026-12-16",
   "n_calendar_months": 4,
   "months": [
    "2026-09",
@@ -42,10 +42,10 @@
    "var_monotone_neg": true,
    "no_nan_factors": true
   },
-  "panel_sha256": "9b5c8b96c8898004c120b9000104a711d6f43ea15e50a129580fe2c52c344a69"
+  "panel_sha256": "64139925b976a2737e5147cef714175e0e7f53e6096f313a80e356732bad0b72"
  },
  "span_guard": {
-  "dates_accrued": 36,
+  "dates_accrued": 37,
   "months_accrued": 4,
   "min_dates": 60,
   "min_months": 3,

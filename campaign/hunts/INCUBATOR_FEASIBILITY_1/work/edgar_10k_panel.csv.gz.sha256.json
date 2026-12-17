@@ -1,0 +1,24 @@
+{
+  "source": "https://efts.sec.gov/LATEST/search-index",
+  "forms": "10-K,10-K/A",
+  "q": "\"item 1a\"",
+  "periods": "2008-01-01..2008-12-31",
+  "unit": "document (adsh may multi)",
+  "docs": 8740,
+  "raw_hits": 8742,
+  "dup_hits": 2,
+  "sha256": "c688cc25aee4722b4fc2adc656df3161122472d11884bb33410b8e8abf8c92f5",
+  "sha16": "c688cc25aee4722b",
+  "per_year": {
+    "2008": {
+      "total_docs": 8742,
+      "raw": 8742,
+      "dup": 2,
+      "pages": 89,
+      "kept": 8740
+    }
+  },
+  "poll_s": 0.45,
+  "runtime_s": 834,
+  "generator": "acquire_edgar_10k.py"
+}

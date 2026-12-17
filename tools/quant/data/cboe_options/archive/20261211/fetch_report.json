@@ -1,0 +1,92 @@
+{
+ "fetch_time": "2026-12-12T05:30:44",
+ "date": "20261211",
+ "symbols_ok": [
+  "AAPL",
+  "GLD",
+  "IWM",
+  "MSFT",
+  "NVDA",
+  "QQQ",
+  "SPY",
+  "TLT",
+  "TSLA"
+ ],
+ "symbols_fail": {},
+ "files": {
+  "AAPL": {
+   "sha256": "385ce35e50ae7bf753488ac29f63a27c4d69e5794d9d2b2674a7e4100add6db4",
+   "bytes": 299423,
+   "spot": 339.44,
+   "iv30": 24.204,
+   "n_contracts": 3678
+  },
+  "GLD": {
+   "sha256": "7a4c5eca2b18b41dbd50eb166684d72228259aba5bac9011f459d7964f815cbf",
+   "bytes": 594722,
+   "spot": 341.3,
+   "iv30": 26.489,
+   "n_contracts": 7454
+  },
+  "IWM": {
+   "sha256": "6c5af540c6de8687d06bceeafd3498aff086a92c59b7ca32aee813d877284cc2",
+   "bytes": 475715,
+   "spot": 263.765,
+   "iv30": 21.104,
+   "n_contracts": 5840
+  },
+  "MSFT": {
+   "sha256": "325d97b9a810e5475f4ea7744cb1a0a83d44de12f5df5ef1c8509a18065713f8",
+   "bytes": 382584,
+   "spot": 440.7,
+   "iv30": 35.545,
+   "n_contracts": 4678
+  },
+  "NVDA": {
+   "sha256": "9effa98f06f0f52bd8ee4c69b33ab0234a2f5df2514757284c5f2c13cf139b3f",
+   "bytes": 391576,
+   "spot": 127.8388,
+   "iv30": 59.932,
+   "n_contracts": 4690
+  },
+  "QQQ": {
+   "sha256": "68df614e048e78c3f5f1aea095c9a21e95db5adb2fe542595a4e1f6afd115313",
+   "bytes": 930828,
+   "spot": 641.46,
+   "iv30": 27.628,
+   "n_contracts": 11196
+  },
+  "SPY": {
+   "sha256": "a9efe97cbdd9f41c2b8bda90591e36976d8f7d7333d02189ebb04821991c25b0",
+   "bytes": 1005204,
+   "spot": 706.99,
+   "iv30": 19.414,
+   "n_contracts": 12108
+  },
+  "TLT": {
+   "sha256": "073381c2df997fc51e49018aa5066374451973cde7f4ebcbc1b9bd4af377460f",
+   "bytes": 217751,
+   "spot": 81.72,
+   "iv30": 10.34,
+   "n_contracts": 2718
+  },
+  "TSLA": {
+   "sha256": "7cd3058dd53fe5c451fee0692b27772c12a9324ac09950cec2868a6710d87248",
+   "bytes": 455588,
+   "spot": 349.42,
+   "iv30": 49.195,
+   "n_contracts": 5588
+  }
+ },
+ "trade_dates": {
+  "SPY": "20261211",
+  "QQQ": "20261211",
+  "IWM": "20261211",
+  "TLT": "20261211",
+  "GLD": "20261211",
+  "AAPL": "20261211",
+  "MSFT": "20261211",
+  "NVDA": "20261211",
+  "TSLA": "20261211"
+ }
+}
