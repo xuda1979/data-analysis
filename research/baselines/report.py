@@ -12,11 +12,13 @@ Pre-T0 outer intervals are retrospective development diagnostics.
 """
 from __future__ import annotations
 
+import csv
 import math
+from datetime import date
 
 from research.baselines.folds import build_folds
 from research.baselines.metrics import compute_metrics
-from research.baselines.panel import Panel
+from research.baselines.panel import PANEL_DIR, Panel
 from research.baselines.runner import DayRecord, run_strategy
 
 
@@ -206,6 +208,73 @@ def _nav_metrics(panel: Panel, sessions: list, nav: list) -> dict:
     """§1 metrics for a synthetic NAV path (no fills, no costs)."""
     rf = [panel.rf_daily[panel.idx(s)] for s in sessions]
     return compute_metrics(sessions, nav, rf).to_dict()
+
+
+CPI_PATH = PANEL_DIR / "CPIAUCSL.csv"
+
+
+def load_cpi(path=None) -> list:
+    """Monthly CPI-U (CPIAUCSL) from the keyless FRED fredgraph.csv snapshot,
+    stored beside the DGS3MO risk-free file. Returns [(YYYY-MM-01, float)]
+    sorted; blank/non-numeric rows skipped. Public source, ex-post only."""
+    path = path if path is not None else CPI_PATH
+    out = {}
+    with path.open() as fh:
+        for row in csv.DictReader(fh):
+            val = row["value"].strip()
+            if val in ("", ".", "NaN"):
+                continue
+            out[row["date"][:7] + "-01"] = float(val)
+    return sorted(out.items())
+
+
+def real_cagr_report(sessions: list, nav: list, cpi=None) -> dict:
+    """Plan §1 (lines 68-69): report real CAGR against a public inflation
+    series as an EX-POST diagnostic; revised inflation never feeds back into
+    decisions.
+
+    CPI is monthly while NAV is daily, so: (a) the window is truncated to the
+    span the CPI snapshot covers on both boundary months (a carried or zero
+    inflation assumption beyond coverage is NOT used), and (b) the nominal CAGR
+    is recomputed over that same truncated span so the deflation is
+    like-for-like. The month-level index is applied to the month containing
+    each boundary date (a ~half-month approximation, disclosed)."""
+    cpi = cpi if cpi is not None else load_cpi()
+    cmap = dict(cpi)
+    covered = [i for i, s in enumerate(sessions)
+               if cmap.get(s[:7] + "-01") is not None]
+    if len(covered) < 2:
+        return {"error": "CPI coverage does not span two sessions"}
+    i0, i1 = covered[0], covered[-1]
+    c0 = cmap[sessions[i0][:7] + "-01"]
+    c1 = cmap[sessions[i1][:7] + "-01"]
+    n0, n1 = nav[i0], nav[i1]
+    days = (date.fromisoformat(sessions[i1])
+            - date.fromisoformat(sessions[i0])).days
+    years = days / 365.25
+    if years <= 0 or n0 <= 0 or n1 <= 0 or c0 <= 0:
+        return {"error": "degenerate span"}
+    nominal = (n1 / n0) ** (1.0 / years) - 1.0
+    real_ratio = (n1 / n0) * (c0 / c1)
+    real = real_ratio ** (1.0 / years) - 1.0 if real_ratio > 0 else None
+    infl = (c1 / c0) ** (1.0 / years) - 1.0
+    return {
+        "nominal_cagr": nominal,
+        "real_cagr": real,
+        "inflation_annualized": infl,
+        "start_session": sessions[i0],
+        "end_session": sessions[i1],
+        "cpi_start": c0,
+        "cpi_end": c1,
+        "span_years": years,
+        "truncated": (i0 != 0 or i1 != len(sessions) - 1),
+        "cpi_last_month": cpi[-1][0] if cpi else None,
+        "cpi_source": "FRED CPIAUCSL (keyless fredgraph.csv snapshot)",
+        "note": ("ex-post diagnostic (plan §1 line 69). Monthly CPI applied to "
+                 "the month containing each boundary date; window truncated to "
+                 "CPI coverage with nominal CAGR reported over the same span. "
+                 "Revised inflation never feeds back into decisions."),
+    }
 
 
 def _maxdd(nav: list) -> float:
@@ -399,6 +468,8 @@ def run_report(panel: Panel, config) -> dict:
                    "liquidate_at_end": config.liquidate_at_end},
         "path": path_metrics(panel, days, ledger),
         "report_list": report_list_stats(panel, days, ledger),
+        "real_cagr": real_cagr_report([d.session for d in days],
+                                      [d.nav for d in days]),
         "folds": fold_table(panel, days, ledger),
         "b0_references": b0_references(panel),
         "turnover_breakdown": turnover_breakdown(days),

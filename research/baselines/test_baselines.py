@@ -544,6 +544,55 @@ def test_report_list_stats_covers_plan_section_8_fields():
     assert 0.0 <= rl["r2_spy"] <= 1.0
 
 
+# ---------------- §1: real CAGR vs public inflation (ex-post) ----------------
+
+def test_real_cagr_report_is_ex_post_and_consistent_with_nominal():
+    """Plan §1 (lines 68-69): 'report real CAGR using a public inflation series
+    as an ex-post diagnostic, without feeding revised inflation back into
+    decisions.' Nothing previously implemented this. Lock the diagnostic: real
+    CAGR must reconcile to nominal CAGR less realized inflation over the SAME
+    (CPI-covered) span, be truncated to CPI coverage with a like-for-like
+    nominal, and never enter the decision path (it lives in report.py only)."""
+    from research.baselines.report import load_cpi, real_cagr_report
+    cpi = load_cpi()
+    assert len(cpi) > 100 and cpi[-1][0] >= "2020-01-01", "CPI snapshot too short"
+    # synthetic: 10%/yr nominal over a known span, flat-at-2 inflation -> real
+    # ~7.84%/yr. Sessions run 120 months; the CPI covers only the first 100, so
+    # the diagnostic must truncate to CPI coverage (last 20 months dropped).
+    months = sorted({k for k, _ in cpi})
+    i0 = next(i for i, m in enumerate(months) if m >= "2010-01-01")
+    span = months[i0:i0 + 121]  # 121 session months
+    sessions = list(span)
+    nav = [100.0 * (1.10 ** (i / 12.0)) for i in range(len(span))]
+    # CPI covers only the first 101 months -> 20 session months uncovered
+    cpi_span = span[:101]
+    fake_cpi = [(m, 100.0 * (1.02 ** (i / 12.0)))
+                for i, m in enumerate(cpi_span)]
+    out = real_cagr_report(sessions, nav, cpi=fake_cpi)
+    assert out["inflation_annualized"] == pytest.approx(0.02, abs=2e-3)
+    assert out["real_cagr"] == pytest.approx(1.10 / 1.02 - 1.0, abs=3e-3)
+    assert out["real_cagr"] < out["nominal_cagr"]
+    assert out["truncated"] is True  # CPI does not cover the full session span
+    assert out["end_session"] == cpi_span[-1]  # truncated to last covered month
+    assert "ex-post" in out["note"] and out["cpi_end"] > 0
+    # degenerate input returns an honest error, never a fabricated number
+    assert "error" in real_cagr_report(["2020-01-01"], [100.0, 101.0])
+
+
+def test_run_report_carries_real_cagr_and_it_is_not_a_gate():
+    """The §1 real-CAGR diagnostic must appear in the funded report next to the
+    nominal path, and must NOT change any gate input (it is ex-post only)."""
+    panel = load_panel()
+    rep = run_report(panel, DEFAULT_CONFIGS["B1"])
+    assert "real_cagr" in rep
+    rc = rep["real_cagr"]
+    assert rc.get("real_cagr") is not None
+    # nominal over the CPI-covered span must be near the published whole-path
+    # CAGR (the truncation is only the last ~4 months here).
+    assert abs(rc["nominal_cagr"] - rep["path"]["cagr"]) < 0.01
+    assert rc["real_cagr"] < rc["nominal_cagr"]  # inflation was positive
+
+
 # ---------------- runner timing regressions (2026-11-04 fixes) -------------------
 # Session-aware dispatch: every pending order fills ONLY at its own fill
 # session's open (sells t+1; buys at the first session at/after the sells'

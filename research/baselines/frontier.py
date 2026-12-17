@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT))
 
 from research.baselines.panel import load_panel
 from research.baselines.report import (b0_references, matched_static_cash_blend,
-                                       path_metrics)
+                                       path_metrics, real_cagr_report)
 from research.baselines.runner import DEFAULT_CONFIGS, RunConfig, run_strategy
 from research.controllers.h1_hold import H1Controller
 from research.controllers.h2_budget import H2Controller
@@ -182,6 +182,24 @@ def main() -> int:
     for name, bm in b0.items():
         sh = f"{bm['sharpe']:.3f}" if bm["sharpe"] is not None else "  -  "
         print(f"| {name:<9} | {bm['cagr']*100:5.2f}% | {sh} | {bm['maxdd']*100:5.2f}% |")
+
+    # §1 (lines 68-69) real CAGR vs public inflation — ex-post diagnostic only.
+    print()
+    print("| config | nominal CAGR (CPI span) | inflation | real CAGR | span end |")
+    print("|---|---|---|---|---|")
+    real_by_label = {}
+    for x in ranked:
+        rc = real_cagr_report([d.session for d in days_by_label[x["label"]]],
+                              [d.nav for d in days_by_label[x["label"]]])
+        real_by_label[x["label"]] = rc
+        if "error" in rc:
+            print(f"| {x['label']:<11} | - | - | - | - |")
+            continue
+        print(f"| {x['label']:<11} | {rc['nominal_cagr']*100:5.2f}% | "
+              f"{rc['inflation_annualized']*100:5.2f}% | {rc['real_cagr']*100:5.2f}% | "
+              f"{rc['end_session']} |")
+    print("  (ex-post only, plan §1 line 69. Window truncated to CPI coverage;")
+    print("   revised inflation never feeds back into decisions.)")
 
     # §8 (line 544-545) matched static cash blend at comparable realized
     # volatility — explanatory diagnostic, never an investable rule.

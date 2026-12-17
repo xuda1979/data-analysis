@@ -29,6 +29,9 @@ research/data/panel/*
 # evaluation input so metric reproduction does not depend on FRED refetch
 !research/data/panel/DGS3MO.csv
 !research/data/panel/DGS10.csv
+# frozen CPI-U snapshot (FRED CPIAUCSL fredgraph.csv) — tracked as the ex-post
+# real-CAGR diagnostic input so its reproduction does not depend on FRED refetch
+!research/data/panel/CPIAUCSL.csv
 
 # Real-data history cache (regenerable via tools/quant/data_history.py)
 # (/* patterns + parent negations keep the archive subtree re-includable;
