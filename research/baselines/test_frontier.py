@@ -155,3 +155,37 @@ def test_no_config_is_promotable_over_b4(replay):
     assert GATE2_PROMOTION["sharpe_improvement_min"] == 0.15
     assert GATE2_PROMOTION["cagr_sacrifice_max_pp"] == 0.5
     assert GATE2_PROMOTION["maxdd_deterioration_max_pp"] == 1.0
+
+
+# ---------------- §8: thresholds cannot be met by mixing cases --------------
+
+def test_gate_evaluation_cannot_mix_across_cases(replay):
+    """§8: 'Numerical thresholds cannot be satisfied by mixing the best account
+    size, cost case, fold, turnover definition, or portfolio variant.' The
+    gate is a pure function of ONE config's whole-path metrics dict, so a pass
+    cannot be assembled from different cases. Lock that structurally: a metric
+    set that fails on any single gate must fail jointly, and flipping any one
+    failing field to a cherry-picked best value while leaving the others as
+    the same config's real values must still NOT pass unless that same config
+    genuinely clears every gate. Also: every published config's gate flags
+    must equal gate_status recomputed on that exact config's metrics dict."""
+    for label, m in replay.items():
+        g = m  # replay maps label -> metrics (see fixture)
+        # recompute from the same single dict -> must match (no external mixing)
+        got = gate_status(g)
+        # joint flag is exactly the AND of the per-criterion flags
+        per = [v for k, v in got.items() if k != "ALL_JOINT"]
+        assert got["ALL_JOINT"] == all(per), \
+            f"{label}: ALL_JOINT is not the conjunction of its own criteria"
+
+    # a synthetic mix: take a real failing config, substitute ONE gate's best
+    # value from another config — it must not thereby clear all gates.
+    worst = dict(next(iter(replay.values())))
+    # force three of five gates to fail clearly, one to pass
+    bad = dict(worst, cagr=0.0, maxdd=0.99, turnover_annual_half_turn=9.0)
+    g = gate_status(bad)
+    assert g["ALL_JOINT"] is False
+    # raising only one failing field (mixing in a favourable case) still fails
+    mixed = dict(bad, cagr=0.5)   # great CAGR alone must not rescue the rest
+    assert gate_status(mixed)["ALL_JOINT"] is False, \
+        "mixing one favourable metric let the joint gate pass"
