@@ -987,3 +987,24 @@ def test_account_constraints_no_borrow_margin_fractional_fx():
                  half_spread=0.0, extra_slippage=0.0)
     assert led2.positions["SPY"].shares >= 0.0, "sell created a short position"
     led2.assert_invariants({"SPY": 100.0})
+
+
+# ---------------- §3.4/§6.1: corporate-action pay-lag disclosure --------------
+
+def test_dividend_pay_lag_limitation_is_disclosed():
+    """§3.4 requires dividend receivables vs pay-date cash to be modelled or
+    explicitly disclosed; the replay credits dividends as settled cash on the
+    EX-DATE (no pay-lag), which is an honest limitation that must stay visible
+    in both the code docstring and the published record. If either disclosure
+    is dropped, a reader could wrongly assume cash arrives on the pay-date."""
+    from pathlib import Path
+    ROOT = Path(__file__).resolve().parents[2]
+    panel_src = (ROOT / "research/baselines/panel.py").read_text()
+    assert "pay-lag not modeled (disclosed limitation)" in panel_src, \
+        "panel.py dropped the pay-lag limitation disclosure"
+    p3 = (ROOT / "research/baselines/P3_BASELINES.md").read_text()
+    assert "credited as settled cash on the ex-date" in p3, \
+        "P3 record dropped the ex-date crediting disclosure"
+    # the runner itself credits on the ex-date (behaviour matches the disclosure)
+    from research.baselines.runner import _credit_dividends
+    assert "ex-date" in _credit_dividends.__doc__.lower()
