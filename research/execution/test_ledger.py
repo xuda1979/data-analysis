@@ -748,3 +748,35 @@ def test_commission_schedules_match_protocol_cost_model():
     for must in ("0.005/share", "min USD 1.00", "0.0035/share",
                  "min USD 0.35", "cap 1%"):
         assert must in ref, f"protocol cost_model dropped {must!r}"
+
+
+# ---------------- §6.4: sleeve netting is vacuous (one flat account) --------
+
+def test_account_is_flat_so_sleeve_netting_is_vacuously_satisfied():
+    """§6.4: 'Portfolio-level sleeve netting must be reconciled to actual
+    underlying holdings.' That rule presumes a sleeve layer that could hold
+    offsetting positions in the same symbol under different labels. This
+    account has NO sleeve layer: one Ledger holds a single positions dict keyed
+    by SYMBOL, so two 'sleeves' literally cannot hold the same instrument
+    separately — netting is the identity. Pin that structure so a future sleeve
+    abstraction (which would reintroduce the netting risk) is caught, and check
+    that attribution (`origin`) never fragments a position."""
+    from research.execution.ledger import Ledger, Order
+    from datetime import date
+
+    led = Ledger(initial_cash=100_000.0)
+    # two fills for SPY attributed to DIFFERENT origins still land in ONE
+    # Position — attribution is a label, not a partition of holdings
+    o1 = Order("SPY", "buy", 100, 100.0, date(2026, 1, 6), "sleeve-A",
+               date(2026, 1, 5))
+    o2 = Order("SPY", "buy", 50, 100.0, date(2026, 1, 7), "sleeve-B",
+               date(2026, 1, 6))
+    for o in (o1, o2):
+        led.execute(o, fill_price=100.0, adv_dollars=1e12, daily_vol=0.01,
+                    half_spread=0.0, extra_slippage=0.0)
+    # exactly one SPY key, and it holds the netted 150 shares
+    assert set(led.positions) == {"SPY"}
+    assert led.positions["SPY"].shares == pytest.approx(150.0)
+    # the positions mapping is keyed by instrument, never by (sleeve, symbol)
+    assert all(isinstance(k, str) for k in led.positions), \
+        "a positions key is not a bare symbol — a sleeve partition appeared"
