@@ -8,6 +8,20 @@
 - Rolling 252-session half-turn = max over FULL 252-session windows of the
   window sum of tau (no partial-window annualization; None if < 252 sessions)
 
+§8 report-list statistics (the plan requires these reported alongside the §1
+gates; they are reporting only — no promotion gate reads them):
+
+- Worst rolling 12 months = min over FULL 252-return windows of the compounded
+  return (None if < 252 returns). The 12-month horizon is 252 sessions.
+- Sortino = sqrt(252) * mean(r_t - rf_t) / downside_dev, downside_dev =
+  sqrt(mean(min(r_t - rf_t, 0)^2)) (None if downside_dev == 0).
+- Calmar = CAGR / MaxDD (None if MaxDD == 0).
+- Duration underwater = longest run of sessions whose mark is below the prior
+  running peak (`underwater_longest_sessions`) and the fraction of sessions
+  below that peak (`underwater_fraction`).
+- Expected shortfall = mean of the worst ceil(5%) of daily returns (None if
+  < 1 return).
+
 Zero-variance Sharpe is undefined (None), never infinite. Drawdown is a
 positive magnitude; losses are negative returns. sessions[0] carries the
 pre-interval mark (nav[0]); returns accrue from index 1.
@@ -38,13 +52,22 @@ class Metrics:
     commission_total: float
     gross_exposure_max: float       # max over marks of risky/NAV
     trades: int
+    # §8 report-list statistics (reporting only; no promotion gate reads them)
+    worst_rolling_12mo: float | None       # min compounded 252-return window
+    sortino: float | None                  # annualized excess / downside dev
+    calmar: float | None                   # CAGR / MaxDD
+    underwater_longest_sessions: int       # longest run below prior peak
+    underwater_fraction: float             # fraction of sessions below peak
+    expected_shortfall: float | None       # mean of worst ceil(5%) daily returns
     annual_returns: dict = field(default_factory=dict)   # year -> simple return
 
     def to_dict(self) -> dict:
         d = self.__dict__.copy()
         for k in ("cagr", "vol", "maxdd", "worst_day", "sharpe",
                   "turnover_annual_half_turn", "rolling_252_half_turn_max",
-                  "cost_total", "commission_total", "gross_exposure_max"):
+                  "cost_total", "commission_total", "gross_exposure_max",
+                  "worst_rolling_12mo", "sortino", "calmar",
+                  "underwater_fraction", "expected_shortfall"):
             if d.get(k) is not None:
                 d[k] = round(d[k], 6)
         return d
@@ -110,6 +133,48 @@ def compute_metrics(sessions: list, nav: list, rf_daily: list,
         annual_returns[y][1] = nav[i]
     annual_returns = {y: v[1] / v[0] - 1.0 for y, v in sorted(annual_returns.items())}
 
+    # ---- §8 report-list statistics (reporting only) --------------------------
+    # Worst rolling 12 months: min compounded return over full 252-return
+    # windows. Needs >= 252 returns; None otherwise.
+    worst_roll_12mo = None
+    if len(rets) >= 252:
+        worst_roll_12mo = math.inf
+        window_prod = 1.0
+        for i in range(len(rets)):
+            window_prod *= (1.0 + rets[i])
+            if i >= 252:
+                window_prod /= (1.0 + rets[i - 252])
+            if i >= 251:
+                worst_roll_12mo = min(worst_roll_12mo, window_prod - 1.0)
+
+    # Sortino: annualized mean excess over downside deviation on excess returns.
+    downside = [min(x, 0.0) for x in ex]
+    ddev = math.sqrt(sum(x * x for x in downside) / len(downside)) if downside else 0.0
+    sortino = math.sqrt(252.0) * mean_ex / ddev if ddev > 0 else None
+
+    # Calmar: CAGR / MaxDD (both already whole-path).
+    calmar = cagr / maxdd if maxdd > 0 else None
+
+    # Duration underwater: longest and fractional time below the running peak.
+    # peak is measured on the marked NAV including the pre-interval mark; a
+    # session is underwater when its mark is strictly below the prior peak.
+    peak2, run, longest, below = -math.inf, 0, 0, 0
+    for v in nav:
+        if v < peak2:
+            run += 1
+            below += 1
+            longest = max(longest, run)
+        else:
+            run = 0
+        peak2 = max(peak2, v)
+    underwater_fraction = below / n
+
+    # Expected shortfall: mean of the worst ceil(5%) daily returns.
+    es = None
+    if rets:
+        k = max(1, math.ceil(0.05 * len(rets)))
+        es = sum(sorted(rets)[:k]) / k
+
     return Metrics(
         n_sessions=n, start=sessions[0], end=sessions[-1],
         elapsed_years=elapsed_years, nav_start=nav[0], nav_end=nav[-1],
@@ -118,5 +183,8 @@ def compute_metrics(sessions: list, nav: list, rf_daily: list,
         rolling_252_half_turn_max=roll_max,
         cost_total=cost_total, commission_total=commission_total,
         gross_exposure_max=max(gross_exposure), trades=trades,
+        worst_rolling_12mo=worst_roll_12mo, sortino=sortino, calmar=calmar,
+        underwater_longest_sessions=longest,
+        underwater_fraction=underwater_fraction, expected_shortfall=es,
         annual_returns=annual_returns,
     )

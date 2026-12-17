@@ -131,6 +131,80 @@ def test_cagr_annualization_matches_power_law():
     assert m.cagr == pytest.approx(0.10, rel=0.01)
 
 
+# ---------------- §8 report-list statistics ------------------------------------
+
+def test_underwater_duration_and_fraction():
+    """Duration-underwater: a mark strictly below the prior running peak is
+    underwater; peak is inclusive of the pre-interval mark. Longest run and
+    whole-session fraction are hand-checkable on a small path."""
+    sessions = [(date(2020, 1, 1) + __import__("datetime").timedelta(days=i)).isoformat()
+                for i in range(7)]
+    # marks: 100(peak) 90 80 120(new peak) 110 130(new peak) 125
+    nav = [100.0, 90.0, 80.0, 120.0, 110.0, 130.0, 125.0]
+    m = compute_metrics(sessions, nav, [0.0] * 7)
+    # underwater runs: idx1,2 (len2); idx4 (len1); idx6 (len1)
+    assert m.underwater_longest_sessions == 2
+    assert m.underwater_fraction == pytest.approx(4 / 7)
+
+
+def test_expected_shortfall_is_mean_of_worst_five_percent():
+    """ES = mean of the worst ceil(5%) daily returns. With 100 returns, k=5."""
+    sessions = [(date(2020, 1, 1) + __import__("datetime").timedelta(days=i)).isoformat()
+                for i in range(101)]
+    rets = [0.01] * 100
+    # inject five distinct losses: -0.05, -0.04, -0.03, -0.02, -0.01
+    for j, r in zip((10, 20, 30, 40, 50), (-0.05, -0.04, -0.03, -0.02, -0.01)):
+        rets[j] = r
+    nav = [100.0]
+    for r in rets:
+        nav.append(nav[-1] * (1.0 + r))
+    m = compute_metrics(sessions, nav, [0.0] * 101)
+    assert m.expected_shortfall == pytest.approx(
+        (-0.05 - 0.04 - 0.03 - 0.02 - 0.01) / 5)
+
+
+def test_sortino_and_calmar_undefined_when_degenerate():
+    """No downside (all excess >= 0) -> Sortino None, never inf. Zero MaxDD
+    -> Calmar None, never inf."""
+    sessions = [(date(2020, 1, 1) + __import__("datetime").timedelta(days=i)).isoformat()
+                for i in range(5)]
+    nav = [100.0 * 1.001 ** i for i in range(5)]
+    m = compute_metrics(sessions, nav, [0.0] * 5)
+    assert m.sortino is None            # no negative excess
+    assert m.calmar is None             # monotonically rising -> MaxDD 0
+    # A path with downside has a finite Sortino
+    nav2 = [100.0, 110.0, 90.0, 95.0, 105.0]
+    m2 = compute_metrics(sessions, nav2, [0.0] * 5)
+    assert m2.sortino is not None and m2.sortino > 0
+    assert m2.calmar == pytest.approx(m2.cagr / m2.maxdd)
+
+
+def test_worst_rolling_12mo_needs_full_window_and_matches_min_compound():
+    """Worst rolling 12 months = min compounded return over FULL 252-return
+    windows; None with fewer than 252 returns."""
+    short = [(date(2019, 1, 1) + __import__("datetime").timedelta(days=i)).isoformat()
+             for i in range(100)]
+    assert compute_metrics(short, [100.0] * 100, [0.0] * 100).worst_rolling_12mo is None
+    # 300 returns: all flat except one -10% day. Every full 252-window that
+    # contains that day compounds to 0.90; all others to 1.0. So the worst
+    # rolling 12mo is exactly -0.10 (not a sentinel 0.0, which is the bug the
+    # +inf init avoids).
+    sessions = [(date(2019, 1, 1) + __import__("datetime").timedelta(days=i)).isoformat()
+                for i in range(301)]
+    rets = [0.0] * 300
+    rets[150] = -0.10
+    nav = [100.0]
+    for r in rets:
+        nav.append(nav[-1] * (1.0 + r))
+    m = compute_metrics(sessions, nav, [0.0] * 301)
+    assert m.worst_rolling_12mo is not None
+    assert abs(m.worst_rolling_12mo - (-0.10)) < 1e-12
+    # sanity: with no loss day every window is 1.0 -> worst is 0.0, not +inf
+    flat_nav = [100.0] * 301
+    m_flat = compute_metrics(sessions, flat_nav, [0.0] * 301)
+    assert m_flat.worst_rolling_12mo == 0.0
+
+
 # ---------------- §9: missing fold failure ------------------------------------
 
 def test_fold_table_reports_insufficient_fold_not_silent():
