@@ -222,8 +222,6 @@ def test_matched_static_cash_blend_clips_and_handles_flat_control():
     w_vol at 1.0 (never leverages)."""
     panel = load_panel(end=END)
     sessions = panel.sessions[:50]
-    b4 = run_strategy(panel, dict(configs())["B4"])["days"] if False else None
-    # rebuild a short B4 path restricted to the first 50 sessions
     from research.baselines.runner import DayRecord
     flat = [DayRecord(s, 100_000.0, 0.0, 0.0, panel.rf_daily[i], 100_000.0)
             for i, s in enumerate(panel.sessions)]
