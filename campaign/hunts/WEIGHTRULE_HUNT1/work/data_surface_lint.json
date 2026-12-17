@@ -1,17 +1,23 @@
 {
   "data_tree": "/home/david/software/data-analysis/tools/quant/data",
   "axes_on_disk": [
-    "cboe_options"
+    "cboe_options",
+    "cftc_cot",
+    "ecb_curve",
+    "eia_petroleum",
+    "gpr_epu",
+    "noaa_hdd_cdd",
+    "port_la_teu"
   ],
-  "n_axes_on_disk": 1,
+  "n_axes_on_disk": 7,
   "n_axes_in_manifest": 87,
   "n_axes_absent_here": 86,
-  "n_files_on_disk": 303,
+  "n_files_on_disk": 655,
   "eligible": {
     "freight_shipping": 0,
     "base_metals_basis": 0,
     "refined_vs_crude": 0,
-    "metals_basis": 25,
+    "metals_basis": 37,
     "credit_premia": 0,
     "cot_positioning": 0,
     "intraday_overnight": 0,
