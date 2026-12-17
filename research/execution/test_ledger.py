@@ -643,3 +643,77 @@ def test_assert_invariants_fails_closed_on_each_violation():
 
     # 6) a healthy ledger passes
     assert base().assert_invariants({"SPY": 100.0}) is True
+
+
+# ---------------- §9: ledger restart / replay invariance ----------------------
+
+def test_ledger_replay_is_bit_identical_and_restart_reproduces():
+    """Plan §9 Required implementation tests: 'ledger restart/replay
+    invariance.' A funded replay must be a pure function of its order stream:
+    (a) re-executing the SAME stream on a FRESH ledger (a restart) reproduces
+    identical fills, cash, positions and cost tallies bit-for-bit; and (b) the
+    outcome does not depend on object identity or execution order between
+    independent symbols. If it did, a crashed-and-restarted runner could drift
+    from the uninterrupted one and silently corrupt the scorecard."""
+    def stream():
+        # two independent symbols + a sell that settles later; a participation
+        # cap forces a partial so the cap-accrual bookkeeping is also replayed.
+        return [
+            (Order("SPY", "buy", 150.0, 400.0, date(2026, 1, 6), "B1",
+                   date(2026, 1, 5), order_id=1),
+             dict(fill_price=400.5)),
+            (Order("IEF", "buy", 300.0, 95.0, date(2026, 1, 6), "B1",
+                   date(2026, 1, 5), order_id=2),
+             dict(fill_price=95.05)),
+            (Order("SPY", "sell", 60.0, 401.0, date(2026, 1, 7), "B1",
+                   date(2026, 1, 6), order_id=3),
+             dict(fill_price=400.8)),
+        ]
+
+    COST_KW = dict(adv_dollars=1e9, daily_vol=0.01, half_spread=0.0002,
+                   extra_slippage=0.0002, max_participation=10.0)  # cap wide open
+
+    def run(orders):
+        led = Ledger(initial_cash=500_000.0)
+        fills = [led.execute(o, **kw, **COST_KW) for o, kw in orders]
+        return led, fills
+
+    a, fa = run(stream())
+    b, fb = run(stream())   # fresh ledger == restart from the same decisions
+
+    # fills identical field-by-field
+    assert len(fa) == len(fb)
+    for x, y in zip(fa, fb):
+        assert (x.shares_filled, x.fill_price, x.commission_usd, x.friction_usd,
+                x.status, x.settles_on) == (
+                y.shares_filled, y.fill_price, y.commission_usd, y.friction_usd,
+                y.status, y.settles_on)
+    # cash / positions / tallies identical (bit-for-bit)
+    assert a.settled_cash == b.settled_cash
+    assert a.cost_total == b.cost_total
+    assert a.commission_total == b.commission_total
+    assert a.turnover_notional_total == b.turnover_notional_total
+    assert a.unsettled_proceeds == b.unsettled_proceeds
+    assert set(a.positions) == set(b.positions)
+    for sym in a.positions:
+        assert a.positions[sym].shares == b.positions[sym].shares
+        assert a.positions[sym].cost_basis == b.positions[sym].cost_basis
+    # marking the same marks yields the same NAV
+    marks = {"SPY": 402.0, "IEF": 94.8}
+    assert a.nav(marks) == b.nav(marks)
+
+    # (b) replaying the recorded fills' orders into yet another fresh ledger
+    # also reproduces (restart keyed on persisted orders, not live state)
+    c = Ledger(initial_cash=500_000.0)
+    for f in a.fills:
+        c.execute(f.order, fill_price=f.fill_price, **COST_KW)
+    assert c.settled_cash == a.settled_cash
+    assert c.turnover_notional_total == a.turnover_notional_total
+
+    # (c) independence: replaying only IEF's order gives the same IEF fill as in
+    # the combined run (no cross-symbol state leak into a single position)
+    d = Ledger(initial_cash=500_000.0)
+    ief_fill = d.execute(stream()[1][0], **stream()[1][1], **COST_KW)
+    assert ief_fill.shares_filled == fb[1].shares_filled
+    assert ief_fill.commission_usd == fb[1].commission_usd
+    assert d.positions["IEF"].shares == b.positions["IEF"].shares

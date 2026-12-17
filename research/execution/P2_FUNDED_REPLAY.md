@@ -14,7 +14,7 @@ live in `research/baselines/P3_BASELINES.md` / `test_baselines.py`.
   unsettled receivables, fills, cost/commission/turnover tallies),
   `Order`/`Fill`/`Position` dataclasses, `commission`, `price_impact_cost`,
   `settlement_days`, `LedgerError`.
-- `research/execution/test_ledger.py` — 40 tests (below).
+- `research/execution/test_ledger.py` — 41 tests (below).
 - Wired into the funded runner: `research/baselines/runner.py` constructs a
   `Ledger` per path and calls `assert_invariants` every session
   (research/baselines/runner.py:263,308,385).
@@ -40,7 +40,7 @@ portfolio owns the overnight move; new shares earn only after fill.
 bookkeeping moves excluded); `τ = g/2`; establishment from cash is `g=1,
 τ=0.5`; a full 100%→100% rotation is `g=2, τ=1`.
 
-## Test evidence (40 passing in `test_ledger.py`)
+## Test evidence (41 passing in `test_ledger.py`)
 
 - **Commission arithmetic** (§6.2 IBKR Pro schedules): zero order; fixed
   minimum ($1); fixed above minimum; 1% cap; tiered minimum ($0.35);
