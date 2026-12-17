@@ -208,11 +208,27 @@ def test_worst_rolling_12mo_needs_full_window_and_matches_min_compound():
 # ---------------- §9: missing fold failure ------------------------------------
 
 def test_fold_table_reports_insufficient_fold_not_silent():
-    panel = flat_panel(n=60)  # too short for any fold
+    """§9 P3: 'every failed fold disclosed.' A fold EXISTS here but its outer
+    window holds a single session — too short to score. fold_table must emit a
+    row that names the fold and marks it failed, never silently drop it (a
+    dropped failed fold would let a partial report read as a complete one).
+    (The old version asserted [] on a 60-session panel, which produces NO folds
+    at all — it never reached the disclosure branch.)"""
+    panel = flat_panel(n=1462)      # anchor 2020-01-01 -> one 1-session outer fold
+    folds = build_folds(panel)
+    assert len(folds) == 1 and folds[0].outer[0] == folds[0].outer[1]
     days = [DayRecord(s, 100.0, 0.0, 0.0, 0.0, 100.0) for s in panel.sessions]
     rows = fold_table(panel, days, ledger=None)
-    # No folds exist on a 60-session panel: fold list empty is correct
-    assert rows == []
+    assert len(rows) == 1, "failed fold was dropped instead of disclosed"
+    row = rows[0]
+    assert row["fold"] == 0
+    assert row["error"] == "insufficient sessions"
+    assert "cagr" not in row, "a failed fold must not carry fabricated metrics"
+
+    # and a too-short panel legitimately yields zero folds (no fold to fail)
+    assert fold_table(flat_panel(n=60),
+                      [DayRecord(s, 100.0, 0.0, 0.0, 0.0, 100.0)
+                       for s in flat_panel(n=60).sessions], ledger=None) == []
 
 
 def test_build_folds_requires_panel_coverage():

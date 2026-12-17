@@ -115,7 +115,12 @@ def fold_table(panel: Panel, days: list, ledger) -> list:
     rows = []
     for f in build_folds(panel):
         sl = slice_days(days, f.outer[0], f.outer[1])
-        if len(sl) < 2:
+        # slice_days prepends the session BEFORE the window to carry the
+        # entering NAV; that mark is not itself a scored session. Count only
+        # in-window sessions: a fold needs >= 2 of them to form a return, or
+        # path_metrics divides by zero instead of disclosing the failure.
+        n_in_window = sum(1 for d in sl if f.outer[0] <= d.session <= f.outer[1])
+        if n_in_window < 2:
             rows.append({"fold": f.k, "outer": list(f.outer),
                          "partial": f.partial, "error": "insufficient sessions"})
             continue
