@@ -289,6 +289,27 @@ def test_apply_caps_enforces_protocol_limits():
     assert sum(w.values()) <= 1.0 + 1e-9
 
 
+def test_caps_match_frozen_protocol():
+    """§3.1/§3.2: the investment caps the code enforces (strategies.CAPS) must
+    equal the frozen protocol's investment_contract.caps — never a silently
+    relaxed limit. The behavior test above checks apply_caps *acts* within
+    bounds; this pins the bound VALUES to the authority so a drift in either
+    the constant or the protocol is caught."""
+    import json
+    from pathlib import Path
+    proto = json.loads(
+        (Path(__file__).resolve().parents[2]
+         / "research/protocols/unlevered_v1.json").read_text())
+    pc = proto["investment_contract"]["caps"]
+    assert strat.CAPS["per_non_cash_ETF"] == pc["per_non_cash_ETF"] == 0.35
+    assert strat.CAPS["aggregate_equity"] == pc["aggregate_equity"] == 0.60
+    assert (strat.CAPS["aggregate_bond_ex_short_treasury_reserve"]
+            == pc["aggregate_bond_fund_ex_short_treasury_reserve"] == 0.60)
+    assert strat.CAPS["gold"] == pc["gold"] == 0.15
+    assert strat.CAPS["short_treasury_reserve_ETF_max"] \
+        == pc["short_treasury_reserve_ETF_max"] == 1.00
+
+
 def test_b1_max_single_ETF_weight_at_most_35pct():
     panel = load_panel()
     fills_by_sym = {}
