@@ -176,6 +176,75 @@ def b0_references(panel: Panel) -> dict:
     return out
 
 
+def report_list_stats(panel: Panel, days: list, ledger) -> dict:
+    """Plan §8 report-list fields not already in the §1 metric contract:
+    cash weight/return, trade count/size, and market/rate beta exposure.
+
+    Reporting only — no promotion gate reads these. Computed on the whole path
+    (the slices share one continuous ledger, so per-fold cash/trade notional is
+    not separable without a per-fold account; disclose that here).
+
+    - mean_cash_weight: mean over sessions of (settled cash + unsettled) / NAV.
+    - cash_return_annualized: the cash sleeve's own return. The ledger credits
+      NO interest on idle settlement cash by design (plan §3.2/§6.3), so this is
+      0.0; the risk-free carry enters only through a reserve holding (e.g. BIL),
+      whose return is already in NAV. Disclosed, not silently omitted.
+    - trade count is path["trades"]; here we add notional sizes of filled orders.
+    - beta_spy / beta_ief: OLS slope of daily strategy return on SPY / IEF daily
+      return over the same sessions (raw, not excess — standard market beta);
+      r2_spy is the fit's R². None when the benchmark has zero return variance."""
+    sessions = [d.session for d in days]
+    nav = [d.nav for d in days]
+
+    cw = [(d.settled_cash + d.unsettled) / d.nav
+          for d in days if d.nav > 0]
+    mean_cash_weight = sum(cw) / len(cw) if cw else None
+
+    notionals = [f.shares_filled * f.fill_price
+                 for f in ledger.fills if f.shares_filled > 0]
+    mean_trade_notional = sum(notionals) / len(notionals) if notionals else None
+    median_trade_notional = None
+    if notionals:
+        s = sorted(notionals)
+        m = len(s)
+        median_trade_notional = (s[m // 2] if m % 2 else 0.5 * (s[m // 2 - 1] + s[m // 2]))
+
+    betas = {"beta_spy": None, "beta_ief": None, "r2_spy": None}
+    if len(days) >= 3:
+        rets = [nav[i] / nav[i - 1] - 1.0 for i in range(1, len(nav))]
+        n = len(rets)
+        mean_r = sum(rets) / n
+        var_r = sum((x - mean_r) ** 2 for x in rets)
+        for bench, key in (("SPY", "beta_spy"), ("IEF", "beta_ief")):
+            b = []
+            for i in range(1, len(days)):
+                j, jp = panel.idx(sessions[i]), panel.idx(sessions[i - 1])
+                b.append(panel.close[bench][j] / panel.close[bench][jp] - 1.0)
+            mean_b = sum(b) / n
+            var_b = sum((x - mean_b) ** 2 for x in b)
+            if var_b > 0:
+                cov = sum((rets[k] - mean_r) * (b[k] - mean_b) for k in range(n))
+                beta = cov / var_b
+                betas[key] = beta
+                if bench == "SPY" and var_r > 0:
+                    betas["r2_spy"] = (cov * cov) / (var_r * var_b)
+
+    return {
+        "mean_cash_weight": mean_cash_weight,
+        "cash_return_annualized": 0.0,
+        "cash_return_note": ("ledger credits no interest on idle settlement "
+                             "cash by design; reserve carry is in NAV"),
+        "trade_count": sum(1 for f in ledger.fills if f.shares_filled > 0),
+        "mean_trade_notional": mean_trade_notional,
+        "median_trade_notional": median_trade_notional,
+        "beta_spy": betas["beta_spy"],
+        "beta_ief": betas["beta_ief"],
+        "r2_spy": betas["r2_spy"],
+        "scope_note": ("whole path only; per-fold slices share one continuous "
+                       "ledger so cash weight / trade notional are not separable"),
+    }
+
+
 def run_report(panel: Panel, config) -> dict:
     """Full P3 report for one strategy config: whole-path metrics, per-fold
     table, B0 references, and honest disclosures."""
@@ -187,6 +256,7 @@ def run_report(panel: Panel, config) -> dict:
                    "commission_schedule": config.commission_schedule,
                    "liquidate_at_end": config.liquidate_at_end},
         "path": path_metrics(panel, days, ledger),
+        "report_list": report_list_stats(panel, days, ledger),
         "folds": fold_table(panel, days, ledger),
         "b0_references": b0_references(panel),
         "turnover_breakdown": turnover_breakdown(days),

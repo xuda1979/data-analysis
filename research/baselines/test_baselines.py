@@ -488,6 +488,28 @@ def test_run_report_discloses_everything():
         assert key in d
 
 
+def test_report_list_stats_covers_plan_section_8_fields():
+    """Plan §8 report list: cash weight/return, trade count/size, beta/factor
+    exposure. Locks the fields exist and are internally coherent on the
+    reference path (whole-path reporting only; no gate reads them)."""
+    from research.baselines.report import report_list_stats
+    panel = load_panel()
+    r = run_strategy(panel, DEFAULT_CONFIGS["B1"])
+    rl = report_list_stats(panel, r["days"], r["ledger"])
+    for key in ("mean_cash_weight", "cash_return_annualized", "trade_count",
+                "mean_trade_notional", "median_trade_notional",
+                "beta_spy", "beta_ief", "r2_spy"):
+        assert key in rl, f"§8 report list missing {key}"
+    # cash weight is a fraction; idle-cash return is 0 by design (disclosed).
+    assert 0.0 <= rl["mean_cash_weight"] <= 1.0
+    assert rl["cash_return_annualized"] == 0.0 and rl["cash_return_note"]
+    # trade size is positive; median <= max (implicitly via positivity + order)
+    assert rl["mean_trade_notional"] > 0.0 and rl["median_trade_notional"] > 0.0
+    # beta is finite; R² in [0,1] for a real path with SPY variance.
+    assert rl["beta_spy"] is not None and -3.0 < rl["beta_spy"] < 3.0
+    assert 0.0 <= rl["r2_spy"] <= 1.0
+
+
 # ---------------- runner timing regressions (2026-11-04 fixes) -------------------
 # Session-aware dispatch: every pending order fills ONLY at its own fill
 # session's open (sells t+1; buys at the first session at/after the sells'
