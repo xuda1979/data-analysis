@@ -1,0 +1,40 @@
+{
+ "end": "2026-11-03",
+ "mean_block": 21,
+ "n_configs": 20,
+ "null_best_label": [
+  "B1",
+  "A1[d-full]",
+  "B4",
+  "B1",
+  "A2[uniform]",
+  "B4",
+  "B1",
+  "A3[vol-only]",
+  "B1",
+  "A1[a-monthly]"
+ ],
+ "null_best_sharpe": [
+  0.283923,
+  0.362729,
+  0.226931,
+  0.082422,
+  0.323172,
+  0.388679,
+  0.397178,
+  0.276686,
+  0.363292,
+  -0.339271
+ ],
+ "null_max": 0.397178,
+ "null_mean": 0.23657409999999998,
+ "null_min": -0.339271,
+ "null_sd": 0.22303600006299432,
+ "outside_null_band": false,
+ "real_best_label": "A1[a-monthly]",
+ "real_best_sharpe": 0.657112,
+ "real_percentile": 1.0,
+ "real_z": 1.8855157906401803,
+ "reps": 10,
+ "seed": 20261106
+}

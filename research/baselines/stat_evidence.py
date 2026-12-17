@@ -8,7 +8,10 @@ The plan (§7 "Model selection and statistical evidence") requires, on top of th
     reported with the RAW trial count and a disclosed effective-trial
     sensitivity — never a "convenient" effective count as truth;
   - the Probability of Backtest Overfitting (R16) and blocked placebos as
-    supplementary diagnostics.
+    supplementary diagnostics. The blocked-placebo selector-rerun null lives
+    in `selector_null.py` (it reruns the ENTIRE selector on block-resampled
+    placebo panels, as the plan requires — not a shuffle of one net-return
+    series, which would understate search bias).
 
 This module implements only diagnostics. It never changes a §1 gate or a
 published number; it asks whether the best-in-sample config survives the
