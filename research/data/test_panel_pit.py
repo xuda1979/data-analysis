@@ -86,3 +86,22 @@ def test_available_at_not_before_published_at():
             p = datetime.fromisoformat(pub.replace("Z", "+00:00"))
             a = datetime.fromisoformat(avail.replace("Z", "+00:00"))
             assert a >= p, f"{sym} {bar.get('record_id')}: available_at {avail} < published_at {pub}"
+
+
+def test_panel_exposes_no_adjusted_close_as_execution_price():
+    """§3.4: 'Adjusted close is not an execution price.' The Panel container
+    exposes only raw open/close/volume — no adjclose field — so an adjusted
+    price cannot be handed to the ledger as a fill. And the runner fills at
+    panel.open, never at an adjusted series. Lock both so a refactor that adds
+    an adjclose track and threads it into fills is caught."""
+    import dataclasses
+    from research.baselines.panel import Panel
+    fields = {f.name for f in dataclasses.fields(Panel)}
+    assert "adjclose" not in fields, "Panel grew an adjclose field (fill risk)"
+    assert {"open", "close", "volume"} <= fields
+
+    runner_src = (ROOT / "research/baselines/runner.py").read_text()
+    # the fill price is sourced from the raw open, never an adjusted series
+    assert "fill_price=panel.open[sym][i]" in runner_src, \
+        "runner fill price no longer sourced from raw panel.open"
+    assert "fill_price=panel.adjclose" not in runner_src
