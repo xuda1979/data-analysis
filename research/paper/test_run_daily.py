@@ -618,3 +618,24 @@ def test_paper_runner_has_no_live_order_path():
         assert bad not in src, f"paper runner references {bad!r}"
     # the no-live-orders contract stays stated in the module docstring
     assert "No live orders" in src
+
+
+def test_reconcile_detects_tampered_cash(recon_panel):
+    """§9 P2 requires an INDEPENDENT cash/share/NAV replay — not trusting the
+    ledger's own arithmetic. The cash identity (recorded settled_cash == cash
+    independently derived from the order record) is the core of that claim, yet
+    only NAV/positions/cost tampering was tested. Move cash by a dollar on one
+    session (as a silent cash-accounting bug would): reconciliation must fail on
+    the cash identity specifically."""
+    from dataclasses import replace
+    r = _run_path(recon_panel, "B1")
+    d0 = r["days"][1500]
+    tampered = []
+    for d in r["days"]:
+        if d.session == d0.session:
+            tampered.append(replace(d, settled_cash=d.settled_cash + 1.0))
+        else:
+            tampered.append(d)
+    ok, errs = rd.reconcile_run(recon_panel, tampered, r["ledger"])
+    assert not ok, "a $1 cash drift slipped through the independent replay"
+    assert any(d0.session in e and "cash" in e.lower() for e in errs), errs
