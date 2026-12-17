@@ -1015,3 +1015,49 @@ def test_dividend_pay_lag_limitation_is_disclosed():
     # the runner itself credits on the ex-date (behaviour matches the disclosure)
     from research.baselines.runner import _credit_dividends
     assert "ex-date" in _credit_dividends.__doc__.lower()
+
+
+# ---------------- §4 interface 6: report cannot feed back into a test --------
+
+def test_decision_path_cannot_import_evaluation_report():
+    """Plan §4 interface 6: 'Ledger -> evaluation/promotion report. The report
+    cannot supply feedback to a locked test.' The decision path (strategies,
+    runner, panel, folds, controllers, forecasts, ledger) must NOT import the
+    evaluation/report layer (report, frontier, metrics, stress_grid, stat
+    evidence, selector null) — otherwise a backtest result could leak back into
+    the rules that produce it, making the frozen test self-referential. Locks
+    the boundary by AST scan so a stray import is caught at review time."""
+    import ast
+    from pathlib import Path as _P
+    root = _P(__file__).resolve().parents[2]
+    decision_path = [
+        "research/baselines/strategies.py",
+        "research/baselines/runner.py",
+        "research/baselines/panel.py",
+        "research/baselines/folds.py",
+        "research/controllers/h1_hold.py",
+        "research/controllers/h2_budget.py",
+        "research/controllers/h3_risk.py",
+        "research/controllers/forecasts.py",
+        "research/execution/ledger.py",
+    ]
+    banned = {
+        "research.baselines.report", "research.baselines.frontier",
+        "research.baselines.metrics", "research.baselines.stress_grid",
+        "research.baselines.stat_evidence", "research.baselines.selector_null",
+        "research.baselines.run_fold_report", "research.baselines.run_stat_evidence",
+    }
+    offenders = []
+    for rel in decision_path:
+        tree = ast.parse((root / rel).read_text())
+        for node in ast.walk(tree):
+            names = []
+            if isinstance(node, ast.ImportFrom) and node.module:
+                names = [node.module]
+            elif isinstance(node, ast.Import):
+                names = [a.name for a in node.names]
+            for n in names:
+                if n in banned:
+                    offenders.append(f"{rel} imports {n}")
+    assert not offenders, \
+        "evaluation/report layer leaked into the decision path:\n" + "\n".join(offenders)
