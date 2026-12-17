@@ -325,3 +325,25 @@ def test_emergency_turnover_is_recorded_not_hidden():
     tau = {d.session: d.tau for d in r["days"]}
     assert tau.get("2008-10-16", 0.0) > 0.0
     assert any("risk monitor triggered" in w for w in r["warnings"])
+
+
+# ---------------- §5: decision-log contract ----------------------------------
+
+def test_h3_decision_log_carries_plan5_core_fields():
+    """§5 H3: each trade/hold row records the competing action (target vs
+    drifted), the deciding constraint and the risk multiplier m; trades log
+    the benefit vs cost decision that admitted or held them."""
+    from research.baselines.panel import load_panel
+    panel = load_panel()
+    c = H3Controller("asymmetric")
+    run_strategy(panel, RunConfig(strategy="H3", controller=c), end="2010-06-30")
+    rows = [e for e in c.decision_log if "symbol" in e]
+    trades = [e for e in rows if e["action"] in ("trade", "hold")]
+    assert trades
+    for e in trades:
+        assert {"target", "drifted", "action", "constraint", "m", "symbol"} <= set(e)
+    # every reasoning constraint is one of the documented H3 gates
+    allowed = {"at-target", "benefit > cost", "benefit <= cost", "risk cut",
+               "no-data (warmup)"}
+    for e in trades:
+        assert e["constraint"] in allowed, f"unknown H3 constraint {e['constraint']!r}"

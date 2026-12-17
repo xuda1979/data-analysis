@@ -171,3 +171,40 @@ def test_warmup_returns_drifted_weights_no_liquidation():
         # drifted weights returned: nonzero keys match holdings, no zeros
         for k, v in ret.items():
             assert v >= 0
+
+
+# ---------------- §5: decision-log contract (H2/H3 coverage) ----------------
+
+def test_h2_decision_log_sessions_are_iso_dates_without_manual_bind():
+    """Plan §5/§6.4: every decision record needs a real timestamp. H2's log
+    must carry ISO session dates even when the runner (not a test) is the
+    caller — i.e. without anyone calling bind_panel(). Regression: the log
+    used to fall back to a bare integer index ('257') in production runs."""
+    import re
+    panel = load_panel()
+    c = H2Controller("uniform")
+    run_strategy(panel, RunConfig(strategy="H2", controller=c), end="2010-06-30")
+    rows = [e for e in c.decision_log if "symbol" in e]
+    assert rows, "H2 produced no per-symbol decision rows"
+    for e in rows:
+        assert re.match(r"^\d{4}-\d{2}-\d{2}$", str(e["session"])), \
+            f"H2 log session is not an ISO date: {e['session']!r}"
+
+
+def test_h2_decision_log_carries_plan5_core_fields():
+    """§5 H1/H2/H3: each trade/hold row records the competing action (target
+    vs drifted), the predicted benefit and cost, and the deciding constraint.
+    H2 expresses the cost as a single worst-case scalar (cost_worst)."""
+    from research.baselines.panel import load_panel
+    panel = load_panel()
+    c = H2Controller("uniform")
+    run_strategy(panel, RunConfig(strategy="H2", controller=c), end="2010-06-30")
+    rows = [e for e in c.decision_log if "symbol" in e]
+    trades = [e for e in rows if e["action"] in ("trade", "hold")]
+    assert trades
+    for e in trades:
+        assert {"target", "drifted", "action", "constraint", "symbol"} <= set(e)
+        # benefit + cost recorded on discretionary (non at-target) rows
+        if abs(e["target"] - e["drifted"]) > 1e-9:
+            assert "benefit" in e and "cost_worst" in e, \
+                f"H2 discretionary row missing benefit/cost: {e}"

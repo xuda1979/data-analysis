@@ -91,6 +91,11 @@ class H2Controller(Controller):
 
     # ---- decide --------------------------------------------------------------
     def decide(self, panel: Panel, i: int, ledger, nav: float, marks: dict) -> dict:
+        # capture the panel here so decision-log rows carry real ISO session
+        # dates even when bind_panel() was never called (plan §5/§6.4: every
+        # record needs a timestamp; a bare index is not an audit timestamp).
+        if getattr(self, "_panel", None) is None:
+            self._panel = panel
         cur = drifted_weights(ledger, nav, marks)
         if forecasts.cov_shrinkage(panel, i) is None:
             # no covariance history (warmup/data gap): true hold
