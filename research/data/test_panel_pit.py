@@ -105,3 +105,25 @@ def test_panel_exposes_no_adjusted_close_as_execution_price():
     assert "fill_price=panel.open[sym][i]" in runner_src, \
         "runner fill price no longer sourced from raw panel.open"
     assert "fill_price=panel.adjclose" not in runner_src
+
+
+def test_coverage_report_covers_universe_with_required_fields():
+    """§7 requires 'data coverage' in the reported metric set, and §3.4 requires
+    a coverage report. The committed coverage_report.json must cover every
+    traded-universe symbol with the fields a reader needs to judge data quality
+    (status, bar count, first/last session, gap count, null closes). A stale or
+    truncated report would hide a data hole behind a complete-looking NAV."""
+    from research.baselines.strategies import EQUITY, BONDS, GOLD, RESERVE
+    universe = EQUITY + BONDS + (GOLD, RESERVE)
+    rep = json.loads((PANEL / "coverage_report.json").read_text())
+    syms = rep["symbols"]
+    for s in universe:
+        assert s in syms, f"coverage report omits universe symbol {s}"
+        need = {"status", "bars", "first", "last", "gaps_over_10d", "null_closes"}
+        missing = need - set(syms[s])
+        assert not missing, f"{s} coverage entry missing {missing}"
+        assert syms[s]["status"] == "OK", f"{s} coverage status is not OK: {syms[s]['status']}"
+        assert syms[s]["bars"] > 0
+    # the report must record when it was fetched (a frozen report with no stamp
+    # could be silently reused across a panel that has since changed)
+    assert rep.get("fetched_at")
