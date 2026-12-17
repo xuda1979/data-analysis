@@ -582,3 +582,64 @@ def test_order_and_fill_records_carry_required_linkage_fields():
     assert f["cost_total_usd"] == pytest.approx(f["commission_usd"] + f["friction_usd"])
     assert f["cost_total_usd"] > 0.0
     assert f["simulated"] is True
+
+
+# ---------------- §6.4: assert_invariants is fail-closed per mode ------------
+
+def test_assert_invariants_fails_closed_on_each_violation():
+    """Plan §6.4 ledger invariants ('no negative cash/shares, ... no synthetic
+    asset PnL, zero hidden borrowing') are enforced by Ledger.assert_invariants.
+    Each failure mode must raise, not pass silently — otherwise a corrupted
+    ledger could be marked and reported as if it held."""
+    from research.execution.ledger import Position
+
+    def base():
+        led = Ledger(initial_cash=100_000.0)
+        led.positions["SPY"] = Position()
+        led.positions["SPY"].add(100, 100.0)   # $10k risky, ample cash
+        return led
+
+    # 1) negative settled cash -> would be hidden margin/borrowing
+    led = base()
+    led.settled_cash = -1.0
+    with pytest.raises(LedgerError, match="negative settled cash"):
+        led.assert_invariants({"SPY": 100.0})
+
+    # 2) negative shares -> would be a short
+    led = base()
+    led.positions["SPY"].shares = -5.0
+    with pytest.raises(LedgerError, match="negative shares"):
+        led.assert_invariants({"SPY": 100.0})
+
+    # 3) nonzero position with zero cost basis -> synthetic asset PnL
+    led = base()
+    led.positions["SPY"].cost_basis = 0.0
+    with pytest.raises(LedgerError, match="zero cost basis"):
+        led.assert_invariants({"SPY": 100.0})
+
+    # 4) nonpositive NAV -> synthetic/insolvent account
+    led = Ledger(initial_cash=100_000.0)
+    with pytest.raises(LedgerError, match="nonpositive NAV"):
+        # settled_cash 0, no positions, nav<=0 impossible normally; force via cash
+        led.settled_cash = 0.0
+        led.positions["SPY"] = Position()
+        led.positions["SPY"].add(10, 100.0)   # cost 1000 but cash 0 -> nav = -? no, nav = mv
+        # nav() = settled_cash + market_value; make market value negative via mark
+        led.assert_invariants({"SPY": -1e9 / 10})  # mark so mv negative -> nav<0
+
+    # 5) 1x gross exposure breach ('hidden sleeve leverage'). Note: with
+    #    non-negative cash, NAV = cash + risky >= risky, so this guard can only
+    #    ever bite once cash is negative (caught above). It is a defensive
+    #    belt-and-suspenders: assert it *would* raise if a positive-cash ledger
+    #    somehow reported risky > NAV (monkeypatch nav to simulate), so the
+    #    guard is not silently dead.
+    led = base()
+    led.positions["SPY"].shares = 2000.0      # $200k risky
+    orig_nav = led.nav
+    led.nav = lambda marks: 150_000.0         # force NAV below risky
+    with pytest.raises(LedgerError, match="1x gross exposure"):
+        led.assert_invariants({"SPY": 100.0})
+    led.nav = orig_nav
+
+    # 6) a healthy ledger passes
+    assert base().assert_invariants({"SPY": 100.0}) is True
