@@ -1109,3 +1109,58 @@ def test_path_metrics_exposes_full_plan_seven_metric_family():
     }
     missing = required - fields
     assert not missing, f"path_metrics dropped required §7 metrics: {missing}"
+
+
+# ---------------- §8: inner-window control selection reproduces --------------
+
+def test_inner_window_selection_table_reproduces():
+    """Plan §8: 'Select the strongest simple control on inner development data,
+    not the final test.' P3_BASELINES.md publishes a per-fold inner-window table
+    and selects B1 (highest inner mean CAGR). That table had no reproducing
+    script — a drift in folds/runner/metrics could silently change both the
+    numbers and the selection while the prose stayed put. This recomputes the
+    inner-window table from the frozen panel and pins every published cell, and
+    re-derives the selection: B1 must have the highest mean inner CAGR."""
+    import statistics
+    from research.baselines.folds import build_folds
+    from research.baselines.frontier import END
+    from research.baselines.report import slice_days
+
+    panel = load_panel(end=END)
+    folds = build_folds(panel)
+    published = {  # meanCAGR%, medianCAGR%, meanSR, worstDD%, meanTurn
+        "B1":        (6.79, 6.27, 0.653, 15.6, 0.020),
+        "B2":        (5.11, 4.29, 0.440, 14.6, 1.588),
+        "B3-minvar": (5.10, 7.13, 0.777, 11.8, 0.102),
+        "B3-ivvol":  (5.28, 6.50, 0.681, 13.1, 0.048),
+    }
+    got = {}
+    for label in published:
+        r = run_strategy(panel, DEFAULT_CONFIGS[label])
+        cagrs, sharps, dds, turns = [], [], [], []
+        for f in folds:
+            sl = slice_days(r["days"], f.inner[0], f.inner[1])
+            if len(sl) < 2:
+                continue
+            m = path_metrics(panel, sl, r["ledger"], cost_total=0.0,
+                             commission_total=0.0)
+            cagrs.append(m["cagr"])
+            if m["sharpe"] is not None:
+                sharps.append(m["sharpe"])
+            dds.append(m["maxdd"])
+            turns.append(m["turnover_annual_half_turn"])
+        got[label] = (statistics.mean(cagrs) * 100, statistics.median(cagrs) * 100,
+                      statistics.mean(sharps), max(dds) * 100,
+                      statistics.mean(turns))
+
+    for label, exp in published.items():
+        act = got[label]
+        assert abs(act[0] - exp[0]) < 0.02, f"{label} meanCAGR {act[0]:.2f} != {exp[0]}"
+        assert abs(act[1] - exp[1]) < 0.02, f"{label} medCAGR {act[1]:.2f} != {exp[1]}"
+        assert abs(act[2] - exp[2]) < 0.002, f"{label} meanSR {act[2]:.3f} != {exp[2]}"
+        assert abs(act[3] - exp[3]) < 0.1, f"{label} worstDD {act[3]:.1f} != {exp[3]}"
+        assert abs(act[4] - exp[4]) < 0.002, f"{label} meanTurn {act[4]:.3f} != {exp[4]}"
+
+    # the selection rationale still holds: highest inner mean CAGR is B1
+    best = max(got, key=lambda k: got[k][0])
+    assert best == "B1", f"strongest-inner-CAGR control drifted to {best}"
