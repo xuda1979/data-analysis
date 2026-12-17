@@ -96,5 +96,16 @@ structural-data-hole fail-closed panel loading. See
   arguable but the timing is disclosed.
 - **Delisting** is represented as a retained, unmarked position (valuation
   gap per plan §3.4), not a forced liquidation — no fabricated exit price.
+- **§6.4 per-record provenance is carried at the session level, not per
+  record.** The order/fill `to_record()` serializers reserve `raw_price_source`,
+  `strategy_version` and `source_hashes` as honest `None` (locked by
+  `test_order_and_fill_records_carry_required_linkage_fields`); the real
+  upstream provenance lives on each P6 scorecard row — `snapshot_hashes`
+  (per-symbol content hash), `input_hash` (whole-panel) and
+  `session_input_hash` (the causal skip/correction key) — locked by
+  `test_committed_scorecard_supersession_and_no_leverage`. Every fill belongs
+  to a session whose row pins the exact frozen inputs, so a per-record copy of
+  the same hash adds no information and is only left `None` to avoid
+  fabricating a distinction the frozen runner does not make.
 - Synthetic fixtures here are accounting/logic tests only; they are never
   admissible evidence for investment returns or market liquidity (plan §9).
