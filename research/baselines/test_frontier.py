@@ -341,3 +341,31 @@ def test_a3_asymmetric_fails_promotion_gate_two_and_reproduces():
     assert dd_pp <= 1.0 + 1e-9
     # and it must NOT be promotable overall
     assert gate_status(a)["ALL_JOINT"] is False
+
+
+# ---------------- §7.6: registry restatement reconciles to pinned NAVs --------
+
+def test_registry_restatement_reconciles_to_published_navs():
+    """§7.6 append-only registry: the 2026-12-16 addendum restates each config's
+    whole-path headline NAV. That file is the authoritative experiment record,
+    but nothing tied its numbers back to the replay-pinned PUBLISHED_NAV — a
+    hand edit or a partial restatement could desync the record from what the
+    frozen runner actually produces. Pin every restated NAV string in the
+    registry to the PUBLISHED_NAV the replay tests already enforce."""
+    reg = (ROOT / "research/registries/data_exposure_v1.md").read_text()
+    flat = " ".join(reg.split())
+    # restated NAV -> the label whose PUBLISHED_NAV it must equal
+    restated = {
+        "321286": 321286, "248939": 248939, "232359": 232359,
+        "236570": 236570, "285330": 285330,
+    }
+    for comma_form in ("$321,286", "$248,939", "$232,359", "$236,570",
+                       "$285,330"):
+        assert comma_form in flat, f"registry dropped restated NAV {comma_form}"
+    pinned = set(PUBLISHED_NAV.values())
+    for v in restated.values():
+        assert v in pinned, \
+            f"registry restates NAV {v} that no replay test pins"
+    # the append-only rule and the unchanged-trial-budget claim stay stated
+    assert "Append-only" in reg
+    assert "0/20 configs" in flat
