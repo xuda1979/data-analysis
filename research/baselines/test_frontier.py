@@ -93,6 +93,28 @@ def test_gate_thresholds_match_frozen_protocol():
     assert GATES["maxdd_max"] == 0.15
 
 
+def test_stop_conditions_retain_constraint_not_relax():
+    """§10 / protocol stop_conditions: the frozen protocol must still carry the
+    anti-relaxation rule and the "publish the measured frontier and RETAIN the
+    constraint" stop condition. These are the guarantee that a negative result
+    stays negative — a protocol rewrite that softened them (so thresholds could
+    be lowered after seeing returns) must fail loudly."""
+    import json
+    proto = json.loads(
+        (ROOT / "research/protocols/unlevered_v1.json").read_text())
+    rule = proto["acceptance_gates"]["rule"]
+    assert "Thresholds are not lowered after examining" in rule, \
+        f"anti-relaxation rule was softened/removed: {rule!r}"
+    assert "failed verdict if no candidate passes" in rule
+
+    sc = proto["stop_conditions"]
+    assert len(sc) == 4
+    assert any("retain the constraint" in s for s in sc), \
+        "the 'publish the measured feasible frontier and retain the constraint' stop condition is gone"
+    assert any("registered experiment budget" in s for s in sc), \
+        "the family-budget stop condition is gone"
+
+
 def test_config_count_within_trial_budget():
     """§7 "Model selection": reserve a maximum of 24 development
     configurations for the first study (excluding mechanical stress replays).
