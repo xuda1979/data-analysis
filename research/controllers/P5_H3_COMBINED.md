@@ -60,7 +60,7 @@ the monitor trims the depth of drawdowns, not their duration.
 ### Matched static-cash diagnostic (pre-registered rejection test)
 
 A daily-rebalanced 53.0%-static / 47.0%-cash blend matches the asymmetric
-arm's whole-path MaxDD (12.16%) but delivers only 3.00% CAGR / 0.362
+arm's whole-path MaxDD (12.16%) but delivers only 3.00% CAGR / 0.363
 Sharpe versus asymmetric's 5.57% / 0.564. **The drawdown improvement is
 NOT explained by a matched static cash allocation** — the rejection test
 in the H3 pre-registration passes. (The blend's hindsight risk match is

@@ -373,6 +373,25 @@ def test_matched_static_cash_blend_reconciles_h3_published_weight(replay):
     # the diagnostic is flagged as explanatory, not an investable rule
     assert "not an investable selection rule" in b["note"]
 
+    # The doc quotes the blend's CAGR / Sharpe / MaxDD at the MaxDD-matched
+    # weight (3.00% / 0.363 / 12.16%), but matched_static_cash_blend reports
+    # metrics at the VOL-matched weight. Rebuild the blend path at w_dd and
+    # pin the published figures so a diagnostic change cannot stale the prose.
+    from research.baselines.report import _nav_metrics
+    w = b["risky_weight_maxdd_matched"]
+    sessions = [d.session for d in a3_days]
+    control_nav = {d.session: d.nav for d in b4_days}
+    cand_nav = [d.nav for d in a3_days]
+    r_static = [control_nav[sessions[i]] / control_nav[sessions[i - 1]] - 1.0
+                for i in range(1, len(sessions))]
+    nav = [cand_nav[0]]
+    for r in r_static:
+        nav.append(nav[-1] * (1.0 + w * r))
+    bm = _nav_metrics(panel, sessions, nav)
+    assert abs(bm["cagr"] * 100 - 3.00) < 0.005, f"blend CAGR {bm['cagr']*100:.2f}%"
+    assert abs(bm["sharpe"] - 0.363) < 0.0006, f"blend Sharpe {bm['sharpe']:.3f}"
+    assert abs(bm["maxdd"] * 100 - 12.16) < 0.005, f"blend MaxDD {bm['maxdd']*100:.2f}%"
+
 
 def test_matched_static_cash_blend_clips_and_handles_flat_control():
     """A constant (zero-variance) control path must return an error, not a
