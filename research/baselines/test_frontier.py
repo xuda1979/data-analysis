@@ -40,6 +40,20 @@ PUBLISHED_NAV = {
     "A3[symmetric]": 238926, "A3[asymmetric]": 284223,
 }
 
+# P3_BASELINES.md §"Whole-path results" table columns, as published.
+# Only the NAV column was pinned (PUBLISHED_NAV); the CAGR / Sharpe / MaxDD /
+# turnover columns are quoted in prose and the frontier but were unanchored, so
+# a metric-math or cost change could silently stale the table. Tolerances:
+# CAGR in bp, Sharpe/MaxDD/turnover to 3dp of the published rounding.
+PUBLISHED_P3_TABLE = {
+    # label: (cagr_pct, sharpe, maxdd_pct, half_turn, roll252_max)
+    "B1":        (6.24, 0.551, 24.3, 0.054, 0.485),
+    "B2":        (4.85, 0.450, 14.6, 1.503, 3.267),
+    "B3-minvar": (4.47, 0.554, 16.4, 0.149, 0.886),
+    "B3-ivvol":  (4.57, 0.521, 18.5, 0.094, 0.881),
+    "B4":        (5.59, 0.532, 21.9, 0.063, 0.860),
+}
+
 # B0 bookkeeping references: published CAGR (P3_BASELINES.md §B0).
 # B0-6040-capped is the plan §8 line 529-531 constraint-matched 60/40
 # (60% equity across SPY/VEA/VWO inside the 35% per-ETF cap; 40% IEF).
@@ -70,6 +84,26 @@ def replay():
 def test_terminal_nav_reconciles(replay, label, expected):
     assert abs(round(replay[label]["nav_end"]) - expected) <= 1, \
         f"{label}: replay ${replay[label]['nav_end']:,.0f} != published ${expected:,}"
+
+
+@pytest.mark.parametrize("label,expected", sorted(PUBLISHED_P3_TABLE.items()))
+def test_published_p3_table_columns_reconcile(replay, label, expected):
+    """P3_BASELINES.md "Whole-path results" table: the CAGR / Sharpe / MaxDD /
+    annual-half-turn / roll-252 columns are quoted in prose and used across the
+    frontier, but only the NAV column was pinned. Lock the whole row so a
+    metric-math or cost change cannot silently stale the published table."""
+    cagr_pct, sharpe, maxdd_pct, half_turn, roll252 = expected
+    m = replay[label]
+    assert abs(m["cagr"] * 100 - cagr_pct) < 0.005, \
+        f"{label}: CAGR {m['cagr']*100:.2f}% != published {cagr_pct}%"
+    assert abs(m["sharpe"] - sharpe) < 0.0006, \
+        f"{label}: Sharpe {m['sharpe']:.3f} != published {sharpe}"
+    assert abs(m["maxdd"] * 100 - maxdd_pct) < 0.05, \
+        f"{label}: MaxDD {m['maxdd']*100:.1f}% != published {maxdd_pct}%"
+    assert abs(m["turnover_annual_half_turn"] - half_turn) < 0.0006, \
+        f"{label}: half-turn {m['turnover_annual_half_turn']:.3f} != published {half_turn}"
+    assert abs(m["rolling_252_half_turn_max"] - roll252) < 0.0006, \
+        f"{label}: roll252 {m['rolling_252_half_turn_max']:.3f} != published {roll252}"
 
 
 def test_no_config_passes_all_gates(replay):
