@@ -639,3 +639,32 @@ def test_reconcile_detects_tampered_cash(recon_panel):
     ok, errs = rd.reconcile_run(recon_panel, tampered, r["ledger"])
     assert not ok, "a $1 cash drift slipped through the independent replay"
     assert any(d0.session in e and "cash" in e.lower() for e in errs), errs
+
+
+# ---------------- §9 P6 record: prose claims anchored to code + artifact ----
+
+def test_p6_record_claims_match_code_and_committed_scorecard():
+    """§9 P6 'Confirm prospectively' record (P6_PAPER_RUNNER.md) was the one
+    P-stage record no test named, so its prose claims could drift. Pin the
+    enforced subset: the record still states the append-only/correction
+    semantics, no-live-orders, and the six-month minimum; the committed
+    scorecard carries the three provenance hashes; and append_scorecard_rows
+    emits a `correction` flag (not a silent rewrite)."""
+    doc = (Path(__file__).resolve().parents[2]
+           / "research/paper/P6_PAPER_RUNNER.md").read_text()
+    for must in ("append-only", "no live orders", "six months",
+                 "correction", "session_input_hash",
+                 "per-symbol whole-snapshot content hashes"):
+        assert must in doc, f"P6 record dropped claim {must!r}"
+
+    # committed artifact carries the three provenance fields the record names
+    first = json.loads(rd.SCORECARD.read_text().splitlines()[0])
+    for k in ("snapshot_hashes", "input_hash", "session_input_hash"):
+        assert k in first, f"committed scorecard row lost provenance field {k!r}"
+    # append_scorecard_rows must set a correction flag (source-level pin, since
+    # building a full replay is expensive; the flag is what prevents a silent
+    # rewrite of a scored session)
+    import inspect
+    src = inspect.getsource(rd.append_scorecard_rows)
+    assert '"correction"' in src, \
+        "append_scorecard_rows no longer writes a correction flag"
