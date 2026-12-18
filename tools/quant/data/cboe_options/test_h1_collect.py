@@ -10,6 +10,7 @@ Pins (2026-09-30):
 import glob
 import json
 import os
+import socket
 import sys
 
 import numpy as np
@@ -235,6 +236,62 @@ def test_snapshot_schema_matches_latest():
     assert list(a.columns) == ["spot", "exp", "typ", "strike", "bid", "ask", "iv",
                                "open_interest", "volume", "delta", "gamma", "vega",
                                "theta", "moneyness"]
+
+
+# ---------------------------------------------------------------- dns fallback
+def test_dns_fallback_is_noop_when_system_dns_healthy(monkeypatch):
+    """_DnsFallback must NOT touch getaddrinfo when the system resolver works
+    (durable fix 2026-12-18 must be invisible in the healthy path)."""
+    sentinel = socket.getaddrinfo
+    monkeypatch.setattr(socket, "getaddrinfo", lambda *a, **k: [("ok",)])
+    before = socket.getaddrinfo
+    with h1._DnsFallback() as ctx:
+        assert ctx._map == {}, "fallback engaged with healthy DNS"
+        assert socket.getaddrinfo is before, "getaddrinfo patched needlessly"
+    assert socket.getaddrinfo is before
+    assert sentinel is not socket.getaddrinfo  # sanity: monkeypatch is live
+
+
+def test_dns_fallback_engages_and_restores_on_gaierror(monkeypatch):
+    """Dead system DNS (gaierror) -> resolve CBOE hosts via public DNS and pin
+    them for the fetch window; getaddrinfo restored on exit."""
+    import socket as _s
+    real = _s.getaddrinfo
+
+    def dead_hosts_only(host, port, *a, **k):
+        # model a dead resolver: real names fail, IP literals still resolve
+        if isinstance(host, str) and host and not host[0].isdigit():
+            raise _s.gaierror(-3, "Temporary failure in name resolution")
+        return real(host, port, *a, **k)
+
+    monkeypatch.setattr(_s, "getaddrinfo", dead_hosts_only)
+    monkeypatch.setattr(h1, "_public_dns_a", lambda host: "203.0.113.7")
+    monkeypatch.setattr(h1, "_DNS_A_CACHE", {})
+    with h1._DnsFallback() as ctx:
+        assert set(ctx._map) == set(h1._CBOE_HOSTS)
+        assert set(ctx._map.values()) == {"203.0.113.7"}
+        # the patched resolver no longer raises for a CBOE name: it pins the IP
+        infos = _s.getaddrinfo("cdn.cboe.com", 443)
+        assert infos and infos[0][4][0] == "203.0.113.7"
+        # non-CBOE hosts still go to the (dead) system resolver
+        with pytest.raises(_s.gaierror):
+            _s.getaddrinfo("example.com", 443)
+    assert _s.getaddrinfo is dead_hosts_only, "getaddrinfo not restored after exit"
+
+
+def test_dns_fallback_leaves_resolver_alone_when_no_public_dns(monkeypatch):
+    """If no public resolver answers, stay exactly as before (fail-closed)."""
+    import socket as _s
+
+    def dead(host, port, *a, **k):
+        raise _s.gaierror(-3, "nope")
+
+    monkeypatch.setattr(_s, "getaddrinfo", dead)
+    monkeypatch.setattr(h1, "_public_dns_a", lambda host: None)
+    monkeypatch.setattr(h1, "_DNS_A_CACHE", {})
+    with h1._DnsFallback() as ctx:
+        assert ctx._map == {}
+        assert _s.getaddrinfo is dead, "patched with no usable fallback"
 
 
 # ---------------------------------------------------------------- recompute inputs

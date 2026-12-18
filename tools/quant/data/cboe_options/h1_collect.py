@@ -27,7 +27,12 @@ import hashlib
 import io
 import json
 import os
+import shutil
+import socket
+import subprocess
 import sys
+import urllib.error
+import urllib.parse
 import datetime as dt
 from zoneinfo import ZoneInfo
 
@@ -96,6 +101,86 @@ def _dl():
     return dl
 
 
+# --- process-local DNS fallback (2026-12-18) -------------------------------
+# The host's system resolver (gateway 192.168.137.1) went DOWN on 2026-12-18
+# while raw IP egress stayed alive: the 05:30 cron failed closed with
+# `gaierror(-3, 'Temporary failure in name resolution')` and n_symbols=0. The
+# delayed CBOE payload itself was reachable (public DNS 8.8.8.8/9.9.9.9/8.8.4.4
+# all answered). The 20261217 close had to be recovered by hand via a scoped
+# in-process getaddrinfo override. This makes that fallback automatic and
+# durable: it is a NO-OP when the system resolver works (probe once, do not
+# patch), and only when resolution actually raises gaierror does it resolve the
+# two CBOE hosts through a public resolver and pin them for the fetch window.
+# TLS still validates by hostname (we map host->IP inside getaddrinfo, so SNI
+# and the cert check are unchanged). No system config is touched; nothing is
+# cached to disk. Fail-closed: if no public resolver answers, behavior is
+# exactly as before (the fetch fails and the day is not archived).
+_CBOE_HOSTS = ("cdn.cboe.com", "cdn-api.cboe.com")
+DNS_FALLBACK_NAMESERVERS = ("8.8.8.8", "9.9.9.9", "8.8.4.4")
+_DNS_A_CACHE = {}
+
+
+def _public_dns_a(host):
+    """Resolve host -> first IPv4 via a public resolver using `dig`. Returns
+    None when dig is unavailable or no resolver answers (caller then leaves the
+    system resolver in charge). Cached per process."""
+    if host in _DNS_A_CACHE:
+        return _DNS_A_CACHE[host]
+    if shutil.which("dig") is None:
+        return None
+    for ns in DNS_FALLBACK_NAMESERVERS:
+        try:
+            out = subprocess.run(
+                ["dig", "+short", "+time=2", "+tries=1", "@" + ns, host, "A"],
+                capture_output=True, text=True, timeout=5)
+        except Exception:
+            continue
+        for line in out.stdout.splitlines():
+            ip = line.strip()
+            if ip and ip[0].isdigit() and ip.count(".") == 3:
+                _DNS_A_CACHE[host] = ip
+                return ip
+    return None
+
+
+class _DnsFallback:
+    """Context manager: no-op if the system resolver resolves CBOE; otherwise
+    pin the CBOE hosts to public-DNS IPs for the duration of the fetch."""
+
+    def __init__(self):
+        self._orig = None
+        self._map = {}
+
+    def __enter__(self):
+        try:
+            socket.getaddrinfo(_CBOE_HOSTS[0], 443)
+            return self                      # system DNS healthy -> no patch
+        except socket.gaierror:
+            pass
+        for h in _CBOE_HOSTS:
+            ip = _public_dns_a(h)
+            if ip:
+                self._map[h] = ip
+        if not self._map:
+            return self                      # no fallback available -> unchanged
+        orig = socket.getaddrinfo
+
+        def patched(host, port, *a, **k):
+            return orig(self._map.get(host, host), port, *a, **k)
+
+        socket.getaddrinfo = patched
+        self._orig = orig
+        sys.stderr.write(
+            "WARNING: system DNS failed; using public-DNS fallback %r\n"
+            % (self._map,))
+        return self
+
+    def __exit__(self, *exc):
+        if self._orig is not None:
+            socket.getaddrinfo = self._orig
+        return False
+
+
 def fetch_all(symbols=SYMS):
     """Fetch every symbol. Returns ({sym: (rows, spot, iv30, trade_date)}, {sym: reason}).
 
@@ -116,39 +201,40 @@ def fetch_all(symbols=SYMS):
         urllib.request.ProxyHandler({}),
         urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
     ok, fail = {}, {}
-    for sym in symbols:
-        url = dl.BASE + "/" + sym + ".json"
-        payload = None
-        last = None
-        for _ in range(3):
-            try:
-                req = urllib.request.Request(url)
-                req.add_header("User-Agent", dl.UA)
-                req.add_header("Accept", "application/json,text/plain,*/*")
-                req.add_header("Accept-Language", "en-US,en;q=0.9")
-                req.add_header("Referer", "https://www.cboe.com/")
-                with _opener.open(req, timeout=60) as resp:
-                    payload = json.loads(resp.read().decode())
-                break
-            except Exception as e:
-                last = e
-                time.sleep(2)
-        if payload is None:
-            fail[sym] = "fetch:" + repr(last)[:120]
-            continue
-        data = payload.get("data") or {}
-        spot = float(data.get("current_price") or 0.0)
-        iv30 = float(data.get("iv30") or 0.0)
-        ltt = str(data.get("last_trade_time") or "")[:10]
-        if not spot or not ltt:
-            fail[sym] = "no-spot-or-trade-time"
-            continue
-        rows = dl.chain_rows(data.get("options") or [], spot)
-        lint = dl.lint_snapshot(rows, spot, iv30)
-        if not lint["pass"]:
-            fail[sym] = "lint:" + lint["reason"]
-            continue
-        ok[sym] = (rows, spot, iv30, ltt.replace("-", ""))
+    with _DnsFallback():                     # no-op unless system DNS is down
+        for sym in symbols:
+            url = dl.BASE + "/" + sym + ".json"
+            payload = None
+            last = None
+            for _ in range(3):
+                try:
+                    req = urllib.request.Request(url)
+                    req.add_header("User-Agent", dl.UA)
+                    req.add_header("Accept", "application/json,text/plain,*/*")
+                    req.add_header("Accept-Language", "en-US,en;q=0.9")
+                    req.add_header("Referer", "https://www.cboe.com/")
+                    with _opener.open(req, timeout=60) as resp:
+                        payload = json.loads(resp.read().decode())
+                    break
+                except Exception as e:
+                    last = e
+                    time.sleep(2)
+            if payload is None:
+                fail[sym] = "fetch:" + repr(last)[:120]
+                continue
+            data = payload.get("data") or {}
+            spot = float(data.get("current_price") or 0.0)
+            iv30 = float(data.get("iv30") or 0.0)
+            ltt = str(data.get("last_trade_time") or "")[:10]
+            if not spot or not ltt:
+                fail[sym] = "no-spot-or-trade-time"
+                continue
+            rows = dl.chain_rows(data.get("options") or [], spot)
+            lint = dl.lint_snapshot(rows, spot, iv30)
+            if not lint["pass"]:
+                fail[sym] = "lint:" + lint["reason"]
+                continue
+            ok[sym] = (rows, spot, iv30, ltt.replace("-", ""))
     return ok, fail
 
 
