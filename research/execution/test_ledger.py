@@ -780,3 +780,47 @@ def test_account_is_flat_so_sleeve_netting_is_vacuously_satisfied():
     # the positions mapping is keyed by instrument, never by (sleeve, symbol)
     assert all(isinstance(k, str) for k in led.positions), \
         "a positions key is not a bare symbol — a sleeve partition appeared"
+
+
+# ---------------- §9 P2 record: settlement regimes + funding invariants ------
+
+def test_p2_record_settlement_and_funding_claims_hold():
+    """§9 P2 'Funded replay' record (P2_FUNDED_REPLAY.md) asserts concrete
+    ledger contracts: settlement regimes T+3/T+2/T+1 with the 2024-05-28 cut,
+    sells' proceeds unspendable until settled, and no-overdraw / no-shorting
+    funding. The doc is otherwise only prose (no test named it). Pin the claims
+    it makes so a settlement-day or funding change breaks the record, not just
+    the code."""
+    from datetime import date
+    from research.execution.ledger import settlement_days, Ledger, Order
+
+    doc = (Path(__file__).resolve().parents[2]
+           / "research/execution/P2_FUNDED_REPLAY.md").read_text()
+    # the record still states the regime boundaries it claims to implement
+    for must in ("T+3", "T+2", "T+1", "2024-05-28", "1995-06-07"):
+        assert must in doc, f"P2 record dropped settlement-regime claim {must!r}"
+
+    # and the implementation matches those boundaries
+    assert settlement_days(date(2024, 5, 27)) == 2
+    assert settlement_days(date(2024, 5, 28)) == 1
+    assert settlement_days(date(1995, 6, 7)) == 2
+    assert settlement_days(date(1995, 6, 6)) == 3
+
+    # no shorting: a sell with no holdings is rejected (fail-closed status),
+    # never filled into a negative position and never landing cash windfalls
+    led = Ledger(initial_cash=10_000.0)
+    sell = Order("SPY", "sell", 10, 100.0, date(2026, 1, 6), "t", date(2026, 1, 5))
+    f = led.execute(sell, fill_price=100.0, adv_dollars=1e12, daily_vol=0.01,
+                    half_spread=0.0, extra_slippage=0.0)
+    assert f.status == "rejected" and f.shares_filled == 0.0, \
+        f"sell with no holdings was not rejected (shorting leaked): {f.status}"
+    assert led.positions["SPY"].shares == 0.0, "rejected sell left a negative position"
+    assert led.settled_cash == pytest.approx(10_000.0), \
+        "a rejected sell credited proceeds (phantom cash)"
+
+    # no overdraw: a buy larger than settled cash cannot settle to negative cash
+    led2 = Ledger(initial_cash=1_000.0)
+    buy = Order("SPY", "buy", 100_000, 100.0, date(2026, 1, 6), "t", date(2026, 1, 5))
+    led2.execute(buy, fill_price=100.0, adv_dollars=1e12, daily_vol=0.01,
+                 half_spread=0.0, extra_slippage=0.0)
+    assert led2.settled_cash >= -1e-9, "buy overdraw settled cash negative"
