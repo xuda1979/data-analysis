@@ -516,3 +516,70 @@ def test_protocol_freeze_verifies_green():
     vf.FAILURES.clear()          # module-level list; reset before the run
     rc = vf.main()
     assert rc == 0, f"FREEZE VERIFY not GREEN: {vf.FAILURES}"
+
+
+# ---------------- FRONTIER.md published table (all 20 configs) --------------
+
+# FRONTIER.md's table labels that are display aliases of a replay config.
+_FRONTIER_LABEL_ALIAS = {"A4 (=H3-asym)": "A4"}
+
+
+def _parse_frontier_table():
+    """Parse FRONTIER.md's per-config table into {config: row dict of raw
+    strings}. Fails loudly if the table header/rows are missing so the lock
+    cannot pass on an empty parse."""
+    text = (ROOT / "research/baselines/FRONTIER.md").read_text()
+    lines = text.splitlines()
+    rows = {}
+    started = False
+    for line in lines:
+        if line.startswith("| config | NAV end"):
+            started = True
+            continue
+        if not started:
+            continue
+        if line.startswith("|---"):
+            continue
+        if not line.startswith("| "):
+            break
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        label = cells[0]
+        rows[label] = {
+            "nav": cells[1], "cagr": cells[2], "sharpe": cells[3],
+            "maxdd": cells[4], "ht": cells[5], "r252": cells[6],
+            "gate2": cells[7],
+        }
+    assert len(rows) == 20, f"FRONTIER.md table parsed {len(rows)} rows, want 20"
+    return rows
+
+
+@pytest.mark.parametrize("label", sorted(set(_parse_frontier_table())))
+def test_frontier_md_table_row_matches_replay(replay, label):
+    """FRONTIER.md publishes a per-config row (NAV / CAGR / Sharpe / MaxDD /
+    ann.ht / r252 / gate2) for every registered config — the headline frontier
+    artifact. Nothing pinned those columns to the replay (only PUBLISHED_NAV
+    NAVs were locked elsewhere). Parse the doc and reconcile each row to the
+    live replay, so a metric/gate change can't silently stale the published
+    frontier table."""
+    row = _parse_frontier_table()[label]
+    key = _FRONTIER_LABEL_ALIAS.get(label, label)
+    assert key in replay, f"FRONTIER.md row {label!r} has no replay config"
+    m = replay[key]
+    nav = int(row["nav"].replace("$", "").replace(",", ""))
+    assert abs(round(m["nav_end"]) - nav) <= 1, f"{label}: NAV {m['nav_end']:,.0f} != {nav}"
+    cagr = float(row["cagr"].rstrip("%"))
+    assert abs(m["cagr"] * 100 - cagr) < 0.005, f"{label}: CAGR {m['cagr']*100:.2f}% != {cagr}%"
+    sharpe = float(row["sharpe"])
+    assert abs(m["sharpe"] - sharpe) < 0.0006, f"{label}: Sharpe {m['sharpe']:.3f} != {sharpe}"
+    maxdd = float(row["maxdd"].rstrip("%"))
+    assert abs(m["maxdd"] * 100 - maxdd) < 0.005, f"{label}: MaxDD {m['maxdd']*100:.2f}% != {maxdd}%"
+    ht = float(row["ht"])
+    assert abs(m["turnover_annual_half_turn"] - ht) < 0.0006, \
+        f"{label}: ann.ht {m['turnover_annual_half_turn']:.3f} != {ht}"
+    r252 = float(row["r252"])
+    assert abs(m["rolling_252_half_turn_max"] - r252) < 0.0006, \
+        f"{label}: r252 {m['rolling_252_half_turn_max']:.3f} != {r252}"
+    gate2_txt = row["gate2"]
+    passed = gate_status(m)["ALL_JOINT"]
+    assert (gate2_txt == "pass") == passed, \
+        f"{label}: gate2 column says {gate2_txt!r} but replay ALL_JOINT={passed}"
