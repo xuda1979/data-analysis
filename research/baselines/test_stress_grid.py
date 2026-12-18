@@ -487,12 +487,25 @@ def test_seeded_miss_rule_is_independent_of_returns():
 # pins the published dollar figures so a cost/execution/provider-model change
 # cannot silent-stale the table.
 PUBLISHED_STRESS_NAV = {
+    "base":              (321286, 285330),
     "band-0.03":         (316957, 281827),
     "band-0.08":         (283478, 262421),
     "delay-1":           (317887, 282427),
     "miss-25":           (325390, 270489),
     "provider-div-low":  (297219, 266559),
     "provider-div-high": (332943, 305918),
+    "high-cost-2x":      (321143, 284103),
+    "high-cost-3x":      (320992, 284652),
+    "impact-Y-0.5":      (321296, 284267),
+    "impact-Y-2.0":      (321494, 284098),
+    "volume-halved":     (296056, 282099),
+    "joint-shock":       (295655, 284180),
+    "size-10k":          (31281, 24116),
+    "size-25k":          (74748, 62833),
+    "size-1m":           (3118470, 3004900),
+    "zero-cash-interest": (321286, 283198),
+    "param-ra-2":        (321286, 294337),
+    "param-ra-8":        (321286, 279158),
 }
 
 
