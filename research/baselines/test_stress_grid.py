@@ -506,3 +506,36 @@ def test_stress_cell_published_nav_reconciles(grid, cell_name):
     n4 = round(g["B4"]["nav_end"])
     assert abs(n1 - b1_pub) <= 1, f"{cell_name} B1 ${n1:,} != published ${b1_pub:,}"
     assert abs(n4 - b4_pub) <= 1, f"{cell_name} B4 ${n4:,} != published ${b4_pub:,}"
+
+
+# P3_BASELINES.md §"Capacity curve" table (plan §6.3 "capacity as a curve"):
+# account size -> (B1 cagr, exc, sharpe, maxdd, bps), (B4 ...). Published to
+# 2dp CAGR/excess, 3dp Sharpe, 1dp MaxDD, 1dp bps. Verified to reproduce on the
+# current panel (B1 $25k MaxDD corrected 24.3 -> 24.2 from raw 24.248).
+PUBLISHED_CAPACITY = {
+    10_000.0:    ((6.10, 4.56, 0.535, 23.8, 1.1), (4.67, 3.14, 0.420, 22.7, 2.5)),
+    25_000.0:    ((5.85, 4.32, 0.504, 24.2, 0.7), (4.90, 3.37, 0.449, 22.3, 2.0)),
+    100_000.0:   ((6.24, 4.71, 0.551, 24.3, 0.5), (5.59, 4.06, 0.532, 21.9, 1.1)),
+    250_000.0:   ((5.79, 4.26, 0.511, 24.6, 0.5), (5.59, 4.06, 0.544, 21.3, 0.6)),
+    1_000_000.0: ((6.08, 4.55, 0.525, 24.3, 0.5), (5.87, 4.34, 0.574, 22.1, 0.4)),
+    10_000_000.0:((5.99, 4.45, 0.558, 21.4, 0.6), (7.31, 5.78, 0.625, 22.6, 0.3)),
+    100_000_000.0:((4.81, 3.28, 0.514, 18.0, 0.5), (7.29, 5.76, 0.637, 24.0, 0.3)),
+}
+
+
+@pytest.mark.parametrize("path", ["B1", "B4"])
+def test_published_capacity_table_reconciles(path, s63_panel):
+    """Pin the P3 capacity-curve table per account size (both reference paths).
+    The only existing capacity test checks the curve is a curve, not that its
+    published points are correct — a cost/sizing-model change could move every
+    row without failing that shape check."""
+    idx = 0 if path == "B1" else 1
+    curve = {c["account_size"]: c for c in capacity_curve(s63_panel, path)}
+    for size, rows in PUBLISHED_CAPACITY.items():
+        cagr, exc, sr, maxdd, bps = rows[idx]
+        c = curve[size]
+        assert abs(c["cagr"] * 100 - cagr) < 0.005, f"{path} ${size:,.0f} CAGR"
+        assert abs(c["excess_cagr"] * 100 - exc) < 0.005, f"{path} ${size:,.0f} excess"
+        assert abs(c["sharpe"] - sr) < 0.0006, f"{path} ${size:,.0f} Sharpe"
+        assert abs(c["maxdd"] * 100 - maxdd) < 0.05, f"{path} ${size:,.0f} MaxDD"
+        assert abs(c["cost_bps_per_year"] - bps) < 0.05, f"{path} ${size:,.0f} bps"
