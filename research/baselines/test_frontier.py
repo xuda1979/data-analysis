@@ -651,3 +651,34 @@ def test_published_p4_arm_trades_and_hold_reconcile(label):
     med = statistics.median(holds)
     assert abs(med - hold_pub) <= 1.0, \
         f"{label}: median FIFO hold {med} != published {hold_pub}d"
+
+
+# P5_H3_COMBINED.md §"A4 leave-one-out": full A4 + three loo variants, as
+# published: label -> (cagr_pct, sharpe, maxdd_pct, half_turn, roll252_max).
+# All verified to reproduce exactly against the replay.
+PUBLISHED_P5_A4_LOO = {
+    "A4":              (5.57, 0.564, 12.16, 1.630, 4.601),
+    "A4-loo-vol":      (5.09, 0.447, 15.22, 1.416, 5.360),
+    "A4-loo-dd":       (5.71, 0.544, 18.35, 0.622, 3.361),
+    "A4-loo-monitor":  (5.19, 0.542, 11.39, 1.399, 3.487),
+}
+
+
+@pytest.mark.parametrize("label,expected", sorted(PUBLISHED_P5_A4_LOO.items()))
+def test_published_p5_a4_loo_table_reconciles(replay, label, expected):
+    """P5_H3_COMBINED.md's A4 leave-one-out table isolates each component's
+    marginal contribution; the reader quotes these to attribute the drawdown
+    work. Pin CAGR / Sharpe / MaxDD / half-turn / roll-252 to the replay so a
+    component change cannot silently rewrite the ablation story."""
+    cagr_pct, sharpe, maxdd_pct, half_turn, roll252 = expected
+    m = replay[label]
+    assert abs(m["cagr"] * 100 - cagr_pct) < 0.005, \
+        f"{label}: CAGR {m['cagr']*100:.2f}% != published {cagr_pct}%"
+    assert abs(m["sharpe"] - sharpe) < 0.0006, \
+        f"{label}: Sharpe {m['sharpe']:.3f} != published {sharpe}"
+    assert abs(m["maxdd"] * 100 - maxdd_pct) < 0.005, \
+        f"{label}: MaxDD {m['maxdd']*100:.2f}% != published {maxdd_pct}%"
+    assert abs(m["turnover_annual_half_turn"] - half_turn) < 0.0006, \
+        f"{label}: half-turn {m['turnover_annual_half_turn']:.3f} != published {half_turn}"
+    assert abs(m["rolling_252_half_turn_max"] - roll252) < 0.0006, \
+        f"{label}: roll252 {m['rolling_252_half_turn_max']:.3f} != published {roll252}"
