@@ -54,6 +54,16 @@ PUBLISHED_P3_TABLE = {
     "B4":        (5.59, 0.532, 21.9, 0.063, 0.860),
 }
 
+# P4_CONTROLLERS.md §"arm results" table (H2 budget arms), as published:
+# label -> (cagr_pct, sharpe, maxdd_pct, half_turn, roll252_max). Same story
+# as the P3 table: only the NAV was pinned (PUBLISHED_NAV), so the metric
+# columns a reader quotes could silently stale.
+PUBLISHED_P4_ARMS = {
+    "A2[uniform]":     (6.53, 0.521, 21.25, 0.363, 0.981),
+    "A2[fixed-bands]": (5.59, 0.532, 21.93, 0.063, 0.860),
+    "A2[persistence]": (4.58, 0.549, 9.37, 1.058, 1.792),
+}
+
 # B0 bookkeeping references: published CAGR (P3_BASELINES.md §B0).
 # B0-6040-capped is the plan §8 line 529-531 constraint-matched 60/40
 # (60% equity across SPY/VEA/VWO inside the 35% per-ETF cap; 40% IEF).
@@ -100,6 +110,26 @@ def test_published_p3_table_columns_reconcile(replay, label, expected):
         f"{label}: Sharpe {m['sharpe']:.3f} != published {sharpe}"
     assert abs(m["maxdd"] * 100 - maxdd_pct) < 0.05, \
         f"{label}: MaxDD {m['maxdd']*100:.1f}% != published {maxdd_pct}%"
+    assert abs(m["turnover_annual_half_turn"] - half_turn) < 0.0006, \
+        f"{label}: half-turn {m['turnover_annual_half_turn']:.3f} != published {half_turn}"
+    assert abs(m["rolling_252_half_turn_max"] - roll252) < 0.0006, \
+        f"{label}: roll252 {m['rolling_252_half_turn_max']:.3f} != published {roll252}"
+
+
+@pytest.mark.parametrize("label,expected", sorted(PUBLISHED_P4_ARMS.items()))
+def test_published_p4_arm_table_columns_reconcile(replay, label, expected):
+    """P4_CONTROLLERS.md §"arm results" table (H2 uniform/fixed-bands/
+    persistence): only the NAVs were pinned. Lock CAGR / Sharpe / MaxDD /
+    half-turn / roll-252 so a metric or budget change cannot silently stale
+    the published H2 ablation table."""
+    cagr_pct, sharpe, maxdd_pct, half_turn, roll252 = expected
+    m = replay[label]
+    assert abs(m["cagr"] * 100 - cagr_pct) < 0.005, \
+        f"{label}: CAGR {m['cagr']*100:.2f}% != published {cagr_pct}%"
+    assert abs(m["sharpe"] - sharpe) < 0.0006, \
+        f"{label}: Sharpe {m['sharpe']:.3f} != published {sharpe}"
+    assert abs(m["maxdd"] * 100 - maxdd_pct) < 0.005, \
+        f"{label}: MaxDD {m['maxdd']*100:.2f}% != published {maxdd_pct}%"
     assert abs(m["turnover_annual_half_turn"] - half_turn) < 0.0006, \
         f"{label}: half-turn {m['turnover_annual_half_turn']:.3f} != published {half_turn}"
     assert abs(m["rolling_252_half_turn_max"] - roll252) < 0.0006, \
