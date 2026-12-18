@@ -426,3 +426,20 @@ def test_registry_restatement_reconciles_to_published_navs():
     # the append-only rule and the unchanged-trial-budget claim stay stated
     assert "Append-only" in reg
     assert "0/20 configs" in flat
+
+
+def test_protocol_freeze_verifies_green():
+    """§9 P0 'Freeze study' completion evidence: immutable hashes, targets/
+    cutoffs/model budget recorded. verify_freeze.py is the P0 lock, but nothing
+    ever invoked it — a drifted protocol/manifest/seal would only be caught by
+    a human remembering to run it. Invoke main() here and assert GREEN, so a
+    sealed-file drift, a lowered trial budget, or a moved T0 fails the suite."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "verify_freeze",
+        ROOT / "research" / "protocols" / "verify_freeze.py")
+    vf = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(vf)
+    vf.FAILURES.clear()          # module-level list; reset before the run
+    rc = vf.main()
+    assert rc == 0, f"FREEZE VERIFY not GREEN: {vf.FAILURES}"
