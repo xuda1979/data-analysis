@@ -7,7 +7,7 @@ without claiming short-run Sharpe certainty."
 
 **Scope:** `research/paper/run_daily.py` (harness),
 `research/paper/scorecard.jsonl` (append-only evidence),
-`research/paper/test_run_daily.py` (27 tests). No live orders — the
+`research/paper/test_run_daily.py` (29 tests). No live orders — the
 scorecard records mechanically replayed marks of frozen reference paths.
 
 ## Frozen paths (P5 verdict)
@@ -90,7 +90,7 @@ excluded; `eligible` gated on ≥183 days after T0).
 
 ## Test coverage
 
-`research/paper/test_run_daily.py` (27): content hash stable across
+`research/paper/test_run_daily.py` (29): content hash stable across
 fetch metadata; sensitive to bar/dividend/split revisions; record blob
 excludes bookkeeping fields; per-session hash invariant to future
 appends; sensitive to past revisions; ET guard basic/none/DST-boundary
