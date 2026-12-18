@@ -64,6 +64,17 @@ PUBLISHED_P4_ARMS = {
     "A2[persistence]": (4.58, 0.549, 9.37, 1.058, 1.792),
 }
 
+# P5_H3_COMBINED.md §"arm results" table (H3 risk-budget arms), as published:
+# label -> (cagr_pct, sharpe, maxdd_pct, half_turn, roll252_max, trades). The
+# doc also has a "monitor fires" column, not exposed by run_strategy, so it is
+# not pinned here (the current ADR only locks what the replay emits).
+PUBLISHED_P5_ARMS = {
+    "A3[static]":     (5.59, 0.532, 21.92, 0.063, 0.860, 236),
+    "A3[vol-only]":   (5.71, 0.544, 18.35, 0.622, 3.361, 574),
+    "A3[symmetric]":  (4.62, 0.464, 11.80, 1.819, 6.155, 838),
+    "A3[asymmetric]": (5.57, 0.564, 12.16, 1.630, 4.601, 784),
+}
+
 # B0 bookkeeping references: published CAGR (P3_BASELINES.md §B0).
 # B0-6040-capped is the plan §8 line 529-531 constraint-matched 60/40
 # (60% equity across SPY/VEA/VWO inside the 35% per-ETF cap; 40% IEF).
@@ -134,6 +145,32 @@ def test_published_p4_arm_table_columns_reconcile(replay, label, expected):
         f"{label}: half-turn {m['turnover_annual_half_turn']:.3f} != published {half_turn}"
     assert abs(m["rolling_252_half_turn_max"] - roll252) < 0.0006, \
         f"{label}: roll252 {m['rolling_252_half_turn_max']:.3f} != published {roll252}"
+
+
+@pytest.mark.parametrize("label", sorted(PUBLISHED_P5_ARMS))
+def test_published_p5_arm_table_columns_reconcile(label):
+    """P5_H3_COMBINED.md §"arm results" table (H3 static/vol-only/symmetric/
+    asymmetric): only the NAVs were pinned. Replay each arm and lock CAGR /
+    Sharpe / MaxDD / half-turn / roll-252 / trade count so a risk-budget or
+    metric change cannot silently stale the published H3 ablation table. (The
+    'monitor fires' column is not exposed by run_strategy and is not pinned.)"""
+    cagr_pct, sharpe, maxdd_pct, half_turn, roll252, trades = PUBLISHED_P5_ARMS[label]
+    panel = load_panel(end=END)
+    cfgs = dict(configs())
+    r = run_strategy(panel, cfgs[label])
+    m = path_metrics(panel, r["days"], r["ledger"])
+    assert abs(m["cagr"] * 100 - cagr_pct) < 0.005, \
+        f"{label}: CAGR {m['cagr']*100:.2f}% != published {cagr_pct}%"
+    assert abs(m["sharpe"] - sharpe) < 0.0006, \
+        f"{label}: Sharpe {m['sharpe']:.3f} != published {sharpe}"
+    assert abs(m["maxdd"] * 100 - maxdd_pct) < 0.005, \
+        f"{label}: MaxDD {m['maxdd']*100:.2f}% != published {maxdd_pct}%"
+    assert abs(m["turnover_annual_half_turn"] - half_turn) < 0.0006, \
+        f"{label}: half-turn {m['turnover_annual_half_turn']:.3f} != published {half_turn}"
+    assert abs(m["rolling_252_half_turn_max"] - roll252) < 0.0006, \
+        f"{label}: roll252 {m['rolling_252_half_turn_max']:.3f} != published {roll252}"
+    ntr = sum(1 for f in r["ledger"].fills if f.shares_filled > 0)
+    assert ntr == trades, f"{label}: trades {ntr} != published {trades}"
 
 
 def test_no_config_passes_all_gates(replay):
