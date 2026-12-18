@@ -25,6 +25,7 @@ List archive:              python3 h1_collect.py --list
 import glob
 import hashlib
 import io
+import ipaddress
 import json
 import os
 import shutil
@@ -119,6 +120,32 @@ _CBOE_HOSTS = ("cdn.cboe.com", "cdn-api.cboe.com")
 DNS_FALLBACK_NAMESERVERS = ("8.8.8.8", "9.9.9.9", "8.8.4.4")
 _DNS_A_CACHE = {}
 
+# A DNS-interception layer answers with an address from a reserved/benchmark
+# range instead of raising gaierror: observed 2026-12-18 as every host (CBOE,
+# SEC, ECB) resolving to 198.18.0.0/15 (RFC 2544) which then times out on
+# connect. getaddrinfo SUCCEEDS on such a sinkhole, so a fallback keyed only on
+# gaierror would stay dormant and the fetch would fail closed on timeout. Treat
+# a resolution into any non-global range as "system DNS unusable".
+def _is_sinkhole_ip(ip):
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:
+        return False
+    return not addr.is_global
+
+
+def _resolve_is_healthy(host):
+    """True iff the system resolver returns a real (global) address for host."""
+    try:
+        infos = socket.getaddrinfo(host, 443)
+    except socket.gaierror:
+        return False
+    for info in infos:
+        if info[0] == socket.AF_INET and _is_sinkhole_ip(info[4][0]):
+            return False
+    return True
+
+
 
 def _public_dns_a(host):
     """Resolve host -> first IPv4 via a public resolver using `dig`. Returns
@@ -152,11 +179,8 @@ class _DnsFallback:
         self._map = {}
 
     def __enter__(self):
-        try:
-            socket.getaddrinfo(_CBOE_HOSTS[0], 443)
+        if _resolve_is_healthy(_CBOE_HOSTS[0]):
             return self                      # system DNS healthy -> no patch
-        except socket.gaierror:
-            pass
         for h in _CBOE_HOSTS:
             ip = _public_dns_a(h)
             if ip:

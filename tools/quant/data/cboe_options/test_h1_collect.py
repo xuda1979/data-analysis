@@ -279,6 +279,60 @@ def test_dns_fallback_engages_and_restores_on_gaierror(monkeypatch):
     assert _s.getaddrinfo is dead_hosts_only, "getaddrinfo not restored after exit"
 
 
+def test_is_sinkhole_ip_classifies_reserved_ranges():
+    """DNS-interception layers answer with a reserved-range IP (observed
+    2026-12-18: every host -> 198.18.0.0/15 RFC-2544, connect times out) instead
+    of raising gaierror. Such addresses must classify as sinkholes; real public
+    addresses and non-IP strings must not."""
+    for ip in ("198.18.0.11", "198.18.0.116", "127.0.0.1", "10.1.2.3",
+               "192.168.1.1", "169.254.0.1", "0.0.0.0"):
+        assert h1._is_sinkhole_ip(ip) is True, ip
+    for ip in ("104.19.183.30", "8.8.8.8", "1.1.1.1", "not-an-ip", ""):
+        assert h1._is_sinkhole_ip(ip) is False, ip
+
+
+def test_resolve_is_healthy_rejects_sinkhole(monkeypatch):
+    """_resolve_is_healthy must return False when the system resolver SUCCEEDS
+    but returns a reserved-range address (sinkhole), and True for a real IP."""
+    import socket as _s
+    orig = _s.getaddrinfo
+
+    def sinkhole(host, port, *a, **k):
+        return [(sink_af, _s.SOCK_STREAM, 6, "", ("198.18.0.11", port))]
+
+    def real(host, port, *a, **k):
+        return [(sink_af, _s.SOCK_STREAM, 6, "", ("104.19.183.30", port))]
+
+    sink_af = _s.AF_INET
+    monkeypatch.setattr(_s, "getaddrinfo", sinkhole)
+    assert h1._resolve_is_healthy("cdn.cboe.com") is False
+    monkeypatch.setattr(_s, "getaddrinfo", real)
+    assert h1._resolve_is_healthy("cdn.cboe.com") is True
+    monkeypatch.setattr(_s, "getaddrinfo", orig)
+
+
+def test_dns_fallback_engages_on_sinkhole(monkeypatch):
+    """A sinkhole resolver (getaddrinfo succeeds with 198.18.x) must engage the
+    fallback just like gaierror did: pin CBOE hosts to public-DNS IPs."""
+    import socket as _s
+
+    def sinkhole_hosts_only(host, port, *a, **k):
+        if isinstance(host, str) and host and not host[0].isdigit():
+            return [(_s.AF_INET, _s.SOCK_STREAM, 6, "", ("198.18.0.11", port))]
+        return real(host, port, *a, **k)
+
+    real = _s.getaddrinfo
+    monkeypatch.setattr(_s, "getaddrinfo", sinkhole_hosts_only)
+    monkeypatch.setattr(h1, "_public_dns_a", lambda host: "104.19.183.30")
+    monkeypatch.setattr(h1, "_DNS_A_CACHE", {})
+    with h1._DnsFallback() as ctx:
+        assert set(ctx._map) == set(h1._CBOE_HOSTS)
+        assert set(ctx._map.values()) == {"104.19.183.30"}
+        infos = _s.getaddrinfo("cdn.cboe.com", 443)
+        assert infos and infos[0][4][0] == "104.19.183.30"
+    assert _s.getaddrinfo is sinkhole_hosts_only, "getaddrinfo not restored"
+
+
 def test_dns_fallback_leaves_resolver_alone_when_no_public_dns(monkeypatch):
     """If no public resolver answers, stay exactly as before (fail-closed)."""
     import socket as _s
