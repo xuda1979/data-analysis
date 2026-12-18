@@ -433,6 +433,15 @@ def test_a3_asymmetric_fails_promotion_gate_two_and_reproduces():
     # and it must NOT be promotable overall
     assert gate_status(a)["ALL_JOINT"] is False
 
+    # P5_H3_COMBINED.md also publishes A3[asymmetric]'s ABSOLUTE figures
+    # (5.57% CAGR / 0.564 Sharpe / 12.16% MaxDD / 1.630 half-turn), not only the
+    # margins; pin them so a metric change cannot silently stale the record.
+    assert abs(a["cagr"] * 100 - 5.57) < 0.005, f"A3 CAGR {a['cagr']*100:.2f}%"
+    assert abs(a["sharpe"] - 0.564) < 0.0006, f"A3 Sharpe {a['sharpe']:.3f}"
+    assert abs(a["maxdd"] * 100 - 12.16) < 0.005, f"A3 MaxDD {a['maxdd']*100:.2f}%"
+    assert abs(a["turnover_annual_half_turn"] - 1.630) < 0.0006, \
+        f"A3 half-turn {a['turnover_annual_half_turn']:.3f}"
+
 
 # ---------------- §7.6: registry restatement reconciles to pinned NAVs --------
 
