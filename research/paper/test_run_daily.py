@@ -700,3 +700,27 @@ def test_p6_seed_rows_reconcile_published_terminal_navs():
         # the record's whole-dollar figure must be that NAV rounded
         assert round(latest[path]) == P6_RECORD_NAV[path], \
             f"{path} seed NAV {latest[path]} does not round to record ${P6_RECORD_NAV[path]:,}"
+
+
+# P6_PAPER_RUNNER.md changelog (2026-12-15 §10 entry): "Terminal marks on the
+# restated panel: B1 $311,898.89 / B4 $272,571.93 at 2026-12-14". Verified to
+# reproduce from the committed scorecard. Pin it so the restatement mark the
+# record quotes cannot drift to a different session/NAV unnoticed.
+P6_RESTATED_TERMINAL = {"B1": 311898.89, "B4": 272571.93}
+P6_RESTATED_SESSION = "2026-12-14"
+
+
+def test_p6_restated_terminal_marks_reconcile():
+    """The restated-panel terminal marks quoted in the P6 changelog must equal
+    the committed scorecard's 2026-12-14 row for each path (to the cent)."""
+    rows = [json.loads(ln) for ln in rd.SCORECARD.read_text().splitlines() if ln.strip()]
+    got = {}
+    for r in rows:
+        sess = r.get("session") or r.get("date")
+        if sess == P6_RESTATED_SESSION:
+            got[r["path"]] = r["nav"]  # last row for the session wins
+    for path, nav_pub in P6_RESTATED_TERMINAL.items():
+        assert path in got, \
+            f"scorecard has no {path} row at {P6_RESTATED_SESSION} (restated terminal)"
+        assert abs(got[path] - nav_pub) < 0.005, \
+            f"{path} {P6_RESTATED_SESSION} NAV {got[path]} != changelog ${nav_pub:,.2f}"
