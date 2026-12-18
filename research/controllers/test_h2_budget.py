@@ -210,6 +210,32 @@ def test_h2_decision_log_carries_plan5_core_fields():
                 f"H2 discretionary row missing benefit/cost: {e}"
 
 
+# ---------------- §5 H2: four-part ablation reconciles the path table --------
+
+def test_h2_ablation_reconciles_path_table():
+    """Plan §5 H2 four-part ablation record (research/controllers/h2_ablation.py)
+    must reconcile with the frozen P4 path table: each arm's NAV end and
+    admitted-trade count. Locks the diagnostic to the same frozen replay so a
+    drifted arm or benefit/turnover accounting cannot silently diverge."""
+    from research.controllers import h2_ablation
+    panel = load_panel()
+    # P4_CONTROLLERS.md published NAV ends and admitted-trade counts.
+    published = {
+        "uniform":     (338206.5, 622),
+        "fixed-bands": (285315.8, 512),
+        "persistence": (237278.5, 460),
+    }
+    for arm, (nav_end, admitted) in published.items():
+        rec = h2_ablation.ablation_for_arm(panel, arm)
+        assert abs(rec["nav_end"] - nav_end) <= 1.0, \
+            f"{arm} NAV end drifted: {rec['nav_end']} vs {nav_end}"
+        assert rec["admitted_trades"] == admitted, \
+            f"{arm} admitted-trade count drifted: {rec['admitted_trades']}"
+        # gross-net benefit stays strictly positive after the worst-cost gate
+        assert rec["net_benefit"] > 0.0, f"{arm} admitted trades net-negative"
+        assert rec["gross_net_ratio"] >= 1.0
+
+
 # ---------------- §5: H2 frozen constants match the protocol ----------------
 
 def test_h2_frozen_constants_match_protocol_hypothesis():

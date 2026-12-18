@@ -175,6 +175,52 @@ recorded, not tuned away — risk-mandated exits are the design's stated
 override ("risk-mandated reductions may override this threshold, but their
 costs and turnover remain visible").
 
+### Four-part ablation record (plan §5 H2) — report-only post-run diagnostic
+
+Plan §5 H2 and the `h2_budget.py` docstring pre-register a second ablation
+beyond the path table: gross vs net benefit, realized holding time, avoided
+orders, minimum-fee drag, and opportunity lost by waiting. These are derived
+here from the same frozen arms by re-replaying them
+(`research/controllers/h2_ablation.py`; JSON at `.tmp/h2_ablation.json`); no
+weight vector, gate or arm changes. Benefit/cost are dimensionless
+(weight×forecast) from the decision log; fee drag is commissions or all-in
+cost over traded notional.
+
+| arm | admitted | gross ben | net ben | g/n | avoided | opp. lost | fee bp | all-in bp | med hold | mean hold |
+|---|---|---|---|---|---|---|---|---|---|---|
+| uniform | 622 | 0.665 | 0.581 | 1.14 | 837 | 0.385 | 1.13 | 5.43 | 547d | 992d |
+| fixed-bands | 512 | 2.915 | 2.728 | 1.07 | 2 | 0.036 | 8.23 | 12.81 | 273d | 271d |
+| persistence | 460 | 0.477 | 0.427 | 1.12 | 693 | 1.973 | 0.77 | 5.08 | 306d | 363d |
+
+Readings (all consistent with the path table; no promotion claim):
+
+- **Gross vs net:** every arm's admitted-trade benefit remains net-positive
+  after the worst-case cost gate (g/n ≥ 1.07). fixed-bands carries the largest
+  absolute gross/net benefit because its H1(b) gate defers until benefit
+  clearly exceeds cost, but that same gate defers so much that the budget
+  never binds.
+- **Avoided orders / opportunity lost:** uniform suppresses 837 candidates
+  (opportunity-lost proxy 0.385) and persistence 693 (1.973 — the largest
+  total deferred benefit, from live-cohort holds plus budget blocks).
+  fixed-bands avoids almost nothing (2) because its cost gate, not the budget,
+  is what suppresses trading.
+- **Minimum-fee drag:** fixed-bands has by far the highest drag (8.2 bp
+  commission / 12.8 bp all-in) — its few, small admitted trades spread fixed
+  minimum ticket fees over little notional. uniform (1.1 / 5.4 bp) and
+  persistence (0.8 / 5.1 bp) trade larger notional per fee dollar.
+- **Holding time:** fixed-bands and persistence hold far shorter (≈271d) than
+  uniform (547d median) — uniform's larger monthly admissions keep positions
+  churning through FIFO lots, while the two gated arms concentrate into fewer,
+  shorter-lived positions.
+
+These diagnostics do not rescue any arm: the net-CAGR ranking (uniform >
+fixed-bands > persistence) is unchanged and none passes the §1 gates. They
+do make explicit the mechanism behind the path table — fixed-bands is
+fee-drag-dominated, persistence is opportunity-lost-dominated, uniform spends
+the budget most fully but churns the most. Locked by
+`test_h2_ablation_reconciles_path_table` (NAV end and admitted-trade count per
+arm).
+
 ## Trial registry
 
 Rows 5–7 (B4, A1, A2) remain registered. H1 arm (b) = B4's rule; H2
