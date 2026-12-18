@@ -83,6 +83,18 @@ PUBLISHED_B0_CAGR = {
     "B0-6040-capped": 4.11,
 }
 
+# P3_BASELINES.md B0 table Sharpe / MaxDD (name -> (sharpe, maxdd_pct)),
+# verified to reproduce. The cash Sharpe is a definitional artifact of the
+# rf-subtraction convention (flat NAV vs positive rf), pinned so the
+# convention cannot drift silently.
+PUBLISHED_B0_SHARPE_DD = {
+    "B0-cash":         (-13.024, 0.0),
+    "B0-BIL":          (-1.932, 1.4),
+    "B0-SPY":          (0.451, 56.5),
+    "B0-6040":         (0.429, 35.2),
+    "B0-6040-capped":  (0.277, 38.2),
+}
+
 
 # Runner-recorded integrity disclosure, captured during the single module
 # replay so the gate-1 "any failure blocks the claim" check needs no re-run.
@@ -309,6 +321,13 @@ def test_b0_references_reconcile():
         got = round(b0[name]["cagr"] * 100, 2)
         assert abs(got - expected) <= 0.01, \
             f"{name}: replay CAGR {got}% != published {expected}%"
+    # The B0 table also publishes Sharpe and MaxDD; pin those too so a
+    # reference-path change cannot stale the bookkeeping columns.
+    for name, (sr_pub, dd_pub) in PUBLISHED_B0_SHARPE_DD.items():
+        assert abs(b0[name]["sharpe"] - sr_pub) < 0.006, \
+            f"{name}: replay Sharpe {b0[name]['sharpe']:.3f} != published {sr_pub}"
+        assert abs(b0[name]["maxdd"] * 100 - dd_pub) < 0.06, \
+            f"{name}: replay MaxDD {b0[name]['maxdd']*100:.1f}% != published {dd_pub}%"
 
 
 def test_no_config_is_promotable_over_b4(replay):
