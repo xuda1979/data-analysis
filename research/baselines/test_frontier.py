@@ -822,3 +822,85 @@ def test_published_p4_persistence_maxdd_reconciles(replay):
     m = replay["A2[persistence]"]
     assert abs(m["maxdd"] * 100 - 9.37) < 0.005, \
         f"A2[persistence] MaxDD {m['maxdd']*100:.2f}% != published 9.37%"
+
+
+# P5_H3_COMBINED.md §6.3 stress/delay table (restated 2026-12-17 on the
+# post-2026-12-15 dividend-restatement panel): mechanical replays on B4 and
+# A4-loo-monitor. stress -> {path: (cagr_pct, maxdd_pct, sharpe)}. Reproduces
+# exactly via the same generator wiring as .tmp/p5_stress.py (+ the delay cell
+# patches settlement_days +1 in both ledger and runner modules).
+P5_STRESS = {
+    "costs-2x": {"B4": (5.58, 21.91, 0.531), "A4-loo-monitor": (5.17, 11.52, 0.541)},
+    "costs-3x": {"B4": (5.60, 21.90, 0.533), "A4-loo-monitor": (4.91, 11.56, 0.509)},
+    "delay-1":  {"B4": (5.60, 21.89, 0.534), "A4-loo-monitor": (5.10, 11.20, 0.536)},
+    "account-10000":   {"B4": (4.67, 22.68, 0.420), "A4-loo-monitor": (5.68, 11.50, 0.600)},
+    "account-25000":   {"B4": (4.90, 22.32, 0.449), "A4-loo-monitor": (5.24, 11.58, 0.540)},
+    "account-1000000": {"B4": (5.87, 22.14, 0.574), "A4-loo-monitor": (5.30, 12.81, 0.560)},
+}
+
+_P5_STRESS_COST_OVERRIDES = {
+    "costs-2x": dict(half_spread=0.0004, extra_slippage=0.0004,
+                     impact_coeff=2.0, max_participation=0.001),
+    "costs-3x": dict(half_spread=0.0006, extra_slippage=0.0006,
+                     impact_coeff=3.0, max_participation=0.001),
+}
+_P5_STRESS_ACCOUNT = {"account-10000": 10_000.0, "account-25000": 25_000.0,
+                      "account-1000000": 1_000_000.0}
+
+
+def _p5_stress_metrics(panel, name):
+    """Rebuild the two §6.3 paths for one stress cell, exactly as the P5
+    generator does (H1Controller b-cost-band for B4; a4_combined A4-loo-
+    monitor), returning {path: (cagr_pct, maxdd_pct, sharpe)}."""
+    from research.baselines.runner import BASE_COSTS, RunConfig
+    from research.controllers import a4_combined
+    from research.controllers.h1_hold import H1Controller
+
+    def run(ctrl, label, costs=None, acct=100_000.0):
+        cfg = RunConfig(strategy=label, controller=ctrl,
+                        costs=costs or dict(BASE_COSTS), account_size=acct)
+        r = run_strategy(panel, cfg)
+        m = path_metrics(panel, r["days"], r["ledger"])
+        return m["cagr"] * 100.0, m["maxdd"] * 100.0, m["sharpe"]
+
+    costs = _P5_STRESS_COST_OVERRIDES.get(name)
+    acct = _P5_STRESS_ACCOUNT.get(name, 100_000.0)
+    return {
+        "B4": run(H1Controller("b-cost-band"), f"B4-{name}", costs, acct),
+        "A4-loo-monitor": run(a4_combined.build("A4-loo-monitor"),
+                              f"A4m-{name}", costs, acct),
+    }
+
+
+@pytest.mark.parametrize("name", sorted(k for k in P5_STRESS if k != "delay-1"))
+def test_published_p5_stress_table_reconciles(name):
+    """Pin P5 §6.3 cost/account-size stress cells (B4 + A4-loo-monitor CAGR/DD/SR)."""
+    panel = load_panel(end=END)
+    got = _p5_stress_metrics(panel, name)
+    for path, (cagr_pub, dd_pub, sr_pub) in P5_STRESS[name].items():
+        cagr, dd, sr = got[path]
+        assert abs(cagr - cagr_pub) < 0.005, f"{name}/{path}: CAGR {cagr:.2f}% != {cagr_pub}%"
+        assert abs(dd - dd_pub) < 0.005, f"{name}/{path}: MaxDD {dd:.2f}% != {dd_pub}%"
+        assert abs(sr - sr_pub) < 0.0006, f"{name}/{path}: Sharpe {sr:.3f} != {sr_pub}"
+
+
+def test_published_p5_delay_cell_reconciles(monkeypatch):
+    """Pin the +1-session execution-delay cell. The generator shifts every
+    order's fill one session later by patching settlement_days +1 in BOTH the
+    ledger and the runner modules (the runner imported it at module load)."""
+    import research.baselines.runner as runner_mod
+    import research.execution.ledger as ledger_mod
+    panel = load_panel(end=END)
+    orig = ledger_mod.settlement_days
+
+    def delayed(d):
+        return orig(d) + 1
+
+    monkeypatch.setattr(ledger_mod, "settlement_days", delayed)
+    monkeypatch.setattr(runner_mod, "settlement_days", delayed, raising=False)
+    got = _p5_stress_metrics(panel, "delay-1")
+    for path, (cagr_pub, dd_pub, sr_pub) in P5_STRESS["delay-1"].items():
+        cagr, dd, sr = got[path]
+        assert abs(cagr - cagr_pub) < 0.005, f"delay-1/{path}: CAGR {cagr:.2f}% != {cagr_pub}%"
+        assert abs(dd - dd_pub) < 0.005, f"delay-1/{path}: MaxDD {dd:.2f}% != {dd_pub}%"
+        assert abs(sr - sr_pub) < 0.0006, f"delay-1/{path}: Sharpe {sr:.3f} != {sr_pub}"

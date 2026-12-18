@@ -117,12 +117,18 @@ and on B4 as control (whole-path, all-in costs):
 
 | stress | B4 CAGR / DD / SR | A4-loo-monitor CAGR / DD / SR | reversal? |
 |---|---|---|---|
-| costs doubled (4bp+4bp, 2x impact) | 5.57% / 21.91% / 0.530 | 5.16% / 11.52% / 0.540 | no |
-| costs tripled (6bp+6bp, 3x impact) | 5.59% / 21.90% / 0.532 | 4.90% / 11.56% / 0.508 | no |
-| execution +1 session delay | 5.59% / 21.89% / 0.533 | 5.09% / 11.20% / 0.534 | no |
-| account $10k | 4.66% / 22.68% / 0.419 | 5.66% / 11.50% / 0.598 | no |
-| account $25k | 4.89% / 22.32% / 0.448 | 5.23% / 11.58% / 0.538 | no |
-| account $1M | 5.87% / 22.14% / 0.573 | 5.29% / 12.81% / 0.558 | no |
+| costs doubled (4bp+4bp, 2x impact) | 5.58% / 21.91% / 0.531 | 5.17% / 11.52% / 0.541 | no |
+| costs tripled (6bp+6bp, 3x impact) | 5.60% / 21.90% / 0.533 | 4.91% / 11.56% / 0.509 | no |
+| execution +1 session delay | 5.60% / 21.89% / 0.534 | 5.10% / 11.20% / 0.536 | no |
+| account $10k | 4.67% / 22.68% / 0.420 | 5.68% / 11.50% / 0.600 | no |
+| account $25k | 4.90% / 22.32% / 0.449 | 5.24% / 11.58% / 0.540 | no |
+| account $1M | 5.87% / 22.14% / 0.574 | 5.30% / 12.81% / 0.560 | no |
+
+*Restated 2026-12-17 on the current (post-2026-12-15 dividend-restatement)
+panel via the same mechanical generator; the earlier figures (e.g. costs-2x
+B4 5.57%) were the pre-restatement vintage. The delta is a uniform ~+0.01pp
+CAGR / +0.001 SR shift with MaxDD essentially unchanged, so the "no reversal"
+reading is unchanged and these rows now reproduce exactly.*
 
 The drawdown advantage is cost-, delay- and size-stable; at $10k the
 A4-loo-monitor actually beats B4 on all three headline metrics (its
