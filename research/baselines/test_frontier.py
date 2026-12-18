@@ -904,3 +904,22 @@ def test_published_p5_delay_cell_reconciles(monkeypatch):
         assert abs(cagr - cagr_pub) < 0.005, f"delay-1/{path}: CAGR {cagr:.2f}% != {cagr_pub}%"
         assert abs(dd - dd_pub) < 0.005, f"delay-1/{path}: MaxDD {dd:.2f}% != {dd_pub}%"
         assert abs(sr - sr_pub) < 0.0006, f"delay-1/{path}: Sharpe {sr:.3f} != {sr_pub}"
+
+
+# P5_H3_COMBINED.md §"2020/2022 slices": the time-underwater sentence (static
+# 669 sessions / 90.3%, asymmetric 650 / 89.4%) IS computed on the current
+# panel even though the adjacent slice CAGR/Sharpe rows are vintage-stale.
+# Pin it so the "trims depth, not duration" claim stays anchored.
+P5_UNDERWATER = {"B4": (669, 90.3), "A3[asymmetric]": (650, 89.4)}
+
+
+@pytest.mark.parametrize("label", sorted(P5_UNDERWATER))
+def test_published_p5_time_underwater_reconciles(replay, label):
+    """Pin longest underwater run + fraction for the two arms the P5 record
+    quotes. These reproduce on the current panel (unlike the slice table)."""
+    longest_pub, frac_pub = P5_UNDERWATER[label]
+    m = replay[label]
+    assert m["underwater_longest_sessions"] == longest_pub, \
+        f"{label}: longest underwater {m['underwater_longest_sessions']} != {longest_pub}"
+    assert abs(m["underwater_fraction"] * 100 - frac_pub) < 0.06, \
+        f"{label}: underwater fraction {m['underwater_fraction']*100:.1f}% != {frac_pub}%"
