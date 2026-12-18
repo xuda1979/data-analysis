@@ -190,7 +190,8 @@ size (10k/25k/1m) on B4. This grid puts every §6.3/§8-item-3 dimension —
 including account size, zero cash interest and controller-parameter nudges on
 both reference paths — on B1 *and* B4. `research/baselines/stress_grid.py`
 (19 cells × B1/B4 → `.tmp/gate3_grid.json`); locked by `test_stress_grid.py`
-(35 tests).
+(39 tests; count grows with each §6.3 diagnostic lock — locked by existence,
+not a fixed total).
 
 | cell | B1 NAV end | B1 CAGR / SR / MaxDD | B1 tau | B4 NAV end | B4 CAGR / SR / MaxDD | B4 tau |
 |---|---|---|---|---|---|---|

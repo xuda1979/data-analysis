@@ -14,7 +14,7 @@ live in `research/baselines/P3_BASELINES.md` / `test_baselines.py`.
   unsettled receivables, fills, cost/commission/turnover tallies),
   `Order`/`Fill`/`Position` dataclasses, `commission`, `price_impact_cost`,
   `settlement_days`, `LedgerError`.
-- `research/execution/test_ledger.py` — 41 tests (below).
+- `research/execution/test_ledger.py` — 43 tests (below).
 - Wired into the funded runner: `research/baselines/runner.py` constructs a
   `Ledger` per path and calls `assert_invariants` every session
   (research/baselines/runner.py:263,308,385).
