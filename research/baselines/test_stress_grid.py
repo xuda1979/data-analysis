@@ -539,3 +539,30 @@ def test_published_capacity_table_reconciles(path, s63_panel):
         assert abs(c["sharpe"] - sr) < 0.0006, f"{path} ${size:,.0f} Sharpe"
         assert abs(c["maxdd"] * 100 - maxdd) < 0.05, f"{path} ${size:,.0f} MaxDD"
         assert abs(c["cost_bps_per_year"] - bps) < 0.05, f"{path} ${size:,.0f} bps"
+
+
+# P3_BASELINES.md §"Break-even cost" table: path -> (base_excess_pct,
+# k_break_even, bps_per_year, bps_per_half_turn). Verified to reproduce on the
+# current panel. The existing break-even test only checks the bracket signs;
+# this pins the published magnitudes so a cost-model change cannot silent-stale
+# the "wide, well-measured cost margin" claim.
+PUBLISHED_BREAK_EVEN = {
+    "B1": (4.71, 509.7954, 394.3854, 7468.6911),
+    "B4": (4.06, 332.3001, 231.9849, 4328.6595),
+}
+
+
+@pytest.mark.parametrize("path", sorted(PUBLISHED_BREAK_EVEN))
+def test_published_break_even_table_reconciles(path, s63_panel):
+    """Pin the published break-even cost row (B1/B4): base excess, the cost
+    multiple k, break-even bps/yr and bps per half-turn."""
+    exc_pub, k_pub, bps_yr_pub, bps_turn_pub = PUBLISHED_BREAK_EVEN[path]
+    be = break_even_cost(s63_panel, path)
+    assert abs(be["base_excess_cagr"] * 100 - exc_pub) < 0.005, \
+        f"{path} base excess {be['base_excess_cagr']*100:.2f}% != {exc_pub}%"
+    assert abs(be["k_break_even"] - k_pub) < 0.05, \
+        f"{path} k_break_even {be['k_break_even']:.4f} != {k_pub}"
+    assert abs(be["break_even_cost_bps_per_year"] - bps_yr_pub) < 0.05, \
+        f"{path} bps/yr {be['break_even_cost_bps_per_year']:.2f} != {bps_yr_pub}"
+    assert abs(be["break_even_cost_bps_per_turn"] - bps_turn_pub) < 0.5, \
+        f"{path} bps/turn {be['break_even_cost_bps_per_turn']:.1f} != {bps_turn_pub}"
