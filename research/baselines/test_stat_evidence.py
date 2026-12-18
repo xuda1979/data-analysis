@@ -292,3 +292,33 @@ def test_stat_evidence_md_dsr_table_matches_artifact():
 
     # the best-in-sample survivor the DSR is computed for
     assert art["best_label"] == "A1[a-monthly]"
+
+
+def test_stat_evidence_md_pbo_numbers_match_artifact():
+    """STAT_EVIDENCE.md's PBO section publishes concrete CSCV numbers: PBO =
+    0.7353, mean OOS logit -1.091 over 16 blocks / 20 configs / 12870 splits,
+    and the null band mean 0.461 +/- 0.200 over [0.143, 0.868] with the real
+    panel at +1.38 sigma. Pin the whole disclosure to STAT_EVIDENCE.json so a
+    regen cannot silently move the panel's separability verdict in prose."""
+    import json
+    art = json.loads((ROOT / "research/baselines/STAT_EVIDENCE.json").read_text())
+    md = " ".join((ROOT / "research/baselines/STAT_EVIDENCE.md").read_text().split())
+    pbo, null = art["pbo"], art["pbo_null"]
+
+    # artifact-internal shape the prose depends on
+    assert pbo["n_blocks"] == 16 and pbo["n_configs"] == 20 and pbo["n_splits"] == 12870
+
+    # the prose numbers must equal the artifact's, rounded as published
+    assert f"PBO = {round(pbo['pbo'], 4)}" in md, \
+        f"PBO headline drifted: doc lacks PBO = {round(pbo['pbo'],4)}"
+    # the doc prints a Unicode minus (U+2212); normalize both sides before match
+    norm = md.replace("\u2212", "-")
+    assert f"mean OOS logit {round(pbo['mean_oos_logit'], 3)}" in norm, \
+        "mean OOS logit drifted from the artifact"
+    assert f"{round(null['mean'], 3):.3f}" in md, "null mean drifted"
+    assert f"{round(null['sd'], 3):.3f}" in md, "null sd drifted"
+    assert round(null["min"], 3) == 0.143 and round(null["max"], 3) == 0.868
+    assert f"{round(null['real_z'], 2)}" in md, "real_z (sigma) drifted"
+    # the honest verdict: indistinguishable from the null band
+    assert null["min"] < pbo["pbo"] < null["max"], \
+        "real PBO escaped the null band - verdict is no longer 'indistinguishable'"

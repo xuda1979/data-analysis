@@ -49,7 +49,7 @@ non-spuriousness, not about acceptability.
 ## Probability of Backtest Overfitting (R16, CSCV)
 
 Combinatorially-symmetric cross-validation, 16 blocks, 20 configs, 12870
-splits: **PBO = 0.7353** (mean OOS logit −1.093).
+splits: **PBO = 0.7353** (mean OOS logit −1.091).
 
 CSCV does **not** centre at 0.5 in finite samples: within a split each config's
 OOS Sharpe is a deterministically decaying function of its IS sufficient
