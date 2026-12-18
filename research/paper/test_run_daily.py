@@ -668,3 +668,35 @@ def test_p6_record_claims_match_code_and_committed_scorecard():
     src = inspect.getsource(rd.append_scorecard_rows)
     assert '"correction"' in src, \
         "append_scorecard_rows no longer writes a correction flag"
+
+
+# ---------------- §9 P6 seed rows: terminal NAVs anchored to the scorecard --
+
+# P6_PAPER_RUNNER.md §"Seed rows" publishes cent-precision terminal NAVs for
+# the seeded development-history anchors: "B1 $321,285.51 vs record $321,286;
+# B4 $285,329.91 vs record $285,330". Read them off the committed scorecard's
+# LATEST row per path (the append-only log carries pre-correction rows too, so
+# the last row is the effective value) and reconcile to the record figures.
+P6_SEED_NAV = {"B1": 321285.51, "B4": 285329.91}
+P6_RECORD_NAV = {"B1": 321286, "B4": 285330}
+
+
+def test_p6_seed_rows_reconcile_published_terminal_navs():
+    """The seed rows are the harness-to-record continuity claim: same replay,
+    same marks, so the seeded paths must end exactly where the published P3/P5
+    records do. Pin the cent-precision NAVs the record quotes (latest scorecard
+    row per path on the frozen edge 2026-11-03) and the whole-dollar record
+    figures they round to."""
+    rows = [json.loads(ln) for ln in rd.SCORECARD.read_text().splitlines() if ln.strip()]
+    assert rows, "committed scorecard is empty"
+    latest = {}
+    for r in rows:
+        if r["session"] == "2026-11-03":
+            latest[r["path"]] = r["nav"]   # append-only: last row wins
+    for path, nav_pub in P6_SEED_NAV.items():
+        assert path in latest, f"scorecard lost the seeded {path} row at 2026-11-03"
+        assert abs(latest[path] - nav_pub) < 0.005, \
+            f"{path} seed NAV {latest[path]} != record's published ${nav_pub:,.2f}"
+        # the record's whole-dollar figure must be that NAV rounded
+        assert round(latest[path]) == P6_RECORD_NAV[path], \
+            f"{path} seed NAV {latest[path]} does not round to record ${P6_RECORD_NAV[path]:,}"
