@@ -14,7 +14,7 @@ after fills. The corrected runner dispatches each order only at its own
 fill session (sells t+1; buys post-settlement), never early. All tables
 below are the corrected, re-run numbers; the pre-correction tables are
 retained in git history (59ed5f9) and are superseded. Materiality: H1
-verdict margins move slightly ((d)-vs-(b) half-turn +38.4% → +39.3%) —
+verdict margins move slightly ((d)-vs-(b) half-turn +38.4% → +39.2%) —
 **every pre-registered verdict is unchanged**: H1 refuted on the turnover
 margin, supported on CAGR/MaxDD; H2 uniform best CAGR, persistence best
 MaxDD with the rolling-252 breach persisting (1.753 → 1.792 > 1.5).
