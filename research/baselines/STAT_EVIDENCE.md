@@ -84,7 +84,7 @@ Plan §7 requires paired uncertainty on the **same** portfolio and benchmark
 dates, not two independent CIs. Resampling shared date blocks against B4 (the
 primary control, ann. Sharpe 0.532):
 
-**ΔSharpe = +0.124, 95% CI [−0.219, +0.458], excludes zero: no.**
+**ΔSharpe = +0.125, 95% CI [−0.219, +0.458], excludes zero: no.**
 
 The best-in-sample config's Sharpe advantage over the simple B4 control is
 **not statistically distinguishable from zero**. Pairing preserves their

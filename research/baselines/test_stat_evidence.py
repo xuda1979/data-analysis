@@ -322,3 +322,44 @@ def test_stat_evidence_md_pbo_numbers_match_artifact():
     # the honest verdict: indistinguishable from the null band
     assert null["min"] < pbo["pbo"] < null["max"], \
         "real PBO escaped the null band - verdict is no longer 'indistinguishable'"
+
+
+def test_stat_evidence_md_bootstrap_and_selector_null_match_artifacts():
+    """STAT_EVIDENCE.md publishes the block-bootstrap Sharpe CI table (block
+    21/63/126), the paired dSharpe-vs-B4 interval, and the selector-rerun null
+    band (0.237 +/- 0.223 over [-0.339, 0.397], z +1.89). Those are the
+    record's central uncertainty disclosures; pin them to STAT_EVIDENCE.json
+    and SELECTOR_NULL.json so a regen cannot silently move the verdicts."""
+    import json
+    art = json.loads((ROOT / "research/baselines/STAT_EVIDENCE.json").read_text())
+    sel = json.loads((ROOT / "research/baselines/SELECTOR_NULL.json").read_text())
+    md = " ".join((ROOT / "research/baselines/STAT_EVIDENCE.md").read_text().split())
+    norm = md.replace("\u2212", "-")
+
+    # block-bootstrap CI table rows: doc [lo, hi] must equal artifact
+    boot = art["bootstrap_ci_by_block"]
+    assert set(boot) == {"21", "63", "126"}
+    for blk, v in boot.items():
+        lo = f"[{v['ci_low']:.3f}".replace("-", "\u2212") if v["ci_low"] < 0 \
+            else f"[{v['ci_low']:.3f}"
+        doc_lo = f"[{round(v['ci_low'], 3)}"
+        doc_hi = f"{round(v['ci_high'], 3)}]"
+        assert doc_lo in norm and doc_hi in norm, \
+            f"block {blk}: CI [{round(v['ci_low'],3)},{round(v['ci_high'],3)}] missing from doc"
+        assert v["excludes_zero"] is True, f"block {blk} CI stopped excluding zero"
+
+    # paired dSharpe-vs-B4: the honest negative must stay negative in prose
+    pd = art["paired_diff_vs_B4"]
+    assert pd["excludes_zero"] is False
+    assert f"{round(pd['sharpe_diff_ann'], 3):+.3f}" in norm or \
+           f"{round(pd['sharpe_diff_ann'], 3)}" in norm, "paired dSharpe drifted"
+    assert f"[{round(pd['ci_low'], 3)}".replace("-", "\u2212") in md or \
+           f"{round(pd['ci_low'], 3)}" in norm, "paired CI low drifted"
+    assert "excludes zero: no" in norm
+
+    # selector-rerun null band: real search max must stay inside -> not
+    # distinguishable, which is the reinforcing negative result
+    assert sel["outside_null_band"] is False
+    assert round(sel["null_mean"], 3) == 0.237 and round(sel["null_sd"], 3) == 0.223
+    assert round(sel["real_z"], 2) == 1.89
+    assert f"{round(sel['null_mean'], 3):.3f}".replace("-", "\u2212") in norm
