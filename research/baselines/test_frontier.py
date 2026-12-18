@@ -144,6 +144,38 @@ def test_stop_conditions_retain_constraint_not_relax():
         "the family-budget stop condition is gone"
 
 
+def test_promotion_gates_ladder_is_complete_and_unrelaxed():
+    """§8 / protocol promotion_gates: the frozen five-stage ladder (integrity,
+    historical candidate, robustness, confirmation, operational readiness) is
+    the authority for what may be promoted, and each stage must keep its
+    blocking language. No test referenced it, so a softened or truncated ladder
+    (e.g. dropping 'Failure blocks the performance claim', or the 95%
+    block-bootstrap exclusion rule) could slip through unnoticed."""
+    import json
+    proto = json.loads(
+        (ROOT / "research/protocols/unlevered_v1.json").read_text())
+    pg = proto["promotion_gates"]
+    assert len(pg) == 5, f"promotion ladder changed length: {len(pg)}"
+    # gate-1 integrity language
+    assert "ledger reconciles" in pg[0]
+    assert "no leverage or funding violations" in pg[0]
+    assert "Failure blocks the performance claim" in pg[0]
+    # gate-2 historical-candidate numerical requirement + report-all-folds
+    assert "report all folds" in pg[1].lower()
+    assert "pareto" in pg[1].lower()
+    # gate-3 robustness: doubled-cost + non-reversal + tail losses
+    assert "doubled-cost gate" in pg[2]
+    assert "do not reverse" in pg[2]
+    # gate-4 confirmation: 95% block-bootstrap must exclude zero, else inconclusive
+    assert "95% block-bootstrap" in pg[3]
+    assert "exclude zero" in pg[3]
+    assert "inconclusive" in pg[3]
+    # gate-5 operational readiness: reconcile + stale/missed/restart/duplicate
+    assert "reconcile" in pg[4]
+    for must in ("stale data", "missed sessions", "restarts", "duplicate-order"):
+        assert must in pg[4], f"gate-5 dropped {must!r}"
+
+
 def test_config_count_within_trial_budget():
     """§7 "Model selection": reserve a maximum of 24 development
     configurations for the first study (excluding mechanical stress replays).
