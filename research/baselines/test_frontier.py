@@ -701,3 +701,34 @@ def test_published_p5_a4_loo_table_reconciles(replay, label, expected):
         f"{label}: half-turn {m['turnover_annual_half_turn']:.3f} != published {half_turn}"
     assert abs(m["rolling_252_half_turn_max"] - roll252) < 0.0006, \
         f"{label}: roll252 {m['rolling_252_half_turn_max']:.3f} != published {roll252}"
+
+
+# P3_BASELINES.md §"Whole-path results": the trades / total-costs / gross-exp
+# columns (label -> (trades, cost_total_usd, gross_exp_max)). Verified to
+# reproduce: total cost is ledger.cost_total (already includes commissions;
+# the doc's "market costs" split is cost_total - commission_total).
+PUBLISHED_P3_TRADES_COSTS = {
+    "B1":        (31, 178,  1.000),
+    "B2":        (437, 4934, 1.000),
+    "B3-minvar": (117, 477,  1.000),
+    "B3-ivvol":  (63, 276,  1.000),
+}
+
+
+@pytest.mark.parametrize("label", sorted(PUBLISHED_P3_TRADES_COSTS))
+def test_published_p3_trades_and_cost_columns_reconcile(label):
+    """Pin the trades / total-cost / gross-exposure columns of the P3 whole-path
+    table (the metric columns are locked by test_published_p3_table_columns_
+    reconcile). A cost model or commission-rule change moves these without
+    touching the metrics, silently staling the published cost figures."""
+    trades_pub, cost_pub, gross_pub = PUBLISHED_P3_TRADES_COSTS[label]
+    panel = load_panel(end=END)
+    r = run_strategy(panel, dict(configs())[label])
+    ntr = sum(1 for f in r["ledger"].fills if f.shares_filled > 0)
+    assert ntr == trades_pub, f"{label}: trades {ntr} != published {trades_pub}"
+    # round to the published whole-dollar precision
+    assert round(r["ledger"].cost_total) == cost_pub, \
+        f"{label}: total cost {r['ledger'].cost_total:.2f} != published ${cost_pub}"
+    ge = max(d.gross_exposure for d in r["days"])
+    # published to 3 dp (actual max gross sits just below 1.0, e.g. 0.99977)
+    assert abs(ge - gross_pub) < 0.0005, f"{label}: gross_exp_max {ge:.3f} != {gross_pub}"
