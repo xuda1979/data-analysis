@@ -257,3 +257,38 @@ def test_selector_null_disclosed_and_honestly_negative():
     assert "rerun the ENTIRE selector" in md
     assert "not statistically distinguishable" in md, \
         "record stopped reporting the selector null as indistinguishable"
+
+
+def test_stat_evidence_md_dsr_table_matches_artifact():
+    """STAT_EVIDENCE.md publishes a DSR table (trial count -> DSR / E[max
+    Sharpe|null], annualized) plus the skew/kurtosis/T that feed it. Those are
+    tracked published numbers; pin them to the committed STAT_EVIDENCE.json so
+    a regen that moved DSR or the sample stats cannot silently stale the
+    record prose."""
+    import json
+    import re
+    art = json.loads((ROOT / "research/baselines/STAT_EVIDENCE.json").read_text())
+    md = (ROOT / "research/baselines/STAT_EVIDENCE.md").read_text()
+
+    # sample stats quoted in the formula line must equal the artifact
+    assert abs(art["dsr_raw"]["skew"] - (-0.270)) < 0.001, art["dsr_raw"]["skew"]
+    assert abs(art["dsr_raw"]["kurtosis_non_excess"] - 7.214) < 0.001
+    assert art["dsr_raw"]["T"] == 4849
+    assert f"T = {art['dsr_raw']['T']}" in md
+
+    # each DSR-by-trial-count row in the DSR table must match dsr_effective.
+    # Scope parsing to the table body that follows the "trial count N" header so
+    # other tables in the doc cannot be over-matched.
+    body = md.split("| trial count N", 1)[1]
+    body = body.split("\n\n", 1)[0]
+    table = dict(re.findall(r"\|\s*(\d+)[^|]*\|\s*\*{0,2}(0\.\d+)\*{0,2}\s*\|", body))
+    assert table, "could not parse the DSR table from STAT_EVIDENCE.md"
+    assert set(table) == set(art["dsr_effective"]), \
+        f"DSR table rows {set(table)} != artifact {set(art['dsr_effective'])}"
+    for n_str, doc_val in table.items():
+        art_val = art["dsr_effective"][n_str]
+        assert abs(float(doc_val) - round(art_val, 4)) < 1e-9, \
+            f"DSR row N={n_str}: doc {doc_val} != artifact {round(art_val,4)}"
+
+    # the best-in-sample survivor the DSR is computed for
+    assert art["best_label"] == "A1[a-monthly]"
