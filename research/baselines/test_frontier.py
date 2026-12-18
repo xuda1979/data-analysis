@@ -751,3 +751,26 @@ def test_published_p3_trades_and_cost_columns_reconcile(label):
     ge = max(d.gross_exposure for d in r["days"])
     # published to 3 dp (actual max gross sits just below 1.0, e.g. 0.99977)
     assert abs(ge - gross_pub) < 0.0005, f"{label}: gross_exp_max {ge:.3f} != {gross_pub}"
+
+
+# P4_CONTROLLERS.md §"H1 arms (a)-(d)" comparison table: the trades column for
+# the four A1 (H1 hold-rule) arms, as published. Verified to reproduce.
+PUBLISHED_P4_A1_TRADES = {
+    "A1[a-monthly]":    633,
+    "A1[b-cost-band]":  236,
+    "A1[c-error-band]":  90,
+    "A1[d-full]":        61,
+}
+
+
+@pytest.mark.parametrize("label", sorted(PUBLISHED_P4_A1_TRADES))
+def test_published_p4_a1_arm_trade_counts_reconcile(label):
+    """The (a)-(d) H1 ablation trades column (633/236/90/61) is not covered by
+    the metric/NAV locks; a hold-rule or settlement change moves trade counts
+    without touching the metrics, silently staling the table that decides the
+    H1 refutation."""
+    panel = load_panel(end=END)
+    r = run_strategy(panel, dict(configs())[label])
+    ntr = sum(1 for f in r["ledger"].fills if f.shares_filled > 0)
+    assert ntr == PUBLISHED_P4_A1_TRADES[label], \
+        f"{label}: trades {ntr} != published {PUBLISHED_P4_A1_TRADES[label]}"
