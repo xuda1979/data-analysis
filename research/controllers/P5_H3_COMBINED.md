@@ -45,7 +45,7 @@ Whole-path (2007-07-26 → 2026-11-03, $100k start, all-in costs):
 | symmetric | $238,926 | 4.62% | 0.464 | 11.80% | 1.819 | 6.155 | 838 | 68 |
 | asymmetric | $284,223 | 5.57% | 0.564 | 12.16% | 1.630 | 4.601 | 784 | 60 |
 
-2020/2022 slices (risk episodes, plan §5 H3 "including 2020 and 2022"):
+2020/2022 slices (risk episodes, plan §5 H3 "including 2020 and 2022"). *Vintage note:* these rows were computed on the pre-restatement panel (before the 2026-12-16 dividend re-ingest) and were not regenerated with the whole-path table above; they do not reproduce against the current panel (the historical panel JSONs are untracked/regenerable and were overwritten). Treated as historic, superseded evidence: under the current `slice_days` convention the MaxDD column still reproduces exactly, but CAGR/Sharpe do not. Do not quote these without a fresh restated recompute.
 
 | arm | 2020 CAGR / SR / DD | 2022 CAGR / SR / DD |
 |---|---|---|
