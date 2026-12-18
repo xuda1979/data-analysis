@@ -237,9 +237,14 @@ recorded here.
 ## Residual risk / follow-ups
 
 - `archive/20261103/` does not exist and never will (permanent gap).
-- The scheduler mechanism on this Linux machine is still unverified (no
-  crontab/systemd timer found yet; the 11:34 CST run happened somehow) —
-  next session should pin how `h1_collect.py` is invoked here.
+- ~~The scheduler mechanism on this Linux machine is still unverified~~ **RESOLVED
+  2026-12-18**: verified via `crontab -l` + `systemctl is-active cron` → cron
+  daemon **active**; user crontab entry `30 5 * * 2-6 cd …/cboe_options &&
+  …/.venv/bin/python h1_collect.py >> campaign/logs/h1_cron.log 2>&1` (05:30
+  CST = 16:30 ET, Tue–Sat covers Mon–Fri US sessions). The 2026-12-18 05:56
+  gaierror failure in `h1_cron.log` is that cron firing; it is fixed by the
+  committed `_DnsFallback` (b77156a). System DNS has since recovered to
+  healthy, so the fallback is a no-op but retained.
 - The never-in-git failure mode is now closed: this addendum + the
   reconstructed module are committed together.
 
