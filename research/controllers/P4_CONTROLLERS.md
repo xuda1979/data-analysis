@@ -181,7 +181,7 @@ Rows 5–7 (B4, A1, A2) remain registered. H1 arm (b) = B4's rule; H2
 uniform = the A2-family's simplest instance. The refutations above mean:
 A1 (H1 threshold on B4) is NOT justified on development evidence; A2's
 budget mechanism shows no net-CAGR advantage over uniform spending, but
-its persistence variant's MaxDD profile (10.61%) is the one result in P4
+its persistence variant's MaxDD profile (9.37%) is the one result in P4
 that would justify carrying a component forward to A4 evaluation on
 risk-adjusted grounds — disclosed as a judgment call, not a gate pass.
 

@@ -7,6 +7,7 @@ reconciles with the per-phase records it summarizes.
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -774,3 +775,50 @@ def test_published_p4_a1_arm_trade_counts_reconcile(label):
     ntr = sum(1 for f in r["ledger"].fills if f.shares_filled > 0)
     assert ntr == PUBLISHED_P4_A1_TRADES[label], \
         f"{label}: trades {ntr} != published {PUBLISHED_P4_A1_TRADES[label]}"
+
+
+# P4_CONTROLLERS.md §"Pre-registered ablation verdict (d) vs (b)" publishes
+# per-fold medians over the 16 development folds: half-turn -3.4%, CAGR
+# +1.06pp, MaxDD -0.61pp, with counts (7/16 folds <= -20% turnover, 12/16 CAGR
+# within -0.5pp, 11/16 MaxDD within +1pp). Also the persistence arm's MaxDD
+# profile is quoted as 9.37% in the A3 verdict prose. Pin both so a hold-rule
+# or fold-window change cannot silent-stale the refutation argument.
+P4_FOLD_MEDIANS = {"ht_pct": -3.4, "cagr_pp": 1.06, "dd_pp": -0.61}
+P4_FOLD_COUNTS = {"ht_le_20pct": 7, "cagr_within_0p5pp": 12, "dd_within_1pp": 11}
+
+
+def test_published_p4_fold_medians_reconcile():
+    """Recompute the (d)-vs-(b) per-fold medians from the frozen fold report
+    and pin the published values + counts."""
+    import statistics
+    fold_report = ROOT / "research/baselines/FOLD_REPORT.json"
+    cfg = json.loads(fold_report.read_text())["configs"]
+    b = cfg["A1[b-cost-band]"]
+    d = cfg["A1[d-full]"]
+    hp, cg, dd = [], [], []
+    for fb, fd in zip(b, d):
+        assert fb["fold"] == fd["fold"]
+        htb = fb["turnover_annual_half_turn"]
+        htd = fd["turnover_annual_half_turn"]
+        hp.append((htd - htb) / htb * 100.0 if htb else float("nan"))
+        cg.append((fd["cagr"] - fb["cagr"]) * 100.0)
+        dd.append((fd["maxdd"] - fb["maxdd"]) * 100.0)
+    assert len(hp) == 16, f"expected 16 folds, got {len(hp)}"
+    assert abs(statistics.median(hp) - P4_FOLD_MEDIANS["ht_pct"]) < 0.05, \
+        f"median half-turn {statistics.median(hp):.2f}% != -3.4%"
+    assert abs(statistics.median(cg) - P4_FOLD_MEDIANS["cagr_pp"]) < 0.01, \
+        f"median CAGR {statistics.median(cg):+.2f}pp != +1.06pp"
+    assert abs(statistics.median(dd) - P4_FOLD_MEDIANS["dd_pp"]) < 0.01, \
+        f"median MaxDD {statistics.median(dd):+.2f}pp != -0.61pp"
+    assert sum(1 for x in hp if x <= -20) == P4_FOLD_COUNTS["ht_le_20pct"]
+    assert sum(1 for x in cg if x >= -0.5) == P4_FOLD_COUNTS["cagr_within_0p5pp"]
+    assert sum(1 for x in dd if x <= 1) == P4_FOLD_COUNTS["dd_within_1pp"]
+
+
+def test_published_p4_persistence_maxdd_reconciles(replay):
+    """The A3 verdict prose quotes persistence's MaxDD profile as 9.37% (it was
+    stale at 10.61% pre-correction); pin it to the replay so the two can never
+    diverge again."""
+    m = replay["A2[persistence]"]
+    assert abs(m["maxdd"] * 100 - 9.37) < 0.005, \
+        f"A2[persistence] MaxDD {m['maxdd']*100:.2f}% != published 9.37%"
