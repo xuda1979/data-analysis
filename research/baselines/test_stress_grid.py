@@ -479,3 +479,30 @@ def test_seeded_miss_rule_is_independent_of_returns():
                for i in range(n))
     rate = hits / n
     assert 0.21 < rate < 0.29, f"miss rate {rate:.3f} far off the seeded 0.25"
+
+
+# P3_BASELINES.md §"Stress grid" table: the per-cell published NAVs for the
+# robustness cells, both reference paths (cell -> (B1_nav, B4_nav)). Verified to
+# reproduce exactly. The other stress tests prove directional monotonicity; this
+# pins the published dollar figures so a cost/execution/provider-model change
+# cannot silent-stale the table.
+PUBLISHED_STRESS_NAV = {
+    "band-0.03":         (316957, 281827),
+    "band-0.08":         (283478, 262421),
+    "delay-1":           (317887, 282427),
+    "miss-25":           (325390, 270489),
+    "provider-div-low":  (297219, 266559),
+    "provider-div-high": (332943, 305918),
+}
+
+
+@pytest.mark.parametrize("cell_name", sorted(PUBLISHED_STRESS_NAV))
+def test_stress_cell_published_nav_reconciles(grid, cell_name):
+    """Pin the published per-cell NAVs of the P3 stress table (both reference
+    paths). $1 tolerance (published to whole dollars)."""
+    b1_pub, b4_pub = PUBLISHED_STRESS_NAV[cell_name]
+    g = grid[cell_name]
+    n1 = round(g["B1"]["nav_end"])
+    n4 = round(g["B4"]["nav_end"])
+    assert abs(n1 - b1_pub) <= 1, f"{cell_name} B1 ${n1:,} != published ${b1_pub:,}"
+    assert abs(n4 - b4_pub) <= 1, f"{cell_name} B4 ${n4:,} != published ${b4_pub:,}"
