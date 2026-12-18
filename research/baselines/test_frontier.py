@@ -620,3 +620,34 @@ def test_frontier_md_table_row_matches_replay(replay, label):
     passed = gate_status(m)["ALL_JOINT"]
     assert (gate2_txt == "pass") == passed, \
         f"{label}: gate2 column says {gate2_txt!r} but replay ALL_JOINT={passed}"
+
+
+# P4_CONTROLLERS.md §"arm results": the trades and median-FIFO-hold columns
+# (label -> (trades, median_hold_days)). Verified to reproduce today
+# (uniform 231/547d, fixed-bands 234/274d, persistence 303/306d; fixed-bands
+# median is 273.5, published as the rounded 274d).
+PUBLISHED_P4_TRADES_HOLD = {
+    "A2[uniform]":     (231, 547),
+    "A2[fixed-bands]": (234, 274),
+    "A2[persistence]": (303, 306),
+}
+
+
+@pytest.mark.parametrize("label", sorted(PUBLISHED_P4_TRADES_HOLD))
+def test_published_p4_arm_trades_and_hold_reconcile(label):
+    """Pin the trades and median-FIFO-hold columns of the P4 arm table (the
+    replay fixture drops ledger fills, so replay directly). A cost, budget or
+    FIFO-matching change would move these without touching the metric columns
+    the other P4 lock already covers."""
+    import statistics
+    from research.controllers.h2_budget import fifo_holding_times
+    trades_pub, hold_pub = PUBLISHED_P4_TRADES_HOLD[label]
+    panel = load_panel(end=END)
+    r = run_strategy(panel, dict(configs())[label])
+    ntr = sum(1 for f in r["ledger"].fills if f.shares_filled > 0)
+    assert ntr == trades_pub, f"{label}: trades {ntr} != published {trades_pub}"
+    holds = [d for v in fifo_holding_times(r["ledger"]).values() for d in v]
+    assert holds, f"{label}: no realized FIFO holding times"
+    med = statistics.median(holds)
+    assert abs(med - hold_pub) <= 1.0, \
+        f"{label}: median FIFO hold {med} != published {hold_pub}d"
