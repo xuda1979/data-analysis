@@ -98,7 +98,7 @@ def drag(cost, reference):
                 rolling_bp=float(inc.rolling(252).sum().max()))
 
 
-def paired(a, b, length, draws=10_000, seed=20261223):
+def paired(a, b, length, draws=10_000, seed=20261223, alpha=.05):
     """Circular block pairs. Sum block moments instead of allocating draws × sessions."""
     if not a.index.equals(b.index) or not 1 <= length <= len(a):
         raise ValueError("Invalid pairing or block length")
@@ -121,7 +121,7 @@ def paired(a, b, length, draws=10_000, seed=20261223):
 
     delta = sr(s1, ss1) - sr(s2, ss2)
     growth = np.exp(l1 * 252 / n) - np.exp(l2 * 252 / n)
-    return {key: np.quantile(v, [.025, .975]).tolist()
+    return {key: np.quantile(v, [alpha / 2, 1 - alpha / 2]).tolist()
             for key, v in [("sr", delta), ("ann", growth)]}
 
 
