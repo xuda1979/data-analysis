@@ -5,9 +5,8 @@ import json
 import numpy as np
 import pandas as pd
 
-from .replay import HERE, ROOT, SPLIT, check, drag, evaluate, inputs, net, pinned, stats
+from .replay import HERE, SPLIT, drag, evaluate, inputs, net, prices, stats
 
-SEAL = "afbfa08d824ccdd63ba786749fa70a713d2495a354fe0f4beecd73d9e34e3054"
 OIL = ["brwt10", "brwt7", "brwt5"]
 GAS = ["C5ng", "C5ngsum"]
 
@@ -15,15 +14,9 @@ GAS = ["C5ng", "C5ngsum"]
 def state(index, days=7):
     if days < 1:
         raise ValueError("Require a positive price delay")
-    path = ROOT / "tools/quant/hedge_fund_strats/data_fred"
-
-    def price(name, digest):
-        x = pinned(path / f"{name}.csv", digest)
-        return x[x > 0]
-
-    oil = np.log((price("brent", "d976280fea7b31c1") /
-                  price("wti_full", "b6a2341fada3232e")).dropna())
-    gas = np.log(price("natgas", "e107c359d2fde668"))
+    brent, wti, henry = prices()
+    oil = np.log((brent / wti).dropna())
+    gas = np.log(henry)
     week = index.to_period("W-SUN")
     first = index[~week.duplicated()]
     cut = first - pd.Timedelta(days=days)
@@ -84,7 +77,6 @@ def choose(r, fit, c, signals):
 
 
 def main():
-    check(HERE / "FINDINGS_PRECOMMIT.md", SEAL)
     r, fit, c, frozen = inputs()
     signals = state(r.index)
     train = r.index < SPLIT

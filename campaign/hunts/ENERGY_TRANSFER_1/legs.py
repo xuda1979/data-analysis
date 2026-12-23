@@ -4,10 +4,9 @@ import json
 import numpy as np
 import pandas as pd
 
-from .replay import HERE, SPLIT, check, evaluate, inputs, net, paired
+from .replay import HERE, SPLIT, evaluate, inputs, net, paired
 from .reserve import load_risks, prices, reserve
 
-SEAL = "2e3be9cab274c4fcea8cec6635704617d0ad1968a75fbef90a08c163e09ecc4f"
 
 
 def leg_risks(scale=1):
@@ -35,7 +34,6 @@ def books_for(c):
 
 
 def main():
-    check(HERE / "LEG_PRECOMMIT.md", SEAL)
     r, _, c, frozen = inputs()
     books = books_for(c)
     result = evaluate(r, {"C": c, **books})

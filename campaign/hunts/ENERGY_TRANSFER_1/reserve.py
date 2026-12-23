@@ -4,21 +4,9 @@ import json
 import numpy as np
 import pandas as pd
 
-from .replay import HERE, ROOT, SPLIT, check, evaluate, inputs, net, paired, pinned
+from .replay import HERE, SPLIT, evaluate, inputs, net, paired, prices
 from .run import GAS, OIL
 
-SEAL = "48d29bb72b0e68f170e1080c37f147222b65cb51a600748d3547a72354cdfa26"
-
-
-def prices():
-    path = ROOT / "tools/quant/hedge_fund_strats/data_fred"
-
-    def price(name, digest):
-        x = pinned(path / f"{name}.csv", digest)
-        return x[x > 0]
-
-    return (price("brent", "d976280fea7b31c1"), price("wti_full", "b6a2341fada3232e"),
-            price("natgas", "e107c359d2fde668"))
 
 
 def load_risks():
@@ -28,6 +16,8 @@ def load_risks():
 
 
 def reserve(c, risk, mode="M", delay=7, scale=1, floor=0):
+    if mode not in {"M", "V", "P", "N", "constant"}:
+        raise ValueError(mode)
     if delay < 1:
         raise ValueError("Price information must be lagged")
     dates = c.index - pd.DateOffset(months=6) if mode == "P" else c.index
@@ -59,7 +49,6 @@ def reserve(c, risk, mode="M", delay=7, scale=1, floor=0):
 
 
 def main():
-    check(HERE / "RESERVE_PRECOMMIT.md", SEAL)
     r, _, c, frozen = inputs()
     risk = load_risks()
     books = {k: reserve(c, risk, mode=k) for k in ["M", "V", "P", "N", "constant"]}

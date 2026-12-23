@@ -39,6 +39,17 @@ def pinned(path, digest):
     return frame["ret"] if "ret" in frame else frame.iloc[:, 0]
 
 
+def prices():
+    path = ROOT / "tools/quant/hedge_fund_strats/data_fred"
+
+    def price(name, digest):
+        x = pinned(path / f"{name}.csv", digest)
+        return x[x > 0]
+
+    return (price("brent", "d976280fea7b31c1"), price("wti_full", "b6a2341fada3232e"),
+            price("natgas", "e107c359d2fde668"))
+
+
 def drift(returns, fit, lag=1):
     if lag < 1:
         raise ValueError("Weights must precede the scored return")
@@ -59,7 +70,18 @@ def net(returns, weights, bps=6.4):
     return (returns * weights).sum(axis=1) - cost, cost
 
 
+SEALS = {
+    "FINDINGS_PRECOMMIT.md": "afbfa08d824ccdd63ba786749fa70a713d2495a354fe0f4beecd73d9e34e3054",
+    "RESERVE_PRECOMMIT.md": "48d29bb72b0e68f170e1080c37f147222b65cb51a600748d3547a72354cdfa26",
+    "LEG_PRECOMMIT.md": "2e3be9cab274c4fcea8cec6635704617d0ad1968a75fbef90a08c163e09ecc4f",
+    "DIVERSITY_PRECOMMIT.md": "64400cddaa3f18ecf205ffa4aae7c849f536a22db68435dd43ad89fdb72b6f87",
+}
+
+
 def inputs():
+    for name, seal in SEALS.items():
+        check(HERE / name, seal)
+
     from campaign.scripts.rawew13v2_build import PATHS
 
     weights = RESULTS / "RAWEW13v2_IS_SR_weights.csv"
