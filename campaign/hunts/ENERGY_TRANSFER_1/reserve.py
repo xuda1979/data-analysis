@@ -10,19 +10,24 @@ from .run import GAS, OIL
 SEAL = "48d29bb72b0e68f170e1080c37f147222b65cb51a600748d3547a72354cdfa26"
 
 
-def load_risks():
+def prices():
     path = ROOT / "tools/quant/hedge_fund_strats/data_fred"
 
     def price(name, digest):
         x = pinned(path / f"{name}.csv", digest)
         return x[x > 0]
 
-    oil = (price("brent", "d976280fea7b31c1") / price("wti_full", "b6a2341fada3232e")).dropna()
-    gas = price("natgas", "e107c359d2fde668")
+    return (price("brent", "d976280fea7b31c1"), price("wti_full", "b6a2341fada3232e"),
+            price("natgas", "e107c359d2fde668"))
+
+
+def load_risks():
+    brent, wti, gas = prices()
+    oil = (brent / wti).dropna()
     return [np.log(x).diff().pow(2).rolling(10).mean().pow(.5) for x in (oil, gas)]
 
 
-def reserve(c, risk, mode="M", delay=7, scale=1):
+def reserve(c, risk, mode="M", delay=7, scale=1, floor=0):
     if delay < 1:
         raise ValueError("Price information must be lagged")
     dates = c.index - pd.DateOffset(months=6) if mode == "P" else c.index
@@ -37,7 +42,7 @@ def reserve(c, risk, mode="M", delay=7, scale=1):
         for mass, vol, threshold in zip([oil, gas], risk, [.03, .05]):
             observed = vol.reindex(cut, method="ffill").to_numpy()
             limit = threshold * scale
-            mass *= limit / np.maximum(limit, observed)
+            mass *= np.maximum(floor, limit / np.maximum(limit, observed))
     if mode == "N":
         perm = np.random.default_rng(20261223).permutation(len(c))
         oil, gas, summer = oil[perm], gas[perm], summer[perm]
