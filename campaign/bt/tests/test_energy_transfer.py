@@ -123,3 +123,13 @@ def test_ledger_round_trip(book, tmp_path):
     daily = pd.read_csv(tmp_path / "daily.csv")
     assert len(daily) == 80
     np.testing.assert_allclose(daily.M, replay.net(r, m)[0].iloc[:80], rtol=0, atol=1e-12)
+
+
+def test_daily_publication(book):
+    r, fit, c, _, risk = book
+    daily = pd.read_csv(replay.HERE / "daily.csv", index_col="date", parse_dates=True)
+    assert daily.index.equals(r.index)
+    for key, w in [("C", c), ("M", audit.final_book(c, fit, risk))]:
+        x, fee = replay.net(r, w)
+        np.testing.assert_allclose(daily[key], x, rtol=0, atol=1e-12)
+        np.testing.assert_allclose(daily[key+"_cost"], fee, rtol=0, atol=1e-12)
