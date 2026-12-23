@@ -113,6 +113,16 @@ class CLITests(unittest.TestCase):
         self.assertEqual(len(json.loads(output)), 8)
         self.assertFalse(self.db.exists())
 
+    def test_research_only_chart_is_not_a_cli_fetch_command(self):
+        from world_trader.sources import CATALOG
+
+        self.assertIn("yahoo-chart", CATALOG)
+        self.assertNotIn("yahoo-chart", json.loads(self.invoke(["sources"])[1]))
+        with self.assertRaises(SystemExit) as error:
+            self.invoke(["fetch", "yahoo-chart"])
+        self.assertEqual(error.exception.code, 2)
+        self.assertFalse(self.db.exists())
+
     def test_fetch_stores_and_exports_data_and_replay_is_idempotent(self):
         target = self.folder / "nested" / "observations.jsonl"
         with patch("world_trader.cli.fetch", return_value=[observation()]):

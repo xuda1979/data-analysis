@@ -15,6 +15,13 @@ from .sources import CATALOG, clinical, macro, market, sec
 from .store import Store, canonical
 from .transport import JsonClient
 
+# The research catalog also includes evaluated-only adapters (yahoo-chart).
+# Only advertise commands that have an argument schema and a fetch handler.
+CLI_SOURCES = {name: CATALOG[name] for name in (
+    "sec-filings", "sec-facts", "fred", "bls", "worldbank", "clinicaltrials",
+    "coingecko", "finnhub-news",
+)}
+
 
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(description="Free official API data with local cache and provenance")
@@ -27,8 +34,8 @@ def parser() -> argparse.ArgumentParser:
     commands.add_parser("sources", help="List implemented sources and required environment variables")
     fetch = commands.add_parser("fetch", help="Fetch, validate, store, and export a complete query result")
     sources = fetch.add_subparsers(dest="source", required=True)
-    for name in CATALOG:
-        child = sources.add_parser(name, help=CATALOG[name]["data"])
+    for name, info in CLI_SOURCES.items():
+        child = sources.add_parser(name, help=info["data"])
         child.add_argument("--output", default="-", help="JSONL/CSV file, or - for stdout")
         child.add_argument("--format", choices=("jsonl", "csv"), default="jsonl")
         if name in {"sec-filings", "sec-facts"}:
@@ -132,7 +139,7 @@ def main(argv=None) -> int:
     args = parser().parse_args(argv)
     try:
         if args.command == "sources":
-            print(json.dumps(CATALOG, indent=2))
+            print(json.dumps(CLI_SOURCES, indent=2))
             return 0
         with Store(Path(args.db).expanduser()) as store:
             if args.command == "stats":

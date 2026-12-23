@@ -43,6 +43,16 @@ SLEEVE_MAP = [
     ("CFX4", "campaign/agents/loop_team/HUNT_CARRYFX/sleeves/CFX4_DTF21_63_raw_daily.csv", "0e448b301fba08c7"),
 ]
 
+# Commit 3b5b1af10b extended two inputs through 2026-10-13. Keep the
+# original SLEEVE_MAP pins on their complete historical byte prefixes,
+# AND require the exact refreshed files. No unreviewed appends allowed.
+# Only four added marks overlap the sealed window (diescrack 08-25..28,
+# all zero, equivalent to the builder's zero fill).
+REFRESH = {
+    "brwt7": (122693, "680c5468856361c8aedffff9fb18e7125566adaebc1074abae5d7933ff2c47ed"),
+    "diescrack": (82505, "1b07ad09049b0b1158fa5dad73c450437fe5a32201cee88fab8ec1139636392e"),
+}
+
 CHAMPION_PAIR = [
     ("champion", "campaign/results/GOAL100_RAWEW13v2_WEIGHTED_GEAR16_daily.csv", "a8ed233bd0f6fd5d"),
     ("weights", "campaign/results/RAWEW13v2_IS_SR_weights.csv", "2b0f5fbc43113149"),
@@ -99,7 +109,13 @@ def test_champion_inputs_byte_exact():
         p = ROOT / rel
         assert p.exists(), ("champion input MISSING: %s at %s - fail-closed, "
                             "certify or restore before any suite green" % (name, rel))
-        got = _sha16(p)
+        if name in REFRESH:
+            original_size, refreshed = REFRESH[name]
+            data = p.read_bytes()
+            assert hashlib.sha256(data).hexdigest() == refreshed, f"{name} refresh drifted"
+            got = hashlib.sha256(data[:original_size]).hexdigest()[:16]
+        else:
+            got = _sha16(p)
         assert got == want, ("champion input %s byte-drifted: sha16 %s != pinned %s. "
                              "No ledger entry covers this change - treat as stray-writer "
                              "or uncertified edit until adjudicated." % (name, got, want))
@@ -116,8 +132,8 @@ def test_champion_pair_byte_exact():
         assert p.exists(), "champion %s MISSING at %s" % (name, rel)
         got = _sha16(p)
         assert got == want, ("champion %s byte-drifted: %s != %s (of-record pair "
-                             "a8ed233bd0f6fd5d / 2b0f5fbc43113149, SR 3.820357, "
-                             "cagr 23.9215)" % (name, got, want))
+                             "a8ed233bd0f6fd5d / 2b0f5fbc43113149, SR 3.784489, "
+                             "cagr 23.8610)" % (name, got, want))
 
 
 def test_ledger_enumeration_complete():
