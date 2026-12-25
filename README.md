@@ -9,6 +9,13 @@ Timezone-aware day boundaries use the operating system's IANA database; on syste
 本项目优先接入官方开放 API，保存数据来源、采集时间、可用时间和修订版本。
 当前快照与历史可得信息分开处理，便于后续回测避免前视偏差。
 
+## GOAL100 performance audit
+
+The [ITER61 audit](campaign/CHAMPION_AUDIT.md) reproduces the archived 3.7845
+daily Sharpe and identifies look-ahead, pricing and cost errors. The 2017
+onward period influenced strategy selection. See the [corrected comparisons](campaign/CHAMPION_CARD.md)
+before using historical strategy reports.
+
 ## Investment research direction
 
 The [unlevered research plan](docs/research-plan-unlevered.md) defines the next study:

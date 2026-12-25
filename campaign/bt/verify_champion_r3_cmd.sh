@@ -34,7 +34,7 @@
 # "missing sleeve input(s) for weights rows". --rule minsharpe = the ITER15/ITER19 champion
 # weight rule, named explicitly. Usage: bash verify_champion_r3_cmd.sh [out.json]
 set -e
-ROOT="/Users/daxu/software/world-trader"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="${1:-$ROOT/campaign/agents/chief/coord/verify_champion_r3_last.json}"
 exec python3 "$ROOT/campaign/bt/verify_champion.py" \
   --champion "$ROOT/campaign/results/GOAL100_RAWEW13v2_WEIGHTED_GEAR16_daily.csv" \

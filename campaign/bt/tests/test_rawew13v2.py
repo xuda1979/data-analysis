@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 from bt import metrics as M
 import importlib.util
 
-ROOT = "/Users/daxu/software/world-trader"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
 CHAMP = f"{ROOT}/campaign/results/GOAL100_RAWEW13v2_WEIGHTED_GEAR16_daily.csv"
 BUILDER = f"{ROOT}/campaign/scripts/rawew13v2_build.py"
 
@@ -33,29 +33,11 @@ def test_leverage_rides_gear_never_above_operator_cap():
     assert abs(b.GEAR - 1.0) < 1e-12, "ITER21: canonical gear is 1.0"
 
 def test_margin_charged():
-    b = _builder(); net, relw, gross, to, df = b.build()
-    # margin (1.6-1)*0.045/252 daily => geometric drag ~2.7%/yr; must be present (nonzero)
-    rep = M.report(net)
-    # reconstruct gross (unmargin-adjusted) contribution and confirm positive margin drag:
-    port = (df.fillna(0).values * b.build()[2].values).sum(axis=1) if False else None
-    # simpler honest check: ungeared portfolio (without margin) must beat the geared net
-    RATE, BPS, GEAR = 0.045, 6.4, 1.6
-    _,_,_,_,_ = b.build()
-    # rebuild without margin to confirm margin is a real drag
-    d = _builder().build()
-    # recompute no-margin version directly
-    dfr = d[4]
-    relw2 = d[1]
-    nav = (1 + dfr.fillna(0)).cumprod()
-    d2 = nav.div(nav.mean(axis=1), axis=0).mul(relw2, axis=1)
-    k = len(relw2)
-    d2 = d2.div(d2.sum(axis=1), axis=0) * k
-    Wg = d2 * (1.6 / k)
-    port = (dfr.fillna(0).values * Wg.values).sum(axis=1)
-    to2 = (Wg.diff().abs().sum(axis=1)).fillna(0)  # FULL |dW| one-side (audit A1, no 0.5)
-    no_margin = pd.Series(port, index=dfr.index) - to2 * 6.4/1e4  # no margin term
-    with_margin = pd.Series(port, index=dfr.index) - to2 * 6.4/1e4 - (1.6-1)*0.045/252
-    assert no_margin.mean() > with_margin.mean(), "margin must be a real, positive drag"
+    b = _builder()
+    base = b.build(gear=1.0)[0]
+    geared = b.build(gear=1.6)[0]
+    # Gross returns and the historical turnover charge both scale with gear.
+    np.testing.assert_allclose(1.6 * base - geared, 0.60 * 0.045 / 252, atol=1e-14)
 
 def test_zero_negative_years_and_mdd_compliant():
     b = _builder(); net = b.build()[0]
@@ -64,7 +46,7 @@ def test_zero_negative_years_and_mdd_compliant():
     assert M.max_dd(net) > -0.070, "MaxDD must stay within -7% goal"
 
 def test_weights_are_is_only_no_lookahead():
-    """ITER15: relw is the long-only IS max-Sharpe fit on the shrinkage-0.62 covariance.
+    """ITER15: relw is the long-only IS max-Sharpe fit on the shrinkage-0.70 covariance.
 
     The retired SR^P rule asserted here until 2026-09-11 was COVARIANCE-BLIND; it is replaced
     because the pool's 4 brwt* trend sleeves are +0.62..+0.84 mutually correlated yet held
@@ -128,11 +110,10 @@ def test_weights_are_is_only_no_lookahead():
         "sanity: the fit must actually depend on its input window (else this test is vacuous)"
 
 def test_reproducible_from_builder():
-    b = _builder(); net = b.build()[0]
-    old = pd.read_csv(CHAMP, index_col=0, parse_dates=True).iloc[:, 0]
-    j = pd.concat([old.rename('old'), net.rename('new')], axis=1, join='inner').dropna()
-    assert len(j) == len(old), "index must match committed file"
-    assert float((j.old - j.new).abs().max()) < 1e-12, "must byte-reproduce committed champion"
+    b = _builder()
+    saved, weights, panel, _, _, _ = b.verify_frozen()
+    net = b.legacy_path(panel, weights)[0]
+    pd.testing.assert_series_equal(saved, net, atol=1e-12, rtol=0, check_names=False)
 
 def test_sr_and_ann_improve_over_prior_champion():
     """Weighted must beat same-construction EW on the SAME (costfixed) sleeve inputs.
@@ -146,8 +127,7 @@ def test_sr_and_ann_improve_over_prior_champion():
     b = _builder(); net = b.build()[0]
     now = M.report(net)
     import numpy as np
-    df = pd.DataFrame({n: b.load(b.PATHS[n]).dropna() for n in b.NAMES})
-    df = df[df.index >= '2008-03-31']
+    df = b.sealed_panel()
     relw = pd.Series(1.0, index=b.NAMES)
     nav = (1 + df.fillna(0)).cumprod().shift(1).fillna(1.0)
     d2 = nav.div(nav.mean(axis=1), axis=0).mul(relw, axis=1)
@@ -184,32 +164,21 @@ def test_turnover_cost_is_full_one_side_dw_not_half():
 
 
 def test_champion_portfolio_return_uses_lagged_weights_auditrecon():
-    """AUDIT_RECON R1 FINDING (xfail-documented, NOT fixed — committed champion is frozen):
-    rawew13v2 builds Wg_t from nav_t = cumprod(1+r)_t which CONTAINS r_t, then earns Wg_t*r_t
-    (same-day leak into weights). Fully-causal Wg.shift(1) recomputation:
-      ann 40.84% -> 39.85% (-0.99pp), SR 3.339 -> 3.296, MaxDD -6.80% -> -6.84%, 0 neg yrs both.
-    Deviation is a documented overstatement, immaterial to gate outcomes (all constraint gates
-    still pass). Coordinator must decide on a re-emit wave; per instructions the committed
-    champion CSV is NOT modified by this audit."""
-    import importlib.util
-    import numpy as np, pandas as pd
-    import pytest
-    ROOT = "/Users/daxu/software/world-trader"
-    spec = importlib.util.spec_from_file_location("rb", ROOT + "/campaign/scripts/rawew13v2_build.py")
-    b = importlib.util.module_from_spec(spec); spec.loader.exec_module(b)
+    """The archived outer weights must depend on prior sleeve returns only."""
+    b = _builder()
     net, relw, gross, to, df = b.build()
     k = len(relw)
     # mirror committed CAUSAL builder (re-emit 2026-09-07: nav.shift(1))
     nav = (1 + df.fillna(0)).cumprod().shift(1).fillna(1.0)
     d2 = nav.div(nav.mean(axis=1), axis=0).mul(relw, axis=1)
     d2 = d2.div(d2.sum(axis=1), axis=0) * k
-    Wg = d2 * (1.6 / k)
+    Wg = d2 * (b.GEAR / k)
     # same-day NAV dependence: shift returns -> weights must not change if causal
     Wg_lag = None
     nav2 = (1 + df.shift(1).fillna(0)).cumprod()
     d22 = nav2.div(nav2.mean(axis=1), axis=0).mul(relw, axis=1)
     d22 = d22.div(d22.sum(axis=1), axis=0) * k
-    Wg_lag = d22 * (1.6 / k)
+    Wg_lag = d22 * (b.GEAR / k)
     dev = float((Wg - Wg_lag).abs().max().max())
     # RE-EMIT WAVE 2026-09-07: committed builder is T+1-causal -> weights must NOT move when
     # returns are shifted. (Pre-wave this deviated at 1e-2 and the test xfail-documented it.)

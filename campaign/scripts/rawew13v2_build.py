@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""GOAL100 RAW-EW13v2 — canonical builder for the WEIGHTED 12-sleeve champion at the SR-max
+"""Historical replay ONLY. The archived inputs contain look-ahead bias.
+For a corrected research diagnostic use campaign/scripts/champion_audit.py.
+
+GOAL100 RAW-EW13v2 — archived builder for the WEIGHTED 12-sleeve champion at the SR-max
 canonical gear 1.0 (ITER21, 2026-09-18; ran at capital-real 1.6x through ITER20).
 
 Improvement over the committed RAW-EW13@1.6x (28.89% ann / SR 3.88 / MDD -4.25%):
@@ -69,7 +72,12 @@ Usage: python3 campaign/scripts/rawew13v2_build.py [--verify]
   (the canonical gear is now 1.0; pass --gear 1.6 to rebuild the archived pre-ITER21
    vintages byte-exactly)
 """
-import sys, os; sys.path.insert(0, 'campaign')
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import re
+import sys
 import numpy as np, pandas as pd
 from scipy.optimize import minimize
 ROOT = os.environ.get("WTROOT") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -300,9 +308,12 @@ def wf_relw_frame(df, shrink_d=SHRINK_D, step="YS", first=WF_FIRST):
     skipped. The cadence default is the one IS-only selection picked (annual); see
     campaign/agents/chief/coord/ITER17_WALKFORWARD/FINDINGS.md.
 
-    Returns a DataFrame (dates x NAMES); sleeves with no history are 0 (coverage rule).
+    Returns dates x NAMES. Before the first fit use equal slots (idle slots are cash).
+    At a refit, sleeves without coverage get weight zero.
     """
-    start = fit_relw(df[df.index < IS_END], shrink_d=shrink_d)
+    # No data-dependent fit is available before the first scheduled refit.
+    # Initializing these rows from the whole fitting period leaks future returns.
+    start = pd.Series(1.0 / len(NAMES), index=NAMES)
     frame = pd.DataFrame(np.tile(start.values, (len(df), 1)), index=df.index, columns=NAMES)
     for t in pd.date_range(first, df.index[-1], freq=step):
         hist = df[df.index < t]
@@ -312,17 +323,27 @@ def wf_relw_frame(df, shrink_d=SHRINK_D, step="YS", first=WF_FIRST):
     return frame
 
 
-def build(shrink_d=SHRINK_D, gear=GEAR, wf_step=None, wf_first=WF_FIRST,
-          brwt_cap=W_BRWT_CAP, ng_cap=W_NG_CAP):
+def sealed_panel():
     parts = {}
     for n in NAMES:
         s = load(PATHS[n])
         if n == "C5ngsum":
             s = s[s.index <= C5NGSUM_TRUNC]  # ITER61 sealed vintage (see constants)
+        if (s.empty or s.index.hasnans or not s.index.is_unique or
+                not s.index.is_monotonic_increasing or not s.notna().any() or
+                not np.isfinite(s.loc[s.first_valid_index():]).all()):
+            raise ValueError(f"Invalid sleeve dates or returns: {n}")
         parts[n] = s.dropna()
     df = pd.DataFrame(parts)
     df = df[df.index >= '2008-03-31']
     df = df[df.index <= VINTAGE_END]  # ITER61 sealed vintage: pin to staged-vintage last row
+    return df
+
+
+def build(shrink_d=SHRINK_D, gear=GEAR, wf_step=None, wf_first=WF_FIRST,
+          brwt_cap=W_BRWT_CAP, ng_cap=W_NG_CAP):
+    """Reproduce legacy research including its upstream biases, for comparison only."""
+    df = sealed_panel()
     # ITER15-annealed: correlation-aware IS weight fit (deterministic, IS-only). Replaces the
     # retired SR^P heuristic, which ignored the covariance matrix. See fit_relw() and docstring.
     isr = df[df.index < IS_END]
@@ -339,6 +360,12 @@ def build(shrink_d=SHRINK_D, gear=GEAR, wf_step=None, wf_first=WF_FIRST,
         # last refit's fit; relw_ts drives the NAV-drift weighting below.
         relw_ts = wf_relw_frame(df, shrink_d=shrink_d, step=wf_step, first=wf_first)
         relw = relw_ts.iloc[-1]
+    net, gross, to = legacy_path(df, relw_ts, gear)
+    return net, relw, gross, to, df
+
+
+def legacy_path(df, relw_ts, gear=GEAR):
+    """Replay the historical weight-change penalty including passive NAV drift."""
     # NAV-drift weights * relw, row-normalized to sum K, scaled to gross.
     # T+1 CAUSAL (AUDIT_CHAMP2 R1 re-emit wave, coordinator-approved): weights at day t are
     # formed from NAV through day t-1 ONLY (nav.shift(1)). The prior construction used
@@ -357,7 +384,51 @@ def build(shrink_d=SHRINK_D, gear=GEAR, wf_step=None, wf_first=WF_FIRST,
            - to * BPS/1e4
            - np.maximum(gear-1, 0)*RATE/252)
     gross = Wg.abs().sum(axis=1)
-    return net, relw, gross, to, df
+    return net, gross, to
+
+
+CHAMPION = "GOAL100_RAWEW13v2_WEIGHTED_GEAR16_daily.csv"
+WEIGHTS = "RAWEW13v2_IS_SR_weights.csv"
+PINS = {
+    CHAMPION: "a8ed233bd0f6fd5dad4056fda8fbd4cdde10d87ca4886c104c25b93c8014fbf4",
+    WEIGHTS: "2b0f5fbc431131495731925c50a601b5c052146d9df9443b812acef311fb8d96",
+}
+
+
+def check_series(saved, rebuilt, label, tol=1e-12):
+    if (saved.empty or not saved.index.is_unique or saved.index.hasnans
+            or not saved.index.equals(rebuilt.index)):
+        raise ValueError(f"{label}: missing, duplicate, extra or reordered labels")
+    if not (np.isfinite(saved).all() and np.isfinite(rebuilt).all()):
+        raise ValueError(f"{label}: non-finite data")
+    err = float((saved - rebuilt).abs().max())
+    if err >= tol:
+        raise ValueError(f"{label}: maximum absolute error {err:.3e} >= {tol:.1e}")
+    return err
+
+
+def verify_frozen():
+    """Check the pins, replay at fixed weights and independently check the refit.
+
+    Do not round either daily path to accommodate numerical optimizer differences.
+    SLSQP may differ by a few 1e-8 in weight space across SciPy/BLAS builds.
+    """
+    directory = Path(ROOT) / "campaign/results"
+    for name, digest in PINS.items():
+        if hashlib.sha256((directory / name).read_bytes()).hexdigest() != digest:
+            raise ValueError(f"{name}: frozen SHA-256 mismatch")
+    saved = pd.read_csv(directory / CHAMPION, index_col=0, parse_dates=True)["ret"]
+    weights = pd.read_csv(directory / WEIGHTS, index_col=0)["relw"]
+    df = sealed_panel()
+    fit = fit_relw(df.loc[df.index < IS_END])
+    fitted = cap_block(apply_brwt_cap(fit), NG_BLOCK, W_NG_CAP)
+    drift = check_series(weights, fitted, "pre-2017 refit", tol=1e-7)
+    net, gross, to = legacy_path(df, weights)
+    err = check_series(saved, net, "frozen daily replay")
+    if (gross - GEAR).abs().max() >= 1e-12 or not np.isfinite(gross).all():
+        raise ValueError("Bad gross sleeve allocation")
+    return saved, weights, df, to, err, drift
+
 
 def parse_mode(args):
     """Resolve the CLI mode explicitly.
@@ -400,67 +471,77 @@ def check_emit_safe(shrink_d, gear, wf_step, force, brwt_cap=W_BRWT_CAP,
     return True, ""
 
 
+def _optional_cap(value):
+    return None if value.lower() == "none" else float(value)
+
+
 def main():
-    args = [a for a in sys.argv[1:]]
-    mode = parse_mode(args)
-    # optional --shrink-d / --gear / --wf-step overrides (ITER17 d/grid + walk-forward)
-    shrink_d = SHRINK_D; gear = GEAR; wf_step = None; wf_first = WF_FIRST
-    if '--shrink-d' in args:
-        shrink_d = float(args[args.index('--shrink-d') + 1])
-    if '--gear' in args:
-        gear = float(args[args.index('--gear') + 1])
-    brwt_cap = W_BRWT_CAP
-    if '--brwt-cap' in args:
-        v = args[args.index('--brwt-cap') + 1]
-        brwt_cap = None if v in ('none', 'None') else float(v)
-    ng_cap = W_NG_CAP
-    if '--ng-cap' in args:
-        v = args[args.index('--ng-cap') + 1]
-        ng_cap = None if v in ('none', 'None') else float(v)
-    if '--wf-step' in args:
-        v = args[args.index('--wf-step') + 1]
-        wf_step = None if v in ('static', 'none') else v  # superseded static-fit lineage
-    if '--wf-first' in args:
-        wf_first = args[args.index('--wf-first') + 1]
-    net, relw, gross, to, _ = build(shrink_d=shrink_d, gear=gear,
-                                    wf_step=wf_step, wf_first=wf_first,
-                                    brwt_cap=brwt_cap, ng_cap=ng_cap)
-    if mode == '--emit':
-        ok, why = check_emit_safe(shrink_d, gear, wf_step, force='--force' in args,
-                                  brwt_cap=brwt_cap)
-        if not ok:
-            print(f"REFUSED --emit: {why}")
-            raise SystemExit(2)
-        net.to_frame('ret').to_csv(f"{ROOT}/campaign/results/GOAL100_RAWEW13v2_WEIGHTED_GEAR16_daily.csv")
-        relw.to_frame('relw').to_csv(f"{ROOT}/campaign/results/RAWEW13v2_IS_SR_weights.csv")
-        print(f"emitted champion + weights (shrink_d={shrink_d}, gear={gear}, wf_step={wf_step})")
+    parser = argparse.ArgumentParser(description="Replay the biased, frozen ITER61 benchmark only.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--verify", action="store_true", help="Check frozen arithmetic only")
+    mode.add_argument("--audit", action="store_true", help="Rebuild and stress corrected components")
+    mode.add_argument("--emit", action="store_true")
+    mode.add_argument("--emit-candidate", metavar="NAME")
+    parser.add_argument("--shrink-d", type=float, default=SHRINK_D)
+    parser.add_argument("--gear", type=float, default=GEAR)
+    parser.add_argument("--brwt-cap", type=_optional_cap, default=W_BRWT_CAP)
+    parser.add_argument("--ng-cap", type=_optional_cap, default=W_NG_CAP)
+    parser.add_argument("--wf-step")
+    parser.add_argument("--wf-first", default=WF_FIRST)
+    parser.add_argument("--force", action="store_true")
+    args = parser.parse_args()
+    if args.audit:
+        if len(sys.argv) != 2:
+            parser.error("--audit uses the fixed study specification")
+        import json
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from scripts.champion_audit import audit
+        print(json.dumps(audit()[0], indent=2, allow_nan=False, sort_keys=True))
         return
-    if mode == '--emit-candidate':
-        name = args[args.index('--emit-candidate') + 1]
-        net.to_frame('ret').to_csv(f"{ROOT}/campaign/results/{name}_daily.csv")
-        relw.to_frame('relw').to_csv(f"{ROOT}/campaign/results/{name}_weights.csv")
-        print(f"emitted CANDIDATE {name} (shrink_d={shrink_d}, gear={gear}, "
-              f"wf_step={wf_step}, wf_first={wf_first})")
+    if args.wf_step in ("static", "none"):
+        args.wf_step = None
+    for cap in (args.shrink_d, args.ng_cap, args.brwt_cap):
+        if cap is not None and not 0 <= cap <= 1:
+            parser.error("shrinkage and block caps must lie in [0, 1]")
+    if not np.isfinite(args.gear) or args.gear <= 0:
+        parser.error("gear must be finite and positive")
+    canonical, why = check_emit_safe(args.shrink_d, args.gear, args.wf_step, False,
+                                     args.brwt_cap, args.ng_cap)
+    directory = Path(ROOT) / "campaign/results"
+    print("HISTORICAL ONLY: biased sleeve inputs. See campaign/scripts/champion_audit.py.")
+    if args.emit_candidate is None and not args.emit:
+        if not canonical:
+            parser.error("Verification requires the frozen specification. Use --emit-candidate for variants.")
+        try:
+            saved, _, _, to, err, drift = verify_frozen()
+        except (OSError, ValueError, KeyError, RuntimeError) as exc:
+            raise SystemExit(f"Verification failed: {exc}") from exc
+        print(f"Frozen replay PASS: n={len(saved)}, max daily error={err:.3e}, "
+              f"refit max weight error={drift:.3e}, drift penalty={to.mean()*252*BPS:.4f} bp/yr")
         return
-    # --verify: compare to committed files
-    champ_path = f"{ROOT}/campaign/results/GOAL100_RAWEW13v2_WEIGHTED_GEAR16_daily.csv"
-    wgt_path = f"{ROOT}/campaign/results/RAWEW13v2_IS_SR_weights.csv"
-    try:
-        old = pd.read_csv(champ_path, index_col=0, parse_dates=True).iloc[:, 0]
-        oldw = pd.read_csv(wgt_path, index_col=0).iloc[:, 0]
-    except FileNotFoundError:
-        print("NO COMMITTED FILES — run --emit first"); return
-    j = pd.concat([old.rename('old'), net.rename('new')], axis=1, join='inner').dropna()
-    md = float((j.old - j.new).abs().max())
-    wr = (oldw - relw).abs().max()
-    print(f"champion: n_committed={len(old)} n_built={len(net)} inner={len(j)} max|new-old|={md:.3e} "
-          f"{'IDENTICAL' if md < 1e-12 else 'DIFF'}")
-    print(f"weights:  max|committed-built|={wr:.3e} {'IDENTICAL' if wr < 1e-12 else 'DIFF'}")
-    # gross / leverage audit
-    print(f"gross mean {gross.mean():.6f} max {gross.max():.12f} days>1.6 {int((gross>1.6+1e-9).sum())}")
-    # turnover in bp/yr: mean|dW|/day * 252 * 6.4bp (AUDIT_CHAMP2: prior print was
-    # percent/yr mislabeled 'bps/yr' -- 0.0494 shown where true figure is 4.935bp/yr)
-    print(f"turnover {to.mean()*252*BPS:.4f} bp/yr  margin {np.maximum(GEAR-1,0)*RATE*100:.2f}%/yr")
+
+    if args.emit:
+        if not canonical and not args.force:
+            parser.error(why)
+        if not args.force and any((directory / name).exists() for name in PINS):
+            parser.error("Frozen files already exist. Use --emit-candidate NAME or explicitly --force.")
+        daily, weights = directory / CHAMPION, directory / WEIGHTS
+    else:
+        name = args.emit_candidate
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name):
+            parser.error("invalid candidate stem")
+        daily, weights = directory / f"{name}_daily.csv", directory / f"{name}_weights.csv"
+        if any(p.name.lower() in {n.lower() for n in PINS} or p.is_symlink()
+               or (p.exists() and any((directory / n).exists() and
+                                      p.samefile(directory / n) for n in PINS))
+               for p in (daily, weights)):
+            parser.error("candidate collides with frozen benchmark")
+    net, relw, *_ = build(shrink_d=args.shrink_d, gear=args.gear, wf_step=args.wf_step,
+                          wf_first=args.wf_first, brwt_cap=args.brwt_cap, ng_cap=args.ng_cap)
+    net.to_frame("ret").to_csv(daily)
+    relw.to_frame("relw").to_csv(weights)
+    print(f"Wrote {daily} and {weights}")
+
 
 if __name__ == "__main__":
     main()

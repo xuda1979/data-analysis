@@ -40,7 +40,7 @@ def sharpe_m(r: pd.Series) -> float:
 
 def max_dd(r: pd.Series) -> float:
     eq = (1 + r).cumprod()
-    return float((eq / eq.cummax() - 1).min()) if len(r) else np.nan
+    return float((eq / eq.cummax().clip(lower=1.0) - 1).min()) if len(r) else np.nan
 
 
 def neg_years(r: pd.Series) -> tuple:

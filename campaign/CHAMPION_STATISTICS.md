@@ -1,3 +1,5 @@
+> **Historical record.** Performance figures below are superseded. The [ITER61 audit](CHAMPION_AUDIT.md) found look-ahead, return dating and cost errors. See the [current comparison](CHAMPION_CARD.md).
+
 # CHAMPION STATISTICS REPORT — RAWEW13v2 WEIGHTED @1.6x
 
 > Machine-verified from the committed champion NAV (`campaign/results/GOAL100_RAWEW13v2_WEIGHTED_GEAR16_daily.csv`)
