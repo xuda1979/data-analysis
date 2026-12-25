@@ -8,6 +8,8 @@ The original daily file and weight vector remain unchanged. Use the
 [JSON](results/ITER61_sharpe_audit.json) for annual returns, intervals, failed
 scenarios and reconstruction errors.
 
+[Follow-up drawdown study](CHAMPION_DRAWDOWN.md) compares seasonal gas and ETF alternatives against the corrected eight-sleeve path.
+
 ## What reproduced
 
 Over 4,806 rows from 2008-03-31 through 2026-08-28, the zero-benchmark
