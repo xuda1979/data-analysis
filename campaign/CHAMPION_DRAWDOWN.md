@@ -5,6 +5,8 @@ return and drawdown but its Sharpe fell to 1.13. The spot result relies on the
 ability to trade across different physical delivery windows. Keep the archived
 champion and the [withdrawal of its performance claim](CHAMPION_AUDIT.md) unchanged.
 
+[ETF-only follow-up](ETF_RESULTS.md) includes whole-share execution, settlement, cash distributions and the separately reserved test.
+
 ## Comparison on the same 4,806 dates
 
 March 31, 2008 through August 28, 2026. Returns compound on the audit's

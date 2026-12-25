@@ -193,7 +193,7 @@ def simulate(prices, targets, start, stop, events, *, capital=100000., bps=7.,
     return daily, orders
 
 
-def cash_rates(clock):
+def cash_rates(clock, supplement=None):
     """Lag Treasury observations two calendar days. No interest goes to the book."""
     path = ROOT / "research/data/panel/DGS3MO.csv"
     series = pd.read_csv(path, index_col=0, parse_dates=True)["DGS3MO"].dropna()
@@ -201,6 +201,11 @@ def cash_rates(clock):
     tail = pd.Series([4.39, 4.39, 4.39, 4.40, 4.42, 4.45, 4.45],
                      index=pd.bdate_range("2026-12-14", "2026-12-22"))
     series = pd.concat([series, tail[tail.index > series.index.max()]])
+    if supplement is not None:
+        if (not supplement.index.is_unique or not supplement.index.is_monotonic_increasing
+                or not np.isfinite(supplement).all()):
+            raise ValueError("Invalid Treasury series")
+        series = pd.concat([series, supplement.loc[supplement.index > series.index[-1]]])
     prior = series.reindex(clock - pd.Timedelta(days=2), method="ffill",
                            tolerance=pd.Timedelta(days=7))
     if prior.isna().any():
@@ -213,9 +218,9 @@ def sharpe(r):
     return float(np.sqrt(252) * r.mean() / r.std(ddof=1))
 
 
-def measures(daily):
+def measures(daily, supplement=None):
     r = daily.ret
-    excess = r - cash_rates(r.index)
+    excess = r - cash_rates(r.index, supplement)
     nav = (1+r).cumprod()
     dd = nav / nav.cummax().clip(lower=1.) - 1.
     days = (r.index[-1] - r.index[0]).days
@@ -236,12 +241,12 @@ def screen(model, reference):
             "drawdown": model["drawdown"] < reference["drawdown"]}
 
 
-def uncertainty(daily, base, block, samples=5000):
+def uncertainty(daily, base, block, samples=5000, supplement=None):
     """Paired circular block resampling. Conditional on the two rules."""
     if not daily.index.equals(base.index):
         raise ValueError("Unpaired paths")
     r, ref = daily.ret.to_numpy(), base.ret.to_numpy()
-    excess = r - cash_rates(daily.index).to_numpy()
+    excess = r - cash_rates(daily.index, supplement).to_numpy()
     n = len(r)
     rng = np.random.default_rng(20261225)
 
