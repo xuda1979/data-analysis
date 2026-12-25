@@ -1,3 +1,5 @@
+> **Historical record.** Performance figures below are superseded. The [ITER61 audit](CHAMPION_AUDIT.md) found look-ahead, return dating and cost errors. See the [current comparison](CHAMPION_CARD.md).
+
 # World-Trader Global Macro / Cross-Asset Strategy — Investor Summary
 **Date:** 2026-09-17 | **Classification:** Marketing / Investor distribution — REDACTED
 *(Proprietary construction, sleeve identities, weights, and data sources are withheld.)*

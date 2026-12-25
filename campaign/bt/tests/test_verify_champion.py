@@ -256,3 +256,18 @@ def test_cost_check_has_signal_not_vacuous(honest_fixture):
     c = rep["checks"]["cost_reconciliation"]
     assert abs(c["implied_over_full_ratio"] - 1.0) < 1e-6
     assert c["max_dev"] < 1e-12
+
+
+@pytest.mark.parametrize("defect", ["nan", "duplicate", "reorder"])
+def test_invalid_champion_rows_cannot_pass(honest_fixture, defect):
+    cpath, wpath, spaths = honest_fixture
+    saved = pd.read_csv(cpath, index_col=0)
+    if defect == "nan":
+        saved.iloc[500, 0] = np.nan
+    elif defect == "duplicate":
+        saved = pd.concat([saved, saved.iloc[-1:]])
+    else:
+        saved = saved.iloc[::-1]
+    saved.to_csv(cpath)
+    ok, report = verify_champion(cpath, wpath, spaths, is_end=IS_END, rule="srp")
+    assert not ok and report["errors"]

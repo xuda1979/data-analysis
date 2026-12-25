@@ -33,7 +33,7 @@ def zrev(spread, lookback=15, gate=1.5, min_start='2008-01-01', cost_bps=6.4):
     return net, gr, pos.reindex(gr.index), tup
 
 def vol_target(r, vt_ann=0.08, min_days=60, cap=3.0):
-    rv=r.expanding(min_days).std()*np.sqrt(252)
+    rv=r.expanding(min_days).std().shift(1)*np.sqrt(252)
     scale=(vt_ann/rv).clip(upper=cap)
     return (r*scale).dropna(), scale
 

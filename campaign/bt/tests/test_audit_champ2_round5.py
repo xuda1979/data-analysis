@@ -18,7 +18,7 @@ import os
 import subprocess
 import sys
 
-ROOT = "/Users/daxu/software/world-trader"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
 CARD = f"{ROOT}/campaign/CHAMPION_CARD.md"
 GEN = f"{ROOT}/campaign/scripts/champion_card.py"
 

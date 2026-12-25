@@ -6,15 +6,10 @@ sys.path.insert(0,'/Users/daxu/software/world-trader')
 COST=6.0/1e4
 
 def vol_target(r_gross_or_net, vt_ann=0.10, min_days=60):
-    """Apply trailing vol target using ONLY trailing data (expanding window, min 60d).
-    Returns scaled daily returns + scale series."""
-    # expanding window realized vol
-    rv = r_gross_or_net.rolling(min_days, min_periods=min_days).std()*np.sqrt(252)
-    # vol forecast = expanding realized vol (use expanding = full history up to t)
-    rcum = r_gross_or_net.expanding(min_days).std()*np.sqrt(252)
-    scale = (vt_ann/rcum).clip(upper=3.0)
-    scaled = r_gross_or_net*scale
-    return scaled, scale
+    """Size each interval using completed observations before that interval."""
+    sigma = r_gross_or_net.expanding(min_days).std().shift(1) * np.sqrt(252)
+    scale = (vt_ann / sigma).clip(upper=3.0)
+    return r_gross_or_net * scale, scale
 
 def full_stats(r):
     r=r.dropna()
