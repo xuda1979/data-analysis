@@ -1,0 +1,17 @@
+{
+  "as_of": "2026-12-25T10:00:00Z",
+  "calendar_sha256": "3ad829a745b90f7265c3d1edf42737709b19d2c7a602f02420b38dc854a835f4",
+  "inputs": {
+    "distributions": "2e6e884f7b61a05ddf587682fce20954f7cf336b3f865b0084fa0df992d6c85d",
+    "extension": "55b1fd65a0f976b804c2cd734aeaf474d13ac73a0409c9ae2e7eb62b65823afd",
+    "rates": "9715f6dd9c004a5dc6280988ed0e26a473380352a3837df0f4ee38ac20d1a498"
+  },
+  "registration": "574e7d458cd569114f9ffd74b7cde1b7a3caba81a081fabddb8fdb3216b8d463",
+  "rules": [
+    "ridge",
+    "guard"
+  ],
+  "sessions": 0,
+  "status": "pending",
+  "through": "2026-12-24"
+}
