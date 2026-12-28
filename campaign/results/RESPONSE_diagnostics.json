@@ -1,0 +1,65 @@
+{
+  "status": "development_sensitivity_only",
+  "overlap_pairs": 400,
+  "revised_closes": 6,
+  "last_return_difference_bp": 1.6356317588106517,
+  "revision_sha256": "e9fcb5f7224ebfe1724821c656d80aaa139aa4c8e0a8e5aa3aecc7c38b3e0351",
+  "overlap_sha256": "54c6350e0abec3cae7b6d3d49bd20a5481418eaff640ebc06cad7cee0bddf0fc",
+  "audit": {
+    "sessions": 2509,
+    "orders": 5113,
+    "fills": 5062,
+    "max_abs_return_error": 4.718447854656915e-16,
+    "max_abs_nav_error": 2.2118911147117615e-09
+  },
+  "revised": {
+    "cagr": 0.24413971436227588,
+    "excess_sharpe": 1.5126219886851708,
+    "drawdown": 0.1002926701162199
+  },
+  "response_vs_memory": {
+    "total_log_gain": 0.019228869958631697,
+    "years": {
+      "2017": {
+        "log_gain": 0.001224900413276995,
+        "other_years_log_gain": 0.018003969545354704
+      },
+      "2018": {
+        "log_gain": 0.00430481906157359,
+        "other_years_log_gain": 0.014924050897058108
+      },
+      "2019": {
+        "log_gain": 0.0061183727855756345,
+        "other_years_log_gain": 0.013110497173056063
+      },
+      "2020": {
+        "log_gain": 0.015455875025134607,
+        "other_years_log_gain": 0.0037729949334970904
+      },
+      "2021": {
+        "log_gain": 0.011299405634854048,
+        "other_years_log_gain": 0.00792946432377765
+      },
+      "2022": {
+        "log_gain": -0.007032627690145865,
+        "other_years_log_gain": 0.02626149764877756
+      },
+      "2023": {
+        "log_gain": -0.005614199774475453,
+        "other_years_log_gain": 0.02484306973310715
+      },
+      "2024": {
+        "log_gain": -0.009376779101041758,
+        "other_years_log_gain": 0.028605649059673458
+      },
+      "2025": {
+        "log_gain": -0.022240028799872063,
+        "other_years_log_gain": 0.041468898758503764
+      },
+      "2026": {
+        "log_gain": 0.025089132403751966,
+        "other_years_log_gain": -0.0058602624451202685
+      }
+    }
+  }
+}
