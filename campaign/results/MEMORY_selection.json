@@ -1,0 +1,97 @@
+{
+  "eligible": [
+    "mix_strong_confirm",
+    "mix_strong",
+    "mix_confirm",
+    "mix_ridge",
+    "mix_highs",
+    "mix_recover",
+    "mix_shelter",
+    "path_spread_gold"
+  ],
+  "selected": "mix_strong_confirm",
+  "intervals": [
+    {
+      "samples": 5000,
+      "block": 21,
+      "excess_sharpe": [
+        0.9705537373361776,
+        2.0368802597076248
+      ],
+      "reference": {
+        "cagr_gain": [
+          -0.012352142582501252,
+          0.07155756962183994
+        ],
+        "drawdown_reduction": [
+          0.001211361925974961,
+          0.14408911211869357
+        ],
+        "sharpe_gain": [
+          0.12728862700733712,
+          0.5970574331797763
+        ]
+      },
+      "family_size": 51,
+      "rotation": {
+        "cagr_gain": [
+          -0.010164562445755075,
+          0.0282210847356566
+        ],
+        "drawdown_reduction": [
+          -0.022320838297286358,
+          0.05967194794919478
+        ],
+        "sharpe_gain": [
+          -0.05430199322757777,
+          0.20771352035501847
+        ]
+      },
+      "simultaneous_sharpe_gain_vs_rotation": [
+        -0.13963348073001292,
+        0.29605665918198454
+      ]
+    },
+    {
+      "samples": 5000,
+      "block": 63,
+      "excess_sharpe": [
+        1.0235673561175833,
+        1.9900265662014012
+      ],
+      "reference": {
+        "cagr_gain": [
+          -0.014321749055515032,
+          0.07310456918558783
+        ],
+        "drawdown_reduction": [
+          0.005832941511854697,
+          0.1456406979788079
+        ],
+        "sharpe_gain": [
+          0.11535852373743602,
+          0.6008879621263363
+        ]
+      },
+      "family_size": 51,
+      "rotation": {
+        "cagr_gain": [
+          -0.009782374676137321,
+          0.02788245101158172
+        ],
+        "drawdown_reduction": [
+          -0.01989810678492308,
+          0.050963127741322015
+        ],
+        "sharpe_gain": [
+          -0.04439971557226923,
+          0.19602852408184332
+        ]
+      },
+      "simultaneous_sharpe_gain_vs_rotation": [
+        -0.11807448766026069,
+        0.2744976661122323
+      ]
+    }
+  ]
+}

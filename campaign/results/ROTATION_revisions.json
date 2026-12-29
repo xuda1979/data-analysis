@@ -1,0 +1,54 @@
+{
+  "status": "development_sensitivity_only",
+  "revision_sha256": "e9fcb5f7224ebfe1724821c656d80aaa139aa4c8e0a8e5aa3aecc7c38b3e0351",
+  "changed_symbols": [
+    "SMH",
+    "QQQ",
+    "GLD",
+    "TLT",
+    "XLP",
+    "XLE"
+  ],
+  "rotation": {
+    "pinned": {
+      "cagr": 0.23263607908981165,
+      "drawdown": 0.10981392563887582,
+      "excess_sharpe": 1.4185681340340788
+    },
+    "revised": {
+      "cagr": 0.2326573064013675,
+      "drawdown": 0.10981392563887582,
+      "excess_sharpe": 1.418698329719606
+    },
+    "last_return_change_bp": 1.7141890453664654,
+    "abs_desired_unit_change": 0
+  },
+  "guard": {
+    "pinned": {
+      "cagr": 0.23215909794544398,
+      "drawdown": 0.11337380328122182,
+      "excess_sharpe": 1.3901142870781433
+    },
+    "revised": {
+      "cagr": 0.23218039908400057,
+      "drawdown": 0.11337380328122182,
+      "excess_sharpe": 1.3902422326155464
+    },
+    "last_return_change_bp": 1.7208192591411375,
+    "abs_desired_unit_change": 0
+  },
+  "reference": {
+    "pinned": {
+      "cagr": 0.21195812454110752,
+      "drawdown": 0.1540285154729787,
+      "excess_sharpe": 1.1376460406949842
+    },
+    "revised": {
+      "cagr": 0.21196051818007589,
+      "drawdown": 0.1540285154729787,
+      "excess_sharpe": 1.13765871780491
+    },
+    "last_return_change_bp": 0.19687763167408612,
+    "abs_desired_unit_change": 0
+  }
+}
