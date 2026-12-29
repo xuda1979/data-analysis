@@ -6,20 +6,22 @@ import numpy as np
 import pandas as pd
 
 from .. import champion_etf as etf
+from . import oil
 from .panel import ASSETS, CLOCK, DECISIONS
 
 
 def prepare(prices, events):
-    if list(prices) != ASSETS or not prices.loc[DECISIONS[0] :].index.equals(DECISIONS):
+    assets = list(prices)
+    if assets not in (ASSETS, oil.ALL) or not prices.loc[DECISIONS[0] :].index.equals(DECISIONS):
         raise ValueError("Wrong order or clock")
     etf.validate(prices)
     marks = prices.loc[DECISIONS].to_numpy()
-    income = np.zeros((len(CLOCK), len(ASSETS)))
+    income = np.zeros((len(CLOCK), len(assets)))
     due = [[] for _ in CLOCK]
     for d, group in events.items():
         i = CLOCK.get_loc(d)
         for s, pay, v in group:
-            j = ASSETS.index(s)
+            j = assets.index(s)
             if pay < d or income[i, j] != 0 or not 0 < v < np.inf:
                 raise ValueError("Invalid distribution")
             income[i, j] = v
@@ -33,6 +35,15 @@ def prepare(prices, events):
             for row, f in zip(before, units, strict=True)
         ]
     ) / (100 * units)
+    if assets == oil.ALL:
+        # One submitted lot contains two final-basis units of USO and one
+        # of UNG. Limits are floored in physical cents before conversion.
+        units[:, -2] = 2
+        for i, ratios in enumerate(oil.multiples(CLOCK)):
+            for j, ratio in zip((-2, -1), ratios, strict=True):
+                pennies[i, j] = (
+                    int(Decimal(str(before[i, j])) * 103 / int(ratio)) * int(ratio) / 100
+                )
     return marks, income, due, units, pennies
 
 
@@ -48,8 +59,9 @@ def _execute(limit, buys, cash, factor, wish, close, fee):
 def run(prepared, books, *, lag=1, bps=7, capital=100000.0):
     if lag not in (1, 2, 3) or not 0 < capital < np.inf or not 0 < bps < 10000 or not books:
         raise ValueError("Invalid settings")
+    assets = oil.ALL if prepared[0].shape[1] == 20 else ASSETS
     for v in books.values():
-        if list(v) != ASSETS or not v.index.equals(DECISIONS):
+        if list(v) != assets or not v.index.equals(DECISIONS):
             raise ValueError("Invalid target clock")
     targets = np.stack([v.to_numpy()[3 - lag : -lag] for v in books.values()], axis=1)
     if (

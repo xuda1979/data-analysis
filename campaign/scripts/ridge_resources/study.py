@@ -11,7 +11,7 @@ from .. import champion_etf as etf
 from ..ridge import replay
 from ..ridge_global import study as global_study
 from ..ridge_transfer import study as transfer
-from . import book, check, panel, physical, rule
+from . import book, check, oil, panel, physical, rule
 from .panel import ASSETS, CLOCK, COUNTRY, EXTRA
 
 RESULTS = global_study.RESULTS
@@ -48,7 +48,7 @@ def attribution(p, inputs, filled, r, bps, capital):
     contributions = pnl / start[:, None]
     np.testing.assert_allclose(contributions.sum(axis=1), r, rtol=0, atol=1e-12)
     scale = np.divide(np.log1p(r), r, out=np.ones_like(r), where=r != 0)
-    linked = pd.Series((contributions * scale[:, None]).sum(axis=0) / YEARS, index=ASSETS)
+    linked = pd.Series((contributions * scale[:, None]).sum(axis=0) / YEARS, index=p.columns)
     np.testing.assert_allclose(linked.sum(), np.log1p(r).sum() / YEARS, atol=1e-12, rtol=0)
     return linked
 
@@ -57,9 +57,13 @@ def assessment(data):
     prices, volume, _, events, y = data
     inputs = book.prepare(prices, events)
     alternate = physical.Physical(prices, events)
-    extra = [ASSETS.index(s) for s in EXTRA]
-    median = (prices[EXTRA] * volume[EXTRA]).rolling(21).median().shift(1).loc[CLOCK].to_numpy()
-    prior = prices[EXTRA].shift(1).loc[CLOCK].to_numpy()
+    energy = list(prices) == oil.ALL
+    additions = EXTRA + (oil.ENERGY if energy else [])
+    extra = [prices.columns.get_loc(s) for s in additions]
+    median = (
+        (prices[additions] * volume[additions]).rolling(21).median().shift(1).loc[CLOCK].to_numpy()
+    )
+    prior = prices[additions].shift(1).loc[CLOCK].to_numpy()
 
     def run(books, case, **opts):
         daily, orders, fills = book.run(inputs, books, **opts)
@@ -90,7 +94,7 @@ def assessment(data):
             growth = wealth.iloc[-1] ** (1 / YEARS) - 1
             change = diff * base * (np.expm1(diff.sum()) / diff.sum() if diff.sum() else 1) * 10000
             np.testing.assert_allclose(change.sum(), 10000 * (growth + 1 - base), rtol=0, atol=1e-8)
-            part = abs(sent[:, extra]) * prior / median
+            part = abs(sent[:, extra]) * inputs[3][:, extra] * prior / median
             rows.append(
                 {
                     "name": name,
@@ -106,8 +110,8 @@ def assessment(data):
                     "orders": int(ledger[:, 5].sum()),
                     "fills": int(ledger[:, 6].sum()),
                     "country_fills": int(np.count_nonzero(executed[:, 5:15])),
-                    "slv_fills": int(np.count_nonzero(executed[:, -2])),
-                    "gsg_fills": int(np.count_nonzero(executed[:, -1])),
+                    "slv_fills": int(np.count_nonzero(executed[:, 16])),
+                    "gsg_fills": int(np.count_nonzero(executed[:, 17])),
                     "max_participation": part.max(),
                     "min_cash": ledger[:, 3].min(),
                     "max_gross": ledger[:, 4].max(),
@@ -119,16 +123,26 @@ def assessment(data):
                     "gsg_bp": change.GSG,
                 }
             )
+            if energy:
+                for symbol in oil.ENERGY:
+                    col = prices.columns.get_loc(symbol)
+                    rows[-1][symbol.lower() + "_fills"] = int(np.count_nonzero(executed[:, col]))
+                    rows[-1][symbol.lower() + "_bp"] = change[symbol]
         return pd.DataFrame(rows), net
 
     return run
 
 
-def decision(grid, net, *, events=False):
+def decision(grid, net, *, events=False, energy=False):
     from . import spot
 
     candidates = spot.NAMES if events else rule.NAMES
     universe = BASES + (["metal"] if events else []) + candidates
+    if energy:
+        if events:
+            raise ValueError("Use one study at a time")
+        candidates = oil.NAMES
+        universe = BASES + ["event"] + oil.SMOOTH + candidates
     if (
         list(net) != universe
         or not net.index.equals(CLOCK)
@@ -166,7 +180,14 @@ def decision(grid, net, *, events=False):
             deletion=omit.min() > 0,
             capacity=t.max_participation.max() <= 0.01,
         )
-        if not events:
+        if energy:
+            gates["contribution"] = main.uso_bp + main.ung_bp > 0
+            if name.endswith("_rotate"):
+                smooth = g.loc[name.split("_")[0] + "_smooth"].loc[t.index]
+                gates["smoothing"] = (t.cagr > smooth.cagr).all() and (
+                    t.excess_sharpe > smooth.excess_sharpe
+                ).all()
+        elif not events:
             gates["contribution"] = main.slv_bp + main.gsg_bp + main.country_bp > 0
         checks[name] = {
             "failed": [k for k, ok in gates.items() if not ok],
