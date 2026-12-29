@@ -1,0 +1,927 @@
+{
+  "eligible": [],
+  "highest_minimum": "increment_real_trend_126_replace",
+  "highest_standard": "increment_real_trend_126_spare",
+  "checks": {
+    "retest_real_trend_63_spare": {
+      "failed": [
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "material_sr",
+        "material_return_or_risk",
+        "early",
+        "deletion"
+      ],
+      "worst": 1.4890928892329716,
+      "standard": 1.6252213551895027,
+      "omitted": 2026,
+      "minimum_relative_wealth": -0.028563126483184265
+    },
+    "retest_real_trend_63_replace": {
+      "failed": [
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "material_sr",
+        "material_return_or_risk",
+        "late",
+        "deletion"
+      ],
+      "worst": 1.513891351982483,
+      "standard": 1.6362769683644907,
+      "omitted": 2020,
+      "minimum_relative_wealth": -0.025586182789986367
+    },
+    "increment_real_trend_63_spare": {
+      "failed": [
+        "retest_drawdown",
+        "increment_growth",
+        "increment_sharpe",
+        "turnover"
+      ],
+      "worst": 1.572530535537544,
+      "standard": 1.7337381444878284,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.08507906353158833
+    },
+    "increment_real_trend_63_replace": {
+      "failed": [
+        "retest_drawdown",
+        "increment_growth",
+        "increment_sharpe",
+        "turnover"
+      ],
+      "worst": 1.598032261542532,
+      "standard": 1.7422099616835058,
+      "omitted": 2020,
+      "minimum_relative_wealth": 0.06431849602283866
+    },
+    "retest_world_trend_63_spare": {
+      "failed": [
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "material_sr",
+        "material_return_or_risk",
+        "early",
+        "late",
+        "deletion",
+        "contribution"
+      ],
+      "worst": 1.4830965564739416,
+      "standard": 1.5938079653871664,
+      "omitted": 2017,
+      "minimum_relative_wealth": -0.049583500752058626
+    },
+    "retest_world_trend_63_replace": {
+      "failed": [
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "material_sr",
+        "material_return_or_risk",
+        "early",
+        "late",
+        "deletion"
+      ],
+      "worst": 1.4722655857609732,
+      "standard": 1.5881817262734017,
+      "omitted": 2025,
+      "minimum_relative_wealth": -0.09875693373880134
+    },
+    "increment_world_trend_63_spare": {
+      "failed": [
+        "retest_drawdown",
+        "increment_growth",
+        "increment_sharpe",
+        "turnover"
+      ],
+      "worst": 1.5502584648725457,
+      "standard": 1.7012603968310849,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.05204810730811752
+    },
+    "increment_world_trend_63_replace": {
+      "failed": [
+        "retest_growth",
+        "retest_drawdown",
+        "increment_growth",
+        "increment_sharpe",
+        "material_return_or_risk",
+        "turnover",
+        "deletion"
+      ],
+      "worst": 1.5347554255294982,
+      "standard": 1.6997994954007125,
+      "omitted": 2025,
+      "minimum_relative_wealth": -0.005250002911586496
+    },
+    "retest_real_hedge_63_spare": {
+      "failed": [
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "material_sr",
+        "material_return_or_risk",
+        "early",
+        "late",
+        "deletion",
+        "contribution"
+      ],
+      "worst": 1.4879468678950587,
+      "standard": 1.6300999163111298,
+      "omitted": 2025,
+      "minimum_relative_wealth": -0.018406846550439424
+    },
+    "retest_real_hedge_63_replace": {
+      "failed": [
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "material_sr",
+        "material_return_or_risk",
+        "late",
+        "deletion"
+      ],
+      "worst": 1.502970522303139,
+      "standard": 1.6359948577115642,
+      "omitted": 2020,
+      "minimum_relative_wealth": -0.025506908801056057
+    },
+    "increment_real_hedge_63_spare": {
+      "failed": [
+        "retest_drawdown",
+        "increment_growth",
+        "increment_sharpe",
+        "turnover"
+      ],
+      "worst": 1.5705246826365726,
+      "standard": 1.735949209518118,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.08803833498311955
+    },
+    "increment_real_hedge_63_replace": {
+      "failed": [
+        "retest_drawdown",
+        "increment_growth",
+        "increment_sharpe",
+        "turnover"
+      ],
+      "worst": 1.593187926921832,
+      "standard": 1.7430970689359602,
+      "omitted": 2020,
+      "minimum_relative_wealth": 0.07540965613842729
+    },
+    "retest_world_hedge_63_spare": {
+      "failed": [
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "material_sr",
+        "material_return_or_risk",
+        "early",
+        "late",
+        "deletion",
+        "contribution"
+      ],
+      "worst": 1.4794009107623916,
+      "standard": 1.6287450331641284,
+      "omitted": 2025,
+      "minimum_relative_wealth": -0.019660382802895865
+    },
+    "retest_world_hedge_63_replace": {
+      "failed": [
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "material_sr",
+        "material_return_or_risk",
+        "early",
+        "late",
+        "deletion",
+        "contribution"
+      ],
+      "worst": 1.4694079049589266,
+      "standard": 1.6124817867223658,
+      "omitted": 2017,
+      "minimum_relative_wealth": -0.05772390871889225
+    },
+    "increment_world_hedge_63_spare": {
+      "failed": [
+        "retest_drawdown",
+        "increment_growth",
+        "increment_sharpe",
+        "turnover",
+        "contribution"
+      ],
+      "worst": 1.5704674281339412,
+      "standard": 1.7270498068928581,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.07820245632749694
+    },
+    "increment_world_hedge_63_replace": {
+      "failed": [
+        "retest_drawdown",
+        "increment_growth",
+        "increment_sharpe",
+        "early",
+        "turnover",
+        "contribution"
+      ],
+      "worst": 1.5636279014089882,
+      "standard": 1.7143126193618792,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.030511654964259324
+    },
+    "retest_real_relay_63_spare": {
+      "failed": [
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "material_sr",
+        "material_return_or_risk",
+        "early",
+        "late",
+        "deletion"
+      ],
+      "worst": 1.4899223449056793,
+      "standard": 1.6223636971167572,
+      "omitted": 2025,
+      "minimum_relative_wealth": -0.02860471070992524
+    },
+    "retest_real_relay_63_replace": {
+      "failed": [
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "material_sr",
+        "material_return_or_risk",
+        "early",
+        "late",
+        "deletion"
+      ],
+      "worst": 1.5151467306143303,
+      "standard": 1.6253778166229718,
+      "omitted": 2026,
+      "minimum_relative_wealth": -0.03695861658563125
+    },
+    "increment_real_relay_63_spare": {
+      "failed": [
+        "retest_drawdown",
+        "increment_growth",
+        "increment_sharpe",
+        "turnover"
+      ],
+      "worst": 1.5747837614077786,
+      "standard": 1.7239075028264002,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.07264848487432783
+    },
+    "increment_real_relay_63_replace": {
+      "failed": [
+        "retest_drawdown",
+        "increment_growth",
+        "increment_sharpe",
+        "turnover"
+      ],
+      "worst": 1.5901617907309762,
+      "standard": 1.737026031436123,
+      "omitted": 2020,
+      "minimum_relative_wealth": 0.06542474530940204
+    },
+    "retest_world_relay_63_spare": {
+      "failed": [
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "material_sr",
+        "material_return_or_risk",
+        "early",
+        "late",
+        "deletion",
+        "contribution"
+      ],
+      "worst": 1.4687570376874364,
+      "standard": 1.5926043988825904,
+      "omitted": 2017,
+      "minimum_relative_wealth": -0.0533466792469427
+    },
+    "retest_world_relay_63_replace": {
+      "failed": [
+        "reference_growth",
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "material_sr",
+        "material_return_or_risk",
+        "early",
+        "late",
+        "deletion"
+      ],
+      "worst": 1.441155327612827,
+      "standard": 1.562968524940688,
+      "omitted": 2017,
+      "minimum_relative_wealth": -0.12623027714373564
+    },
+    "increment_world_relay_63_spare": {
+      "failed": [
+        "retest_drawdown",
+        "increment_growth",
+        "increment_sharpe",
+        "material_sr",
+        "turnover",
+        "contribution"
+      ],
+      "worst": 1.5349191420404291,
+      "standard": 1.6896959847114639,
+      "omitted": 2020,
+      "minimum_relative_wealth": 0.04965505850664148
+    },
+    "increment_world_relay_63_replace": {
+      "failed": [
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "increment_growth",
+        "increment_sharpe",
+        "material_sr",
+        "material_return_or_risk",
+        "turnover",
+        "deletion"
+      ],
+      "worst": 1.503503351688482,
+      "standard": 1.6631604244665157,
+      "omitted": 2020,
+      "minimum_relative_wealth": -0.03437100127282283
+    },
+    "retest_real_trend_126_spare": {
+      "failed": [
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "material_sr",
+        "material_return_or_risk",
+        "early",
+        "deletion"
+      ],
+      "worst": 1.4981865699135437,
+      "standard": 1.637809567861921,
+      "omitted": 2026,
+      "minimum_relative_wealth": -0.013010078898364459
+    },
+    "retest_real_trend_126_replace": {
+      "failed": [
+        "retest_growth",
+        "retest_drawdown",
+        "material_sr",
+        "material_return_or_risk",
+        "deletion"
+      ],
+      "worst": 1.526239447068891,
+      "standard": 1.6448607260784014,
+      "omitted": 2025,
+      "minimum_relative_wealth": -0.021195844185607823
+    },
+    "increment_real_trend_126_spare": {
+      "failed": [
+        "retest_drawdown",
+        "increment_growth",
+        "increment_sharpe",
+        "turnover"
+      ],
+      "worst": 1.5850308583070436,
+      "standard": 1.7520118023501285,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.10028091967347305
+    },
+    "increment_real_trend_126_replace": {
+      "failed": [
+        "retest_drawdown",
+        "increment_growth"
+      ],
+      "worst": 1.605834965305243,
+      "standard": 1.7387466861488632,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.059502758610555345
+    },
+    "retest_world_trend_126_spare": {
+      "failed": [
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "material_sr",
+        "material_return_or_risk",
+        "early",
+        "late",
+        "deletion"
+      ],
+      "worst": 1.476023009894041,
+      "standard": 1.5949632111764864,
+      "omitted": 2025,
+      "minimum_relative_wealth": -0.052096209830388214
+    },
+    "retest_world_trend_126_replace": {
+      "failed": [
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "material_sr",
+        "material_return_or_risk",
+        "early",
+        "late",
+        "deletion"
+      ],
+      "worst": 1.431227875552943,
+      "standard": 1.5706366435107113,
+      "omitted": 2025,
+      "minimum_relative_wealth": -0.12076872113154795
+    },
+    "increment_world_trend_126_spare": {
+      "failed": [
+        "retest_drawdown",
+        "increment_growth",
+        "increment_sharpe",
+        "early",
+        "turnover"
+      ],
+      "worst": 1.542838981585619,
+      "standard": 1.7030437072305447,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.05560430005630379
+    },
+    "increment_world_trend_126_replace": {
+      "failed": [
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "increment_growth",
+        "increment_sharpe",
+        "material_sr",
+        "material_return_or_risk",
+        "early",
+        "turnover",
+        "deletion"
+      ],
+      "worst": 1.4857612449868582,
+      "standard": 1.681286163776904,
+      "omitted": 2025,
+      "minimum_relative_wealth": -0.026193510204728414
+    },
+    "retest_real_hedge_126_spare": {
+      "failed": [
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "material_sr",
+        "material_return_or_risk",
+        "early",
+        "late",
+        "deletion"
+      ],
+      "worst": 1.505472373295508,
+      "standard": 1.6232287694838743,
+      "omitted": 2025,
+      "minimum_relative_wealth": -0.020707986130061924
+    },
+    "retest_real_hedge_126_replace": {
+      "failed": [
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "material_sr",
+        "material_return_or_risk",
+        "late",
+        "deletion"
+      ],
+      "worst": 1.5109449183001002,
+      "standard": 1.6380342728196193,
+      "omitted": 2022,
+      "minimum_relative_wealth": -0.01750584334318048
+    },
+    "increment_real_hedge_126_spare": {
+      "failed": [
+        "retest_drawdown",
+        "increment_growth",
+        "increment_sharpe",
+        "turnover"
+      ],
+      "worst": 1.595155903786738,
+      "standard": 1.731955727480588,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.08307998667579797
+    },
+    "increment_real_hedge_126_replace": {
+      "failed": [
+        "retest_drawdown",
+        "increment_growth"
+      ],
+      "worst": 1.602854215896251,
+      "standard": 1.7502016128570481,
+      "omitted": 2020,
+      "minimum_relative_wealth": 0.09250749573495277
+    },
+    "retest_world_hedge_126_spare": {
+      "failed": [
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "material_sr",
+        "material_return_or_risk",
+        "early",
+        "late",
+        "deletion"
+      ],
+      "worst": 1.49798481398076,
+      "standard": 1.6333651436408065,
+      "omitted": 2025,
+      "minimum_relative_wealth": -0.011986660473474483
+    },
+    "retest_world_hedge_126_replace": {
+      "failed": [
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "material_sr",
+        "material_return_or_risk",
+        "early",
+        "late",
+        "deletion"
+      ],
+      "worst": 1.508743288700966,
+      "standard": 1.6308348203310614,
+      "omitted": 2022,
+      "minimum_relative_wealth": -0.03242177684549861
+    },
+    "increment_world_hedge_126_spare": {
+      "failed": [
+        "retest_drawdown",
+        "increment_growth",
+        "increment_sharpe",
+        "turnover"
+      ],
+      "worst": 1.5948158143749025,
+      "standard": 1.7276324372654661,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.08073558054434801
+    },
+    "increment_world_hedge_126_replace": {
+      "failed": [
+        "retest_drawdown",
+        "increment_growth",
+        "increment_sharpe",
+        "turnover"
+      ],
+      "worst": 1.5903404725322596,
+      "standard": 1.7362450914105636,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.06717481380735629
+    },
+    "retest_real_relay_126_spare": {
+      "failed": [
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "material_sr",
+        "material_return_or_risk",
+        "early",
+        "deletion"
+      ],
+      "worst": 1.499500033788449,
+      "standard": 1.6388268404421602,
+      "omitted": 2025,
+      "minimum_relative_wealth": -0.01450646465215049
+    },
+    "retest_real_relay_126_replace": {
+      "failed": [
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "material_sr",
+        "material_return_or_risk",
+        "early",
+        "late",
+        "deletion"
+      ],
+      "worst": 1.506288065949169,
+      "standard": 1.6378889425034802,
+      "omitted": 2025,
+      "minimum_relative_wealth": -0.028522732986902184
+    },
+    "increment_real_relay_126_spare": {
+      "failed": [
+        "retest_drawdown",
+        "increment_growth",
+        "increment_sharpe",
+        "turnover"
+      ],
+      "worst": 1.5823871375599186,
+      "standard": 1.741620141946532,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.09298576474901069
+    },
+    "increment_real_relay_126_replace": {
+      "failed": [
+        "retest_drawdown",
+        "increment_growth",
+        "increment_sharpe"
+      ],
+      "worst": 1.598815499003286,
+      "standard": 1.7341136874258873,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.05745668410416917
+    },
+    "retest_world_relay_126_spare": {
+      "failed": [
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "material_sr",
+        "material_return_or_risk",
+        "early",
+        "late",
+        "deletion"
+      ],
+      "worst": 1.470626192187937,
+      "standard": 1.5956977022981114,
+      "omitted": 2025,
+      "minimum_relative_wealth": -0.04749215576660583
+    },
+    "retest_world_relay_126_replace": {
+      "failed": [
+        "reference_growth",
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "material_sr",
+        "material_return_or_risk",
+        "early",
+        "late",
+        "deletion"
+      ],
+      "worst": 1.4305347994161113,
+      "standard": 1.5827090767062757,
+      "omitted": 2025,
+      "minimum_relative_wealth": -0.11461851468466373
+    },
+    "increment_world_relay_126_spare": {
+      "failed": [
+        "retest_drawdown",
+        "increment_growth",
+        "increment_sharpe",
+        "early",
+        "turnover"
+      ],
+      "worst": 1.533573538483882,
+      "standard": 1.6977737971150495,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.04069915867676777
+    },
+    "increment_world_relay_126_replace": {
+      "failed": [
+        "retest_growth",
+        "retest_sharpe",
+        "retest_drawdown",
+        "increment_growth",
+        "increment_sharpe",
+        "material_sr",
+        "material_return_or_risk",
+        "early",
+        "turnover",
+        "deletion"
+      ],
+      "worst": 1.4959906263317082,
+      "standard": 1.6683717220781804,
+      "omitted": 2025,
+      "minimum_relative_wealth": -0.03903938959444362
+    }
+  },
+  "audit": {
+    "target_rows": 116640,
+    "max_weight_error": 1.6375789613221059e-15,
+    "by_rule": {
+      "retest_real_trend_63_spare": 8.257283745649602e-16,
+      "retest_real_trend_63_replace": 1.304512053934559e-15,
+      "increment_real_trend_63_spare": 8.257283745649602e-16,
+      "increment_real_trend_63_replace": 1.304512053934559e-15,
+      "retest_real_hedge_63_spare": 7.28583859910259e-16,
+      "retest_real_hedge_63_replace": 1.3183898417423734e-15,
+      "increment_real_hedge_63_spare": 1.0408340855860843e-15,
+      "increment_real_hedge_63_replace": 1.3183898417423734e-15,
+      "retest_real_relay_63_spare": 1.0408340855860843e-15,
+      "retest_real_relay_63_replace": 1.186550857568136e-15,
+      "increment_real_relay_63_spare": 1.0408340855860843e-15,
+      "increment_real_relay_63_replace": 1.186550857568136e-15,
+      "retest_world_trend_63_spare": 8.257283745649602e-16,
+      "retest_world_trend_63_replace": 1.304512053934559e-15,
+      "increment_world_trend_63_spare": 1.1379786002407855e-15,
+      "increment_world_trend_63_replace": 1.304512053934559e-15,
+      "retest_world_hedge_63_spare": 7.28583859910259e-16,
+      "retest_world_hedge_63_replace": 1.3183898417423734e-15,
+      "increment_world_hedge_63_spare": 1.0408340855860843e-15,
+      "increment_world_hedge_63_replace": 1.3183898417423734e-15,
+      "retest_world_relay_63_spare": 1.0408340855860843e-15,
+      "retest_world_relay_63_replace": 1.6375789613221059e-15,
+      "increment_world_relay_63_spare": 1.0408340855860843e-15,
+      "increment_world_relay_63_replace": 1.6375789613221059e-15,
+      "retest_real_trend_126_spare": 2.1510571102112408e-16,
+      "retest_real_trend_126_replace": 2.220446049250313e-16,
+      "increment_real_trend_126_spare": 2.1510571102112408e-16,
+      "increment_real_trend_126_replace": 2.220446049250313e-16,
+      "retest_real_hedge_126_spare": 1.3877787807814457e-16,
+      "retest_real_hedge_126_replace": 1.3877787807814457e-16,
+      "increment_real_hedge_126_spare": 1.3877787807814457e-16,
+      "increment_real_hedge_126_replace": 1.3877787807814457e-16,
+      "retest_real_relay_126_spare": 2.1510571102112408e-16,
+      "retest_real_relay_126_replace": 2.1510571102112408e-16,
+      "increment_real_relay_126_spare": 2.1510571102112408e-16,
+      "increment_real_relay_126_replace": 2.220446049250313e-16,
+      "retest_world_trend_126_spare": 3.191891195797325e-16,
+      "retest_world_trend_126_replace": 5.551115123125783e-16,
+      "increment_world_trend_126_spare": 3.2612801348363973e-16,
+      "increment_world_trend_126_replace": 6.661338147750939e-16,
+      "retest_world_hedge_126_spare": 1.734723475976807e-16,
+      "retest_world_hedge_126_replace": 2.220446049250313e-16,
+      "increment_world_hedge_126_spare": 1.734723475976807e-16,
+      "increment_world_hedge_126_replace": 2.220446049250313e-16,
+      "retest_world_relay_126_spare": 3.469446951953614e-16,
+      "retest_world_relay_126_replace": 5.551115123125783e-16,
+      "increment_world_relay_126_spare": 3.3306690738754696e-16,
+      "increment_world_relay_126_replace": 6.661338147750939e-16
+    }
+  },
+  "intervals": {
+    "increment_real_trend_126_replace": [
+      {
+        "samples": 5000,
+        "block": 21,
+        "excess_sharpe": [
+          1.1746051892307272,
+          2.300519120280067
+        ],
+        "reference": {
+          "cagr_gain": [
+            -0.018733598681691513,
+            0.09803602393675928
+          ],
+          "drawdown_reduction": [
+            -0.0071480201387880676,
+            0.15266199616035267
+          ],
+          "sharpe_gain": [
+            0.16505554323196073,
+            0.8120316702126295
+          ]
+        },
+        "family_size": 49,
+        "ties": [],
+        "retest": {
+          "cagr_gain": [
+            -0.004306761744749645,
+            0.03194330738722557
+          ],
+          "drawdown_reduction": [
+            -0.018117563001873557,
+            0.029734843320605598
+          ],
+          "sharpe_gain": [
+            -0.013850316677029411,
+            0.2115098237815687
+          ]
+        },
+        "simultaneous_gain": [
+          -0.07491479783422236,
+          0.2707067002535717
+        ]
+      },
+      {
+        "samples": 5000,
+        "block": 63,
+        "excess_sharpe": [
+          1.2353185374582563,
+          2.2422684007196754
+        ],
+        "reference": {
+          "cagr_gain": [
+            -0.019248248303834196,
+            0.09825231916339044
+          ],
+          "drawdown_reduction": [
+            -0.006878850974672985,
+            0.1147186898111922
+          ],
+          "sharpe_gain": [
+            0.17044126782018354,
+            0.8175871527331302
+          ]
+        },
+        "family_size": 49,
+        "ties": [],
+        "retest": {
+          "cagr_gain": [
+            -0.0031469802965275718,
+            0.03220539627741741
+          ],
+          "drawdown_reduction": [
+            -0.01748641337123741,
+            0.020318092491810463
+          ],
+          "sharpe_gain": [
+            0.0024918128570342256,
+            0.1972737759705389
+          ]
+        },
+        "simultaneous_gain": [
+          -0.05156983819050687,
+          0.24736174060985616
+        ]
+      }
+    ],
+    "increment_real_trend_126_spare": [
+      {
+        "samples": 5000,
+        "block": 21,
+        "excess_sharpe": [
+          1.1904915516953603,
+          2.310810190930399
+        ],
+        "reference": {
+          "cagr_gain": [
+            -0.012251053711011777,
+            0.1039636056102203
+          ],
+          "drawdown_reduction": [
+            -0.0066934682068448235,
+            0.1517019578941562
+          ],
+          "sharpe_gain": [
+            0.1852100070613692,
+            0.8293866105813907
+          ]
+        },
+        "family_size": 49,
+        "ties": [],
+        "retest": {
+          "cagr_gain": [
+            0.0011128633834616257,
+            0.03928116088105373
+          ],
+          "drawdown_reduction": [
+            -0.01882255090436791,
+            0.02971509762966626
+          ],
+          "sharpe_gain": [
+            -0.002731327585828263,
+            0.22809175141652147
+          ]
+        },
+        "simultaneous_gain": [
+          -0.06543454560705889,
+          0.28775668042893887
+        ]
+      },
+      {
+        "samples": 5000,
+        "block": 63,
+        "excess_sharpe": [
+          1.2415472010371613,
+          2.2579995525421706
+        ],
+        "reference": {
+          "cagr_gain": [
+            -0.014019081833635623,
+            0.10631538672518066
+          ],
+          "drawdown_reduction": [
+            -0.008336002985929188,
+            0.11470793760324585
+          ],
+          "sharpe_gain": [
+            0.1817209964738914,
+            0.8331325608684763
+          ]
+        },
+        "family_size": 49,
+        "ties": [],
+        "retest": {
+          "cagr_gain": [
+            0.0026455686631420942,
+            0.038804774841493486
+          ],
+          "drawdown_reduction": [
+            -0.019095737456167817,
+            0.02210436319241832
+          ],
+          "sharpe_gain": [
+            0.01585722844441442,
+            0.212177737644113
+          ]
+        },
+        "simultaneous_gain": [
+          -0.04021040407411977,
+          0.2625325388959998
+        ]
+      }
+    ]
+  }
+}
