@@ -1,0 +1,725 @@
+{
+  "eligible": [
+    "auction_open_42_rotation"
+  ],
+  "diagnostic": "auction_open_42_rotation",
+  "highest_standard": "auction_open_42_insurance",
+  "checks": {
+    "base_open_42_insurance": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "prior_peak",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.4208556667024466,
+      "standard_sharpe": 1.5477977436503843,
+      "minimum_relative_wealth": -0.023053984702770584,
+      "omitted": 2025
+    },
+    "base_open_42_participate": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "prior_peak",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.412725493570787,
+      "standard_sharpe": 1.5473417641965785,
+      "minimum_relative_wealth": -0.0204696870730482,
+      "omitted": 2025
+    },
+    "base_open_42_rotation": {
+      "failed": [
+        "drawdown",
+        "prior_peak",
+        "turnover",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.4088749363127944,
+      "standard_sharpe": 1.5373577556513753,
+      "minimum_relative_wealth": -0.0059901541143356765,
+      "omitted": 2024
+    },
+    "base_open_42_reserve": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "sharpe",
+        "prior_peak",
+        "late",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.3849235172040826,
+      "standard_sharpe": 1.494912353519403,
+      "minimum_relative_wealth": -0.013170143411775317,
+      "omitted": 2025
+    },
+    "auction_open_42_insurance": {
+      "failed": [
+        "drawdown",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.4749508735797574,
+      "standard_sharpe": 1.602597064825891,
+      "minimum_relative_wealth": -0.003585610884764683,
+      "omitted": 2025
+    },
+    "auction_open_42_participate": {
+      "failed": [
+        "drawdown",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.46811572546359,
+      "standard_sharpe": 1.5928236397260969,
+      "minimum_relative_wealth": -0.011267579823785196,
+      "omitted": 2025
+    },
+    "auction_open_42_rotation": {
+      "failed": [],
+      "minimum_sharpe": 1.4640088088744787,
+      "standard_sharpe": 1.5954970963496526,
+      "minimum_relative_wealth": 0.007453332269916492,
+      "omitted": 2024
+    },
+    "auction_open_42_reserve": {
+      "failed": [
+        "drawdown",
+        "prior_peak",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.4383321407687222,
+      "standard_sharpe": 1.543822771056999,
+      "minimum_relative_wealth": -0.013238263094665073,
+      "omitted": 2025
+    },
+    "base_open_126_insurance": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "prior_peak",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.4088461270210735,
+      "standard_sharpe": 1.550076010808016,
+      "minimum_relative_wealth": -0.004857084865546212,
+      "omitted": 2025
+    },
+    "base_open_126_participate": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "prior_peak",
+        "pre26",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.4098468174083116,
+      "standard_sharpe": 1.5458543200557207,
+      "minimum_relative_wealth": -0.007605017279049978,
+      "omitted": 2025
+    },
+    "base_open_126_rotation": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "prior_peak",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.393135832685507,
+      "standard_sharpe": 1.5289766267294413,
+      "minimum_relative_wealth": -0.014677002937935908,
+      "omitted": 2021
+    },
+    "base_open_126_reserve": {
+      "failed": [
+        "drawdown",
+        "sharpe",
+        "prior_peak",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.384600484230654,
+      "standard_sharpe": 1.5124978781087028,
+      "minimum_relative_wealth": -0.002746079906629695,
+      "omitted": 2025
+    },
+    "auction_open_126_insurance": {
+      "failed": [
+        "cagr",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.4581797801907974,
+      "standard_sharpe": 1.5851579503512538,
+      "minimum_relative_wealth": -0.018790282293788492,
+      "omitted": 2024
+    },
+    "auction_open_126_participate": {
+      "failed": [
+        "cagr",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.4659241270758758,
+      "standard_sharpe": 1.5825462411617655,
+      "minimum_relative_wealth": -0.01691378759144427,
+      "omitted": 2025
+    },
+    "auction_open_126_rotation": {
+      "failed": [
+        "cagr",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.4432898554949614,
+      "standard_sharpe": 1.5887132499337362,
+      "minimum_relative_wealth": -0.006612913635212061,
+      "omitted": 2022
+    },
+    "auction_open_126_reserve": {
+      "failed": [
+        "drawdown",
+        "prior_peak",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.4408561294089572,
+      "standard_sharpe": 1.5650251507235005,
+      "minimum_relative_wealth": -0.003826864211443667,
+      "omitted": 2025
+    },
+    "base_close_42_insurance": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "prior_peak",
+        "pre26",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.3958614659173876,
+      "standard_sharpe": 1.513888033592869,
+      "minimum_relative_wealth": -0.01759512242279705,
+      "omitted": 2025
+    },
+    "base_close_42_participate": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "sharpe",
+        "prior_peak",
+        "late",
+        "pre26",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.3854954383319293,
+      "standard_sharpe": 1.4970826098734158,
+      "minimum_relative_wealth": -0.029936369252733346,
+      "omitted": 2017
+    },
+    "base_close_42_rotation": {
+      "failed": [
+        "drawdown",
+        "prior_peak",
+        "late",
+        "turnover"
+      ],
+      "minimum_sharpe": 1.3926780153551659,
+      "standard_sharpe": 1.5192898721585486,
+      "minimum_relative_wealth": 0.004099784428687765,
+      "omitted": 2021
+    },
+    "base_close_42_reserve": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "sharpe",
+        "prior_peak",
+        "late",
+        "pre26",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.3667171943893175,
+      "standard_sharpe": 1.4838524831649256,
+      "minimum_relative_wealth": -0.02417697634728606,
+      "omitted": 2021
+    },
+    "auction_close_42_insurance": {
+      "failed": [
+        "cagr",
+        "prior_peak",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.439851912376284,
+      "standard_sharpe": 1.5799057556548584,
+      "minimum_relative_wealth": -0.005516851997337657,
+      "omitted": 2022
+    },
+    "auction_close_42_participate": {
+      "failed": [
+        "cagr",
+        "prior_peak",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.4378580862813382,
+      "standard_sharpe": 1.562090334638824,
+      "minimum_relative_wealth": -0.014683152164529274,
+      "omitted": 2024
+    },
+    "auction_close_42_rotation": {
+      "failed": [
+        "drawdown",
+        "prior_peak",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.4422448861420152,
+      "standard_sharpe": 1.5685966827169249,
+      "minimum_relative_wealth": -0.0014125054378354607,
+      "omitted": 2022
+    },
+    "auction_close_42_reserve": {
+      "failed": [
+        "drawdown",
+        "prior_peak",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.4250379771809647,
+      "standard_sharpe": 1.5562452798470328,
+      "minimum_relative_wealth": -0.0017126370313813879,
+      "omitted": 2023
+    },
+    "base_close_126_insurance": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "sharpe",
+        "prior_peak",
+        "pre26",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.3781277991369671,
+      "standard_sharpe": 1.5129006320736693,
+      "minimum_relative_wealth": -0.012418016862439131,
+      "omitted": 2020
+    },
+    "base_close_126_participate": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "sharpe",
+        "prior_peak",
+        "late",
+        "pre26",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.375629175482585,
+      "standard_sharpe": 1.5004596046184409,
+      "minimum_relative_wealth": -0.019415013479758773,
+      "omitted": 2025
+    },
+    "base_close_126_rotation": {
+      "failed": [
+        "drawdown",
+        "prior_peak"
+      ],
+      "minimum_sharpe": 1.3863607200686934,
+      "standard_sharpe": 1.5173103963332712,
+      "minimum_relative_wealth": 0.005684685835573145,
+      "omitted": 2020
+    },
+    "base_close_126_reserve": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "sharpe",
+        "prior_peak",
+        "late",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.371078396363597,
+      "standard_sharpe": 1.5040819334982756,
+      "minimum_relative_wealth": -0.003319727947397085,
+      "omitted": 2024
+    },
+    "auction_close_126_insurance": {
+      "failed": [
+        "cagr",
+        "prior_peak",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.43343868576042,
+      "standard_sharpe": 1.5794213893614095,
+      "minimum_relative_wealth": -0.00010352506513708508,
+      "omitted": 2022
+    },
+    "auction_close_126_participate": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "prior_peak",
+        "deletion"
+      ],
+      "minimum_sharpe": 1.4262629057110958,
+      "standard_sharpe": 1.5644964370758783,
+      "minimum_relative_wealth": -0.005851633026635287,
+      "omitted": 2025
+    },
+    "auction_close_126_rotation": {
+      "failed": [
+        "drawdown",
+        "prior_peak"
+      ],
+      "minimum_sharpe": 1.4410909816123887,
+      "standard_sharpe": 1.5778312142309434,
+      "minimum_relative_wealth": 0.00994220055025703,
+      "omitted": 2024
+    },
+    "auction_close_126_reserve": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "prior_peak"
+      ],
+      "minimum_sharpe": 1.4235635021766964,
+      "standard_sharpe": 1.5645555312487829,
+      "minimum_relative_wealth": 0.003985721819253109,
+      "omitted": 2024
+    }
+  },
+  "intervals": {
+    "auction_open_42_rotation": {
+      "current": [
+        {
+          "samples": 5000,
+          "block": 21,
+          "excess_sharpe": [
+            1.05740818147338,
+            2.148760535176279
+          ],
+          "reference": {
+            "cagr_gain": [
+              -0.011869805176992517,
+              0.08071172364659442
+            ],
+            "drawdown_reduction": [
+              0.00654741426713619,
+              0.1588340808417115
+            ],
+            "sharpe_gain": [
+              0.2007065545374871,
+              0.7106288966960339
+            ]
+          },
+          "family_size": 32,
+          "response": {
+            "cagr_gain": [
+              -0.008276387685211568,
+              0.014036404906686971
+            ],
+            "drawdown_reduction": [
+              -0.006915561236560602,
+              0.02714346899927182
+            ],
+            "sharpe_gain": [
+              0.00850606717789122,
+              0.15554557531944965
+            ]
+          },
+          "simultaneous_sharpe_gain_vs_response": [
+            -0.02878486278378843,
+            0.19478936698601024
+          ]
+        },
+        {
+          "samples": 5000,
+          "block": 63,
+          "excess_sharpe": [
+            1.102653765732273,
+            2.09524382927336
+          ],
+          "reference": {
+            "cagr_gain": [
+              -0.013865976056196279,
+              0.08594960829514127
+            ],
+            "drawdown_reduction": [
+              0.006540050078061178,
+              0.15144967724912445
+            ],
+            "sharpe_gain": [
+              0.17878153255912943,
+              0.731714001329363
+            ]
+          },
+          "family_size": 32,
+          "response": {
+            "cagr_gain": [
+              -0.007707833723673064,
+              0.014048326726853836
+            ],
+            "drawdown_reduction": [
+              -0.01092110978862591,
+              0.022050519185946915
+            ],
+            "sharpe_gain": [
+              0.01006154670703477,
+              0.15648214527261778
+            ]
+          },
+          "simultaneous_sharpe_gain_vs_response": [
+            -0.02899306440036495,
+            0.19499756860258674
+          ]
+        }
+      ],
+      "combined": [
+        {
+          "samples": 5000,
+          "block": 21,
+          "excess_sharpe": [
+            1.05740818147338,
+            2.148760535176279
+          ],
+          "reference": {
+            "cagr_gain": [
+              -0.011869805176992517,
+              0.08071172364659442
+            ],
+            "drawdown_reduction": [
+              0.00654741426713619,
+              0.1588340808417115
+            ],
+            "sharpe_gain": [
+              0.2007065545374871,
+              0.7106288966960339
+            ]
+          },
+          "family_size": 122,
+          "response": {
+            "cagr_gain": [
+              -0.008276387685211568,
+              0.014036404906686971
+            ],
+            "drawdown_reduction": [
+              -0.006915561236560602,
+              0.02714346899927182
+            ],
+            "sharpe_gain": [
+              0.00850606717789122,
+              0.15554557531944965
+            ]
+          },
+          "simultaneous_sharpe_gain_vs_response": [
+            -0.04593373794899244,
+            0.21193824215121423
+          ]
+        },
+        {
+          "samples": 5000,
+          "block": 63,
+          "excess_sharpe": [
+            1.102653765732273,
+            2.09524382927336
+          ],
+          "reference": {
+            "cagr_gain": [
+              -0.013865976056196279,
+              0.08594960829514127
+            ],
+            "drawdown_reduction": [
+              0.006540050078061178,
+              0.15144967724912445
+            ],
+            "sharpe_gain": [
+              0.17878153255912943,
+              0.731714001329363
+            ]
+          },
+          "family_size": 122,
+          "response": {
+            "cagr_gain": [
+              -0.007707833723673064,
+              0.014048326726853836
+            ],
+            "drawdown_reduction": [
+              -0.01092110978862591,
+              0.022050519185946915
+            ],
+            "sharpe_gain": [
+              0.01006154670703477,
+              0.15648214527261778
+            ]
+          },
+          "simultaneous_sharpe_gain_vs_response": [
+            -0.045242556918338034,
+            0.21124706112055983
+          ]
+        }
+      ]
+    },
+    "auction_open_42_insurance": {
+      "current": [
+        {
+          "samples": 5000,
+          "block": 21,
+          "excess_sharpe": [
+            1.0629082106804901,
+            2.1581154719819464
+          ],
+          "reference": {
+            "cagr_gain": [
+              -0.013611421272641039,
+              0.08068812163913883
+            ],
+            "drawdown_reduction": [
+              0.006286304950281737,
+              0.16216521516983387
+            ],
+            "sharpe_gain": [
+              0.2019344375557428,
+              0.7270951211096041
+            ]
+          },
+          "family_size": 32,
+          "response": {
+            "cagr_gain": [
+              -0.011547206479686344,
+              0.015120605872875675
+            ],
+            "drawdown_reduction": [
+              -0.006929312102750569,
+              0.03134082101843578
+            ],
+            "sharpe_gain": [
+              0.005406165435593203,
+              0.17615081445906822
+            ]
+          },
+          "simultaneous_sharpe_gain_vs_response": [
+            -0.04214377003363037,
+            0.22234821118832873
+          ]
+        },
+        {
+          "samples": 5000,
+          "block": 63,
+          "excess_sharpe": [
+            1.1072651604464556,
+            2.1053495777690654
+          ],
+          "reference": {
+            "cagr_gain": [
+              -0.016798102237680565,
+              0.08526061597800448
+            ],
+            "drawdown_reduction": [
+              0.006390558183409733,
+              0.15434282681970093
+            ],
+            "sharpe_gain": [
+              0.1769663868938964,
+              0.7465257269087302
+            ]
+          },
+          "family_size": 32,
+          "response": {
+            "cagr_gain": [
+              -0.010417001335741312,
+              0.014859139052686888
+            ],
+            "drawdown_reduction": [
+              -0.008416435709854524,
+              0.025892294918302878
+            ],
+            "sharpe_gain": [
+              0.008783844413307514,
+              0.17769907279587493
+            ]
+          },
+          "simultaneous_sharpe_gain_vs_response": [
+            -0.03989969779115443,
+            0.2201041389458528
+          ]
+        }
+      ],
+      "combined": [
+        {
+          "samples": 5000,
+          "block": 21,
+          "excess_sharpe": [
+            1.0629082106804901,
+            2.1581154719819464
+          ],
+          "reference": {
+            "cagr_gain": [
+              -0.013611421272641039,
+              0.08068812163913883
+            ],
+            "drawdown_reduction": [
+              0.006286304950281737,
+              0.16216521516983387
+            ],
+            "sharpe_gain": [
+              0.2019344375557428,
+              0.7270951211096041
+            ]
+          },
+          "family_size": 122,
+          "response": {
+            "cagr_gain": [
+              -0.011547206479686344,
+              0.015120605872875675
+            ],
+            "drawdown_reduction": [
+              -0.006929312102750569,
+              0.03134082101843578
+            ],
+            "sharpe_gain": [
+              0.005406165435593203,
+              0.17615081445906822
+            ]
+          },
+          "simultaneous_sharpe_gain_vs_response": [
+            -0.062431170655978696,
+            0.24263561181067705
+          ]
+        },
+        {
+          "samples": 5000,
+          "block": 63,
+          "excess_sharpe": [
+            1.1072651604464556,
+            2.1053495777690654
+          ],
+          "reference": {
+            "cagr_gain": [
+              -0.016798102237680565,
+              0.08526061597800448
+            ],
+            "drawdown_reduction": [
+              0.006390558183409733,
+              0.15434282681970093
+            ],
+            "sharpe_gain": [
+              0.1769663868938964,
+              0.7465257269087302
+            ]
+          },
+          "family_size": 122,
+          "response": {
+            "cagr_gain": [
+              -0.010417001335741312,
+              0.014859139052686888
+            ],
+            "drawdown_reduction": [
+              -0.008416435709854524,
+              0.025892294918302878
+            ],
+            "sharpe_gain": [
+              0.008783844413307514,
+              0.17769907279587493
+            ]
+          },
+          "simultaneous_sharpe_gain_vs_response": [
+            -0.05876178297329068,
+            0.23896622412798904
+          ]
+        }
+      ]
+    }
+  }
+}
