@@ -8,9 +8,15 @@ import pytest
 from scripts import champion_etf as etf
 from scripts.ridge_auction import screen
 from scripts.ridge_global import panel
-from scripts.ridge_transfer import book, increment, model, study, tail
+from scripts.ridge_transfer import book, increment, model, stability, study, tail
 
-FAMILIES = {"full": (21, 19), "volume": (24, 8), "tail": (32, 32), "increment": (12, 12)}
+FAMILIES = {
+    "full": (21, 19),
+    "volume": (24, 8),
+    "tail": (32, 32),
+    "increment": (12, 12),
+    "stability": (6, 6),
+}
 
 
 def csv(group, tag, **kw):
@@ -41,11 +47,13 @@ def test_full_family_and_endpoints(group):
         assert [row["block"] for row in values] == [21, 63]
         assert all(v["family_size"] == count and v["samples"] == 5000 for v in values)
         assert all(np.isfinite(v["simultaneous_gain"]).all() for v in values)
-        if group in ("tail", "increment"):
-            expected = 53 if group == "tail" else 65
+        if group in ("tail", "increment", "stability"):
+            expected = {"tail": 53, "increment": 65, "stability": 75}[group]
             assert all(v["family_size"] == expected for v in verdict["union"][key])
     # A selected subset of daily returns cannot be reused as a smaller family.
-    more = {"increment": increment.NAMES, "tail": tail.NAMES}.get(group)
+    more = {"increment": increment.NAMES, "tail": tail.NAMES, "stability": stability.NAMES}.get(
+        group
+    )
     with pytest.raises(ValueError, match="entire locked"):
         study.select(grid, daily, group == "volume", more)
     table = grid[grid.case == "standard"].set_index("name")
@@ -62,7 +70,7 @@ def test_full_family_and_endpoints(group):
 
 def test_pre_fit_returns_and_controls():
     ref = csv("full", "daily", index_col="date", parse_dates=True)
-    for g in ("tail", "increment"):
+    for g in ("tail", "increment", "stability"):
         d = csv(g, "daily", index_col="date", parse_dates=True)
         pd.testing.assert_frame_equal(d[study.CONTROLS], ref[study.CONTROLS], check_exact=True)
     for name in ["state_42_liquid", "state_10_liquid"]:
@@ -139,3 +147,18 @@ def test_explanatory_controls_and_attribution():
         assert list(linked.year) == list(range(2017, 2027))
         expected = 1e4 * (base.loc[peak, "cagr"] - base.loc["retest", "cagr"])
         assert abs(linked.net_bp.sum() - expected) < 1e-8
+
+
+def test_deletion_fits_only_use_mature_nonoverlapping_labels():
+    for i in range(504, len(screen.CLOCK), 21):
+        full, *out = stability.subsets(i)
+        assert full[-1] + 44 == i - 1 and full[0] >= 126 and len(full) <= 1008
+        assert len(out) == 4
+        for keep, drop in zip(out, np.array_split(full, 4), strict=True):
+            overlap = (full + 44 >= drop[0] + 1) & (full + 1 <= drop[-1] + 44)
+            np.testing.assert_array_equal(keep, full[~overlap])
+    checks = doc("stability")["signal_audit"]
+    assert checks["ridge_fits"] == 960 and checks["max_weight_error"] < 1e-12
+    daily = csv("stability", "daily", index_col="date")
+    for key in daily.columns[2:]:
+        np.testing.assert_array_equal(daily[key].iloc[:505], daily.retest.iloc[:505])
