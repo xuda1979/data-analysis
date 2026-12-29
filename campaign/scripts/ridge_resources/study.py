@@ -124,8 +124,11 @@ def assessment(data):
     return run
 
 
-def decision(grid, net):
-    universe = BASES + rule.NAMES
+def decision(grid, net, *, events=False):
+    from . import spot
+
+    candidates = spot.NAMES if events else rule.NAMES
+    universe = BASES + (["metal"] if events else []) + candidates
     if (
         list(net) != universe
         or not net.index.equals(CLOCK)
@@ -140,7 +143,7 @@ def decision(grid, net):
         raise ValueError("Expected the full resource family and both parents")
     g = grid.set_index(["name", "case"])
     checks = {}
-    for name in rule.NAMES:
+    for name in candidates:
         t = g.loc[name]
         main = t.loc["standard"]
         ref = g.loc[("retest", "standard")]
@@ -149,7 +152,7 @@ def decision(grid, net):
             match = g.loc[other].loc[t.index]
             gates[other + "_growth"] = (t.cagr > match.cagr).all()
             gates[other + "_sharpe"] = (t.excess_sharpe > match.excess_sharpe).all()
-            if other != "increment":
+            if other in ("reference", "retest"):
                 gates[other + "_drawdown"] = (t.drawdown < match.drawdown).all()
         annual = (np.log1p(net[name]) - np.log1p(net.retest)).groupby(net.index.year).sum()
         omit = np.expm1(annual.sum() - annual)
@@ -161,9 +164,10 @@ def decision(grid, net):
             late=main.late > ref.late,
             turnover=main.turnover_252 <= 1.10 * ref.turnover_252,
             deletion=omit.min() > 0,
-            contribution=main.slv_bp + main.gsg_bp + main.country_bp > 0,
             capacity=t.max_participation.max() <= 0.01,
         )
+        if not events:
+            gates["contribution"] = main.slv_bp + main.gsg_bp + main.country_bp > 0
         checks[name] = {
             "failed": [k for k, ok in gates.items() if not ok],
             "worst": float(t.excess_sharpe.min()),
