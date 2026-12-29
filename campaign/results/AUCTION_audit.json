@@ -1,0 +1,507 @@
+{
+  "decision_rows": 2511,
+  "signal_errors": {
+    "area_energy_21": 2.1649348980190553e-15,
+    "area_energy_63": 1.2490009027033011e-15,
+    "area_rates_21": 3.885780586188048e-16,
+    "area_rates_63": 2.7755575615628914e-16,
+    "area_flight_21": 3.497202527569243e-15,
+    "area_flight_63": 2.1094237467877974e-15,
+    "area_dollar_21": 1.8318679906315083e-15,
+    "area_dollar_63": 1.2212453270876722e-15,
+    "disp_smh_qqq_42": 7.771561172376096e-16,
+    "disp_smh_qqq_126": 5.551115123125783e-16,
+    "disp_gld_uup_42": 3.608224830031759e-16,
+    "disp_gld_uup_126": 4.440892098500626e-16,
+    "disp_tlt_gld_42": 3.3306690738754696e-16,
+    "disp_tlt_gld_126": 5.551115123125783e-16,
+    "disp_smh_gld_42": 6.661338147750939e-16,
+    "disp_smh_gld_126": 4.440892098500626e-16,
+    "range_switch_42": 2.220446049250313e-16,
+    "range_add_42": 1.1102230246251565e-16,
+    "range_cash_42": 2.220446049250313e-16,
+    "range_gold_42": 2.220446049250313e-16,
+    "range_switch_126": 1.1102230246251565e-16,
+    "range_add_126": 1.1102230246251565e-16,
+    "range_cash_126": 1.1102230246251565e-16,
+    "range_gold_126": 1.1102230246251565e-16,
+    "retain_growth_3": 1.1102230246251565e-16,
+    "retain_defense_3": 1.1102230246251565e-16,
+    "retain_all_3": 1.1102230246251565e-16,
+    "retain_spare_3": 1.1102230246251565e-16,
+    "retain_growth_10": 1.1102230246251565e-16,
+    "retain_defense_10": 1.1102230246251565e-16,
+    "retain_all_10": 1.1102230246251565e-16,
+    "retain_spare_10": 8.326672684688674e-17,
+    "wait_growth_5": 2.220446049250313e-16,
+    "wait_all_5": 1.6653345369377348e-16,
+    "wait_smh_5": 3.3306690738754696e-16,
+    "wait_gld_5": 2.220446049250313e-16,
+    "wait_growth_21": 1.1102230246251565e-16,
+    "wait_all_21": 1.6653345369377348e-16,
+    "wait_smh_21": 2.220446049250313e-16,
+    "wait_gld_21": 2.220446049250313e-16,
+    "area+disp": 1.3322676295501878e-15,
+    "area+range": 1.2212453270876722e-15,
+    "area+retain": 1.1345091532888318e-15,
+    "area+wait": 1.2212453270876722e-15,
+    "disp+range": 4.440892098500626e-16,
+    "disp+retain": 4.440892098500626e-16,
+    "disp+wait": 4.440892098500626e-16,
+    "range+retain": 2.220446049250313e-16,
+    "range+wait": 3.3306690738754696e-16,
+    "retain+wait": 1.6653345369377348e-16,
+    "area+disp+range": 1.3322676295501878e-15,
+    "area+disp+retain": 1.3322676295501878e-15,
+    "area+disp+wait": 1.3322676295501878e-15,
+    "area+range+retain": 1.2212453270876722e-15,
+    "area+range+wait": 1.141448047192739e-15,
+    "area+retain+wait": 1.1310397063368782e-15,
+    "disp+range+retain": 4.440892098500626e-16,
+    "disp+range+wait": 4.440892098500626e-16,
+    "disp+retain+wait": 4.440892098500626e-16,
+    "range+retain+wait": 2.220446049250313e-16,
+    "area+disp+range+retain": 1.2212453270876722e-15,
+    "area+disp+range+wait": 1.3322676295501878e-15,
+    "area+disp+retain+wait": 1.3322676295501878e-15,
+    "area+range+retain+wait": 1.1310397063368782e-15,
+    "disp+range+retain+wait": 4.440892098500626e-16,
+    "area+disp+range+retain+wait": 1.2212453270876722e-15,
+    "single_21_broad_cash": 2.220446049250313e-16,
+    "single_21_broad_dollar": 2.220446049250313e-16,
+    "single_21_lead_cash": 2.220446049250313e-16,
+    "single_21_lead_dollar": 2.220446049250313e-16,
+    "single_21_split_cash": 2.8449465006019636e-16,
+    "single_21_split_dollar": 2.220446049250313e-16,
+    "single_63_broad_cash": 2.220446049250313e-16,
+    "single_63_broad_dollar": 2.220446049250313e-16,
+    "single_63_lead_cash": 2.7755575615628914e-16,
+    "single_63_lead_dollar": 2.220446049250313e-16,
+    "single_63_split_cash": 2.220446049250313e-16,
+    "single_63_split_dollar": 2.220446049250313e-16,
+    "joint_21_broad_cash": 1.1310397063368782e-15,
+    "joint_21_broad_dollar": 1.1310397063368782e-15,
+    "joint_21_lead_cash": 1.1310397063368782e-15,
+    "joint_21_lead_dollar": 1.1310397063368782e-15,
+    "joint_21_split_cash": 1.1310397063368782e-15,
+    "joint_21_split_dollar": 1.1310397063368782e-15,
+    "joint_63_broad_cash": 1.1310397063368782e-15,
+    "joint_63_broad_dollar": 1.1310397063368782e-15,
+    "joint_63_lead_cash": 1.1310397063368782e-15,
+    "joint_63_lead_dollar": 1.1310397063368782e-15,
+    "joint_63_split_cash": 1.1310397063368782e-15,
+    "joint_63_split_dollar": 1.1310397063368782e-15
+  },
+  "books": {
+    "area+range+retain": {
+      "standard": {
+        "sessions": 2509,
+        "orders": 5300,
+        "fills": 5244,
+        "max_abs_return_error": 3.7730235602495554e-16,
+        "max_abs_nav_error": 4.656612873077393e-10,
+        "changed_buy_limits": 2,
+        "cagr": 0.24470674447521001,
+        "drawdown": 0.09975747121165379,
+        "excess_sharpe": 1.5698913676854032,
+        "zero_sharpe": 1.7725458470180473,
+        "turnover_252": 14.312353061363588,
+        "costs": 31776.780204381663,
+        "min_cash": 6.111453134647832,
+        "max_gross": 0.9517269625928604
+      },
+      "double_fee": {
+        "sessions": 2509,
+        "orders": 5262,
+        "fills": 5208,
+        "max_abs_return_error": 4.781331580661075e-16,
+        "max_abs_nav_error": 8.149072527885437e-10,
+        "changed_buy_limits": 2,
+        "cagr": 0.23243999044891384,
+        "drawdown": 0.10898238474318034,
+        "excess_sharpe": 1.4925009267552867,
+        "zero_sharpe": 1.695177251277687,
+        "turnover_252": 14.27049501537296,
+        "costs": 59418.89784201616,
+        "min_cash": 9.497991887460255,
+        "max_gross": 0.9523736218671143
+      },
+      "extra_delay": {
+        "sessions": 2509,
+        "orders": 5298,
+        "fills": 5240,
+        "max_abs_return_error": 4.449802885105741e-16,
+        "max_abs_nav_error": 4.656612873077393e-10,
+        "changed_buy_limits": 2,
+        "cagr": 0.23685952745183925,
+        "drawdown": 0.09958738203561757,
+        "excess_sharpe": 1.5110431648298353,
+        "zero_sharpe": 1.7123315632543405,
+        "turnover_252": 14.355905899773058,
+        "costs": 30657.58890223379,
+        "min_cash": 7.5398290567072195,
+        "max_gross": 0.9520274171833187
+      },
+      "combined": {
+        "sessions": 2509,
+        "orders": 5285,
+        "fills": 5229,
+        "max_abs_return_error": 4.978656376053436e-16,
+        "max_abs_nav_error": 1.280568540096283e-09,
+        "changed_buy_limits": 3,
+        "cagr": 0.22535001835635526,
+        "drawdown": 0.10198363417071976,
+        "excess_sharpe": 1.4389108410483336,
+        "zero_sharpe": 1.6402954248860504,
+        "turnover_252": 14.335371070777242,
+        "costs": 57595.52917176702,
+        "min_cash": 10.663491736789581,
+        "max_gross": 0.9514465114848129
+      }
+    },
+    "joint_21_broad_cash": {
+      "standard": {
+        "sessions": 2509,
+        "orders": 5389,
+        "fills": 5337,
+        "max_abs_return_error": 4.510281037539698e-16,
+        "max_abs_nav_error": 9.313225746154785e-10,
+        "changed_buy_limits": 3,
+        "cagr": 0.24801525824770732,
+        "drawdown": 0.10335199047454247,
+        "excess_sharpe": 1.5801535482630171,
+        "zero_sharpe": 1.7813559249952142,
+        "turnover_252": 14.030977752892811,
+        "costs": 31893.6614071712,
+        "min_cash": 11.494417340772088,
+        "max_gross": 0.9512248716849668
+      },
+      "double_fee": {
+        "sessions": 2509,
+        "orders": 5351,
+        "fills": 5295,
+        "max_abs_return_error": 4.466912950640278e-16,
+        "max_abs_nav_error": 1.979060471057892e-09,
+        "changed_buy_limits": 3,
+        "cagr": 0.23466396312789883,
+        "drawdown": 0.11089804215194154,
+        "excess_sharpe": 1.4973362674233544,
+        "zero_sharpe": 1.6986579597067064,
+        "turnover_252": 14.016257623851955,
+        "costs": 59192.43499522892,
+        "min_cash": 14.112568983543426,
+        "max_gross": 0.9522417223884417
+      },
+      "extra_delay": {
+        "sessions": 2509,
+        "orders": 5353,
+        "fills": 5296,
+        "max_abs_return_error": 4.2674197509029455e-16,
+        "max_abs_nav_error": 9.313225746154785e-10,
+        "changed_buy_limits": 3,
+        "cagr": 0.23847755659673653,
+        "drawdown": 0.09963927992442079,
+        "excess_sharpe": 1.5127653465008568,
+        "zero_sharpe": 1.7128055222467,
+        "turnover_252": 13.979869648934086,
+        "costs": 30116.55087665021,
+        "min_cash": 15.050479797920488,
+        "max_gross": 0.9525746475469204
+      },
+      "combined": {
+        "sessions": 2509,
+        "orders": 5316,
+        "fills": 5261,
+        "max_abs_return_error": 3.9898639947466563e-16,
+        "max_abs_nav_error": 1.7462298274040222e-09,
+        "changed_buy_limits": 2,
+        "cagr": 0.22609650733296482,
+        "drawdown": 0.10871649604299716,
+        "excess_sharpe": 1.4362065568147382,
+        "zero_sharpe": 1.636420576716084,
+        "turnover_252": 13.962697176360772,
+        "costs": 56191.237593570375,
+        "min_cash": 14.973736793761475,
+        "max_gross": 0.9532054594487491
+      }
+    },
+    "joint_63_split_cash": {
+      "standard": {
+        "sessions": 2509,
+        "orders": 5394,
+        "fills": 5340,
+        "max_abs_return_error": 4.822531263215524e-16,
+        "max_abs_nav_error": 1.1641532182693481e-09,
+        "changed_buy_limits": 2,
+        "cagr": 0.24745128490895385,
+        "drawdown": 0.09888474032781935,
+        "excess_sharpe": 1.581222087497716,
+        "zero_sharpe": 1.7830630425623455,
+        "turnover_252": 14.080562300296409,
+        "costs": 32134.79134272855,
+        "min_cash": 9.045800862420975,
+        "max_gross": 0.9520484398787353
+      },
+      "double_fee": {
+        "sessions": 2509,
+        "orders": 5379,
+        "fills": 5323,
+        "max_abs_return_error": 4.822531263215524e-16,
+        "max_abs_nav_error": 1.0477378964424133e-09,
+        "changed_buy_limits": 2,
+        "cagr": 0.23421569689541832,
+        "drawdown": 0.10668941361748441,
+        "excess_sharpe": 1.4983453202480983,
+        "zero_sharpe": 1.7002300126725238,
+        "turnover_252": 14.068977742932514,
+        "costs": 59631.87090686518,
+        "min_cash": 16.903840391601335,
+        "max_gross": 0.9522440457799182
+      },
+      "extra_delay": {
+        "sessions": 2509,
+        "orders": 5355,
+        "fills": 5298,
+        "max_abs_return_error": 4.215378046623641e-16,
+        "max_abs_nav_error": 1.6298145055770874e-09,
+        "changed_buy_limits": 4,
+        "cagr": 0.23775456039170817,
+        "drawdown": 0.09961624091277965,
+        "excess_sharpe": 1.5123488674865804,
+        "zero_sharpe": 1.712997462055615,
+        "turnover_252": 14.069666241583478,
+        "costs": 30436.5733668612,
+        "min_cash": 16.720676611909226,
+        "max_gross": 0.9517419177749418
+      },
+      "combined": {
+        "sessions": 2509,
+        "orders": 5344,
+        "fills": 5286,
+        "max_abs_return_error": 4.1058736272026053e-16,
+        "max_abs_nav_error": 4.656612873077393e-10,
+        "changed_buy_limits": 4,
+        "cagr": 0.22557923625266363,
+        "drawdown": 0.10424270428087368,
+        "excess_sharpe": 1.4359435362958157,
+        "zero_sharpe": 1.6366329366069068,
+        "turnover_252": 14.062621885818984,
+        "costs": 56938.739107476096,
+        "min_cash": 13.428675732621912,
+        "max_gross": 0.9517807680922975
+      },
+      "small": {
+        "sessions": 2509,
+        "orders": 4337,
+        "fills": 4298,
+        "max_abs_return_error": 3.8163916471489756e-16,
+        "max_abs_nav_error": 1.3096723705530167e-10,
+        "changed_buy_limits": 1,
+        "cagr": 0.24126238384152932,
+        "drawdown": 0.09814486272455847,
+        "excess_sharpe": 1.5586587411218704,
+        "zero_sharpe": 1.7628132689581242,
+        "turnover_252": 14.072256086348752,
+        "costs": 3082.72211880115,
+        "min_cash": 8.992937135747127,
+        "max_gross": 0.9469623033298828
+      },
+      "large": {
+        "sessions": 2509,
+        "orders": 5773,
+        "fills": 5716,
+        "max_abs_return_error": 4.49293380277993e-16,
+        "max_abs_nav_error": 2.421438694000244e-08,
+        "changed_buy_limits": 2,
+        "cagr": 0.24670099364314746,
+        "drawdown": 0.0992157704331692,
+        "excess_sharpe": 1.5746042739782495,
+        "zero_sharpe": 1.7761767186719193,
+        "turnover_252": 14.098592486699696,
+        "costs": 320278.6294581554,
+        "min_cash": 13.225416329111184,
+        "max_gross": 0.9528002322889982
+      },
+      "triple_fee": {
+        "sessions": 2509,
+        "orders": 5374,
+        "fills": 5322,
+        "max_abs_return_error": 4.77048955893622e-16,
+        "max_abs_nav_error": 1.979060471057892e-09,
+        "changed_buy_limits": 2,
+        "cagr": 0.22190115002568844,
+        "drawdown": 0.11537188093616924,
+        "excess_sharpe": 1.4197993249087602,
+        "zero_sharpe": 1.6216278730766664,
+        "turnover_252": 14.07732975346829,
+        "costs": 83718.70391815496,
+        "min_cash": 8.439986533659493,
+        "max_gross": 0.9513601776228036
+      },
+      "lag3": {
+        "sessions": 2509,
+        "orders": 5326,
+        "fills": 5267,
+        "max_abs_return_error": 3.859759734048396e-16,
+        "max_abs_nav_error": 9.313225746154785e-10,
+        "cagr": 0.230642095689648,
+        "drawdown": 0.10351955156029002,
+        "excess_sharpe": 1.4570863793189286,
+        "zero_sharpe": 1.6560932996135762,
+        "turnover_252": 14.067102619686255,
+        "costs": 29422.51266710462,
+        "min_cash": 3.833959347780109,
+        "max_gross": 0.9529265743000578
+      }
+    },
+    "response": {
+      "small": {
+        "sessions": 2509,
+        "orders": 4273,
+        "fills": 4231,
+        "max_abs_return_error": 4.16984155537925e-16,
+        "max_abs_nav_error": 2.1827872842550278e-10,
+        "changed_buy_limits": 1,
+        "cagr": 0.24138676862140507,
+        "drawdown": 0.09981118395816835,
+        "excess_sharpe": 1.5100021066022262,
+        "zero_sharpe": 1.7071012627087114,
+        "turnover_252": 14.99920584428482,
+        "costs": 3279.63149514231,
+        "min_cash": 9.719683986037175,
+        "max_gross": 0.9490518440542602
+      },
+      "large": {
+        "sessions": 2509,
+        "orders": 5403,
+        "fills": 5349,
+        "max_abs_return_error": 4.0505793164058446e-16,
+        "max_abs_nav_error": 7.450580596923828e-09,
+        "changed_buy_limits": 3,
+        "cagr": 0.2444224471602794,
+        "drawdown": 0.10036455871006544,
+        "excess_sharpe": 1.5128489702966934,
+        "zero_sharpe": 1.7077381687673139,
+        "turnover_252": 14.82364367650532,
+        "costs": 332245.66392810165,
+        "min_cash": 13.512768373139522,
+        "max_gross": 0.9556569943992805
+      },
+      "triple_fee": {
+        "sessions": 2509,
+        "orders": 5120,
+        "fills": 5067,
+        "max_abs_return_error": 3.638582490861353e-16,
+        "max_abs_nav_error": 5.820766091346741e-10,
+        "changed_buy_limits": 3,
+        "cagr": 0.2186335986830117,
+        "drawdown": 0.1153343356738259,
+        "excess_sharpe": 1.3569223955818361,
+        "zero_sharpe": 1.5520827080168274,
+        "turnover_252": 14.819088149724116,
+        "costs": 86908.69345840352,
+        "min_cash": 7.763324574644884,
+        "max_gross": 0.9559898658151076
+      },
+      "lag3": {
+        "sessions": 2509,
+        "orders": 5165,
+        "fills": 5105,
+        "max_abs_return_error": 4.570996359198887e-16,
+        "max_abs_nav_error": 6.402842700481415e-10,
+        "cagr": 0.2305403212462147,
+        "drawdown": 0.1036658426789161,
+        "excess_sharpe": 1.4089738793263191,
+        "zero_sharpe": 1.6008798478145119,
+        "turnover_252": 14.921358547301281,
+        "costs": 31265.1606343839,
+        "min_cash": 3.9165809386881847,
+        "max_gross": 0.9549472382674724
+      }
+    }
+  },
+  "peak_intervals": [
+    {
+      "samples": 5000,
+      "block": 21,
+      "excess_sharpe": [
+        1.047085343383969,
+        2.136020755017762
+      ],
+      "reference": {
+        "cagr_gain": [
+          -0.01120152181468367,
+          0.07979009924750294
+        ],
+        "drawdown_reduction": [
+          0.005380912491132299,
+          0.15693302481675217
+        ],
+        "sharpe_gain": [
+          0.18902796155227528,
+          0.6957361916440261
+        ]
+      },
+      "family_size": 90,
+      "response": {
+        "cagr_gain": [
+          -0.005770029689150867,
+          0.011952987639237718
+        ],
+        "drawdown_reduction": [
+          -0.005290477907919148,
+          0.022127192240773745
+        ],
+        "sharpe_gain": [
+          0.011622184893117995,
+          0.12469166815143094
+        ]
+      },
+      "simultaneous_sharpe_gain_vs_response": [
+        -0.02915434701379427,
+        0.16660883351214295
+      ]
+    },
+    {
+      "samples": 5000,
+      "block": 63,
+      "excess_sharpe": [
+        1.088190370817902,
+        2.0857547096846663
+      ],
+      "reference": {
+        "cagr_gain": [
+          -0.014703769720401655,
+          0.08513883353455236
+        ],
+        "drawdown_reduction": [
+          0.0060354229360122,
+          0.15182223287824748
+        ],
+        "sharpe_gain": [
+          0.16362500435067792,
+          0.7192613272205486
+        ]
+      },
+      "family_size": 90,
+      "response": {
+        "cagr_gain": [
+          -0.005437831174084162,
+          0.011861597667412167
+        ],
+        "drawdown_reduction": [
+          -0.007728404701933374,
+          0.018538982317847133
+        ],
+        "sharpe_gain": [
+          0.01192984933545972,
+          0.12503281826059776
+        ]
+      },
+      "simultaneous_sharpe_gain_vs_response": [
+        -0.02947700023543469,
+        0.16693148673378339
+      ]
+    }
+  ]
+}

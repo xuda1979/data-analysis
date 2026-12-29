@@ -1,0 +1,849 @@
+{
+  "eligible": [],
+  "diagnostic": "area+range+retain",
+  "checks": {
+    "area_energy_21": {
+      "failed": [
+        "cagr",
+        "late",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3877757057992697,
+      "weakest_relative_wealth": -0.0031409629949657545,
+      "omitted_year": 2020
+    },
+    "area_energy_63": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3817287123838289,
+      "weakest_relative_wealth": -0.006337029406176357,
+      "omitted_year": 2022
+    },
+    "area_rates_21": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.375421731554328,
+      "weakest_relative_wealth": -0.010547398001452738,
+      "omitted_year": 2022
+    },
+    "area_rates_63": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3793590397365696,
+      "weakest_relative_wealth": -0.015370317498645245,
+      "omitted_year": 2017
+    },
+    "area_flight_21": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3834779468974443,
+      "weakest_relative_wealth": -0.006640078586210538,
+      "omitted_year": 2018
+    },
+    "area_flight_63": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3726987147782541,
+      "weakest_relative_wealth": -0.0058168140121797164,
+      "omitted_year": 2018
+    },
+    "area_dollar_21": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3821199082194535,
+      "weakest_relative_wealth": -0.013041127708576997,
+      "omitted_year": 2019
+    },
+    "area_dollar_63": {
+      "failed": [
+        "cagr",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3861576382496164,
+      "weakest_relative_wealth": -0.00750586585829383,
+      "omitted_year": 2020
+    },
+    "disp_smh_qqq_42": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.377544706576136,
+      "weakest_relative_wealth": -0.0058813287130288945,
+      "omitted_year": 2023
+    },
+    "disp_smh_qqq_126": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late"
+      ],
+      "worst_excess_sharpe": 1.3800702837862622,
+      "weakest_relative_wealth": 0.0018437104064516624,
+      "omitted_year": 2020
+    },
+    "disp_gld_uup_42": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.385127656336524,
+      "weakest_relative_wealth": -0.011672738824252167,
+      "omitted_year": 2018
+    },
+    "disp_gld_uup_126": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3859156951460094,
+      "weakest_relative_wealth": -0.011738124496471205,
+      "omitted_year": 2021
+    },
+    "disp_tlt_gld_42": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3875359715310824,
+      "weakest_relative_wealth": -0.0026610114113692906,
+      "omitted_year": 2020
+    },
+    "disp_tlt_gld_126": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3838022927063207,
+      "weakest_relative_wealth": -0.009267323179562538,
+      "omitted_year": 2020
+    },
+    "disp_smh_gld_42": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3814427898257318,
+      "weakest_relative_wealth": -0.001578987845855696,
+      "omitted_year": 2019
+    },
+    "disp_smh_gld_126": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3777488945557492,
+      "weakest_relative_wealth": -0.017021789376795455,
+      "omitted_year": 2020
+    },
+    "range_switch_42": {
+      "failed": [
+        "drawdown"
+      ],
+      "worst_excess_sharpe": 1.4035966244683937,
+      "weakest_relative_wealth": 0.00214946315902423,
+      "omitted_year": 2024
+    },
+    "range_add_42": {
+      "failed": [
+        "drawdown"
+      ],
+      "worst_excess_sharpe": 1.3867600177333688,
+      "weakest_relative_wealth": 0.0007385719369187571,
+      "omitted_year": 2022
+    },
+    "range_cash_42": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.418144979515449,
+      "weakest_relative_wealth": -0.028359273488473037,
+      "omitted_year": 2023
+    },
+    "range_gold_42": {
+      "failed": [
+        "cagr",
+        "drawdown"
+      ],
+      "worst_excess_sharpe": 1.4173827934233165,
+      "weakest_relative_wealth": 0.005811577247701568,
+      "omitted_year": 2023
+    },
+    "range_switch_126": {
+      "failed": [
+        "cagr",
+        "excess_sharpe",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3851108696471268,
+      "weakest_relative_wealth": -0.008123038626762046,
+      "omitted_year": 2020
+    },
+    "range_add_126": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3848243741316983,
+      "weakest_relative_wealth": -0.0012811032203287412,
+      "omitted_year": 2020
+    },
+    "range_cash_126": {
+      "failed": [
+        "cagr",
+        "excess_sharpe",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3812506439579044,
+      "weakest_relative_wealth": -0.05650975150504729,
+      "omitted_year": 2026
+    },
+    "range_gold_126": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.4044572207382822,
+      "weakest_relative_wealth": -0.02003823555362568,
+      "omitted_year": 2026
+    },
+    "retain_growth_3": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3719207642374411,
+      "weakest_relative_wealth": -0.021884513399060678,
+      "omitted_year": 2022
+    },
+    "retain_defense_3": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.384086178247896,
+      "weakest_relative_wealth": -0.005228561489409206,
+      "omitted_year": 2026
+    },
+    "retain_all_3": {
+      "failed": [
+        "cagr",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3924819743202017,
+      "weakest_relative_wealth": -0.026722609885860348,
+      "omitted_year": 2026
+    },
+    "retain_spare_3": {
+      "failed": [
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3820337530697522,
+      "weakest_relative_wealth": -0.002483908750362925,
+      "omitted_year": 2025
+    },
+    "retain_growth_10": {
+      "failed": [
+        "cagr",
+        "excess_sharpe",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3837715942556315,
+      "weakest_relative_wealth": -0.10232256528704185,
+      "omitted_year": 2022
+    },
+    "retain_defense_10": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3682196271966782,
+      "weakest_relative_wealth": -0.060674616213078514,
+      "omitted_year": 2021
+    },
+    "retain_all_10": {
+      "failed": [
+        "cagr",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3627351408331778,
+      "weakest_relative_wealth": -0.15625785012441543,
+      "omitted_year": 2022
+    },
+    "retain_spare_10": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late"
+      ],
+      "worst_excess_sharpe": 1.3822442654675056,
+      "weakest_relative_wealth": 0.0001708539729387709,
+      "omitted_year": 2019
+    },
+    "wait_growth_5": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3825286044564216,
+      "weakest_relative_wealth": -0.00723349123434855,
+      "omitted_year": 2020
+    },
+    "wait_all_5": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3864401353681792,
+      "weakest_relative_wealth": -0.007673822690100877,
+      "omitted_year": 2022
+    },
+    "wait_smh_5": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3816798650927404,
+      "weakest_relative_wealth": -0.004380647360914652,
+      "omitted_year": 2025
+    },
+    "wait_gld_5": {
+      "failed": [
+        "drawdown",
+        "late",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3942195529914432,
+      "weakest_relative_wealth": -0.0019184135869153305,
+      "omitted_year": 2023
+    },
+    "wait_growth_21": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late"
+      ],
+      "worst_excess_sharpe": 1.3758731642723996,
+      "weakest_relative_wealth": 0.001490219690713333,
+      "omitted_year": 2020
+    },
+    "wait_all_21": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3837116493607122,
+      "weakest_relative_wealth": -0.0019520192816041397,
+      "omitted_year": 2022
+    },
+    "wait_smh_21": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3718940457157498,
+      "weakest_relative_wealth": -0.029126490460834705,
+      "omitted_year": 2020
+    },
+    "wait_gld_21": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3701946937882516,
+      "weakest_relative_wealth": -0.021924413635286518,
+      "omitted_year": 2020
+    },
+    "area+disp": {
+      "failed": [
+        "cagr",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3715075366347422,
+      "weakest_relative_wealth": -0.017191563888330316,
+      "omitted_year": 2020
+    },
+    "area+range": {
+      "failed": [
+        "cagr",
+        "drawdown"
+      ],
+      "worst_excess_sharpe": 1.4180966195767206,
+      "weakest_relative_wealth": 0.0015179188965709837,
+      "omitted_year": 2025
+    },
+    "area+retain": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.387315262800853,
+      "weakest_relative_wealth": -0.018667276364362936,
+      "omitted_year": 2020
+    },
+    "area+wait": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3832883297577878,
+      "weakest_relative_wealth": -0.013442009345388663,
+      "omitted_year": 2022
+    },
+    "disp+range": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.4163799753693884,
+      "weakest_relative_wealth": -0.00685072606553991,
+      "omitted_year": 2020
+    },
+    "disp+retain": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3777577125886873,
+      "weakest_relative_wealth": -0.01982848271669449,
+      "omitted_year": 2019
+    },
+    "disp+wait": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3820113242667644,
+      "weakest_relative_wealth": -0.011674252815581578,
+      "omitted_year": 2022
+    },
+    "range+retain": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.4303651756948892,
+      "weakest_relative_wealth": -0.007847790624506868,
+      "omitted_year": 2023
+    },
+    "range+wait": {
+      "failed": [
+        "cagr",
+        "drawdown"
+      ],
+      "worst_excess_sharpe": 1.4141125930553116,
+      "weakest_relative_wealth": 0.00446488730131014,
+      "omitted_year": 2022
+    },
+    "retain+wait": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3871672997889277,
+      "weakest_relative_wealth": -0.0012130045598797538,
+      "omitted_year": 2022
+    },
+    "area+disp+range": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.4171168705800967,
+      "weakest_relative_wealth": -0.006477938524440993,
+      "omitted_year": 2020
+    },
+    "area+disp+retain": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3711442561043714,
+      "weakest_relative_wealth": -0.024509207636517004,
+      "omitted_year": 2019
+    },
+    "area+disp+wait": {
+      "failed": [
+        "cagr",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.378136089162634,
+      "weakest_relative_wealth": -0.01965309143307508,
+      "omitted_year": 2020
+    },
+    "area+range+retain": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.4389108410483336,
+      "weakest_relative_wealth": -0.005935756476805473,
+      "omitted_year": 2023
+    },
+    "area+range+wait": {
+      "failed": [
+        "cagr",
+        "drawdown"
+      ],
+      "worst_excess_sharpe": 1.4232378129363257,
+      "weakest_relative_wealth": 0.004844326344648147,
+      "omitted_year": 2022
+    },
+    "area+retain+wait": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3869772442076935,
+      "weakest_relative_wealth": -0.0028943330900506586,
+      "omitted_year": 2022
+    },
+    "disp+range+retain": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.4239761239601632,
+      "weakest_relative_wealth": -0.00851614891961961,
+      "omitted_year": 2023
+    },
+    "disp+range+wait": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.4175717098012952,
+      "weakest_relative_wealth": -0.01151627809218666,
+      "omitted_year": 2022
+    },
+    "disp+retain+wait": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3759256490343577,
+      "weakest_relative_wealth": -0.008184271113042844,
+      "omitted_year": 2019
+    },
+    "range+retain+wait": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.424398541518497,
+      "weakest_relative_wealth": -0.001496150801722314,
+      "omitted_year": 2022
+    },
+    "area+disp+range+retain": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.4295545403569578,
+      "weakest_relative_wealth": -0.004922056907470291,
+      "omitted_year": 2020
+    },
+    "area+disp+range+wait": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.4110889509493365,
+      "weakest_relative_wealth": -0.009046476058502697,
+      "omitted_year": 2022
+    },
+    "area+disp+retain+wait": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "excess_sharpe",
+        "late",
+        "pre26",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.3777687308792705,
+      "weakest_relative_wealth": -0.015288571089884228,
+      "omitted_year": 2019
+    },
+    "area+range+retain+wait": {
+      "failed": [
+        "cagr",
+        "drawdown"
+      ],
+      "worst_excess_sharpe": 1.4373076546551793,
+      "weakest_relative_wealth": 0.004619717204874274,
+      "omitted_year": 2022
+    },
+    "disp+range+retain+wait": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.413985539775389,
+      "weakest_relative_wealth": -0.002964043880626869,
+      "omitted_year": 2019
+    },
+    "area+disp+range+retain+wait": {
+      "failed": [
+        "cagr",
+        "drawdown",
+        "every_deletion"
+      ],
+      "worst_excess_sharpe": 1.4263176786772884,
+      "weakest_relative_wealth": -0.0061123030270663,
+      "omitted_year": 2022
+    }
+  },
+  "leaders": {
+    "area": "area_dollar_63",
+    "disp": "disp_smh_gld_126",
+    "range": "range_gold_42",
+    "retain": "retain_defense_3",
+    "wait": "wait_all_21"
+  },
+  "intervals": [
+    {
+      "samples": 5000,
+      "block": 21,
+      "excess_sharpe": [
+        1.0368309783077245,
+        2.1196639642104738
+      ],
+      "reference": {
+        "cagr_gain": [
+          -0.014776779723915112,
+          0.07768022800607524
+        ],
+        "drawdown_reduction": [
+          0.004845506316130723,
+          0.15666978868471035
+        ],
+        "sharpe_gain": [
+          0.17340953375470824,
+          0.693001889844953
+        ]
+      },
+      "family_size": 66,
+      "response": {
+        "cagr_gain": [
+          -0.007305501256285974,
+          0.007918878576890295
+        ],
+        "drawdown_reduction": [
+          -0.003276124651266736,
+          0.020625531919883994
+        ],
+        "sharpe_gain": [
+          0.008000487764131632,
+          0.10750134364354492
+        ]
+      },
+      "simultaneous_sharpe_gain_vs_response": [
+        -0.027766907360562476,
+        0.1425599542342853
+      ]
+    },
+    {
+      "samples": 5000,
+      "block": 63,
+      "excess_sharpe": [
+        1.0731391504549754,
+        2.0710188133231484
+      ],
+      "reference": {
+        "cagr_gain": [
+          -0.017370457883540177,
+          0.08342650138831766
+        ],
+        "drawdown_reduction": [
+          0.004926604260554018,
+          0.15250501075457393
+        ],
+        "sharpe_gain": [
+          0.1480789957781127,
+          0.7144944937929396
+        ]
+      },
+      "family_size": 66,
+      "response": {
+        "cagr_gain": [
+          -0.006430098715474038,
+          0.007332472586422231
+        ],
+        "drawdown_reduction": [
+          -0.005938605984694698,
+          0.016263650535259192
+        ],
+        "sharpe_gain": [
+          0.008824291460723218,
+          0.10533824168177593
+        ]
+      },
+      "simultaneous_sharpe_gain_vs_response": [
+        -0.024109741668004878,
+        0.13890278854172772
+      ]
+    }
+  ]
+}
