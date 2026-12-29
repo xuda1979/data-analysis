@@ -1,0 +1,37 @@
+market,route,us_etf_archive,status,source_url
+Canada,TSX and TSX Venture,,no single-country proxy in panel,https://www.interactivebrokers.com/en/accounts/fees/TSXstkfee.php?nhf=T
+Mexico,Mexican Stock Exchange (MEXI),EWW,proxy tested,https://www.interactivebrokers.com/support/faq/content/mexi-59334965
+Brazil,B3,EWZ,proxy tested,https://www.interactivebrokers.com/en/accounts/fees/B3Brazilstkfee.php?nhf=T
+Austria,VSE,,no single-country proxy in panel,https://www.interactivebrokers.com/en/accounts/fees/VSEStkFees.php?nhf=T
+Estonia,Nasdaq Tallinn,,no single-country proxy in panel,https://www.interactivebrokers.com/en/accounts/fees/baltic-fees.php?nhf=T
+Latvia,Nasdaq Riga,,no single-country proxy in panel,https://www.interactivebrokers.com/en/accounts/fees/baltic-fees.php?nhf=T
+Lithuania,Nasdaq Vilnius,,no single-country proxy in panel,https://www.interactivebrokers.com/en/accounts/fees/baltic-fees.php?nhf=T
+Belgium,Euronext Brussels (ENEXT.BE),EWK,excluded - disputed closes,https://www.interactivebrokers.com/en/accounts/fees/combinedEurStkFees.php?nhf=T
+Czech Republic,Prague (PRA),,no single-country proxy in panel,https://www.interactivebrokers.com/en/accounts/fees/PRAStkFees.php?nhf=T
+Denmark,Nasdaq Copenhagen (CPH),,no single-country proxy in panel,https://www.interactivebrokers.com/en/accounts/fees/copenhagen-stock-exchange-cph.php?nhf=T
+France,Euronext Paris (SBF),EWQ,excluded - missing volume,https://www.interactivebrokers.com/en/accounts/fees/combinedEurStkFees.php?nhf=T
+Germany,Xetra (IBIS),EWG,proxy tested,https://www.interactivebrokers.com/en/accounts/fees/IBIS-StkFees.php?nhf=T
+Hungary,BUX,,no single-country proxy in panel,https://www.interactivebrokers.com/en/accounts/fees/BUXStkFees.php?nhf=T
+Italy,BVME,EWI,excluded - non-session rows,https://www.interactivebrokers.com/en/accounts/fees/BVMEStkFees.php?nhf=T
+Netherlands,Euronext Amsterdam (AEB),,no single-country proxy in panel,https://www.interactivebrokers.com/en/accounts/fees/combinedEurStkFees.php?nhf=T
+Norway,OMXNO,,no single-country proxy in panel,https://www.interactivebrokers.com/en/accounts/fees/OMXNOStkFees.php?nhf=T
+Poland,Warsaw (WSE),,no single-country proxy in panel,https://www.interactivebrokers.com/en/accounts/fees/WSEstkfees.php?nhf=T
+Portugal,BVL,,no single-country proxy in panel,https://www.interactivebrokers.com/en/accounts/fees/bvl.php?nhf=T
+Romania,Bucharest (BVB),,no single-country proxy in panel,https://www.interactivebrokers.com/support/faq/content/trade-stocks-bucharest-stock-exchange-1320786467
+Slovenia,Ljubljana (LJSE),,no single-country proxy in panel,https://www.interactivebrokers.com/en/accounts/fees/LJSEStkFees.php?nhf=T
+Spain,Bolsa de Madrid (BM),EWP,proxy tested,https://www.interactivebrokers.com/support/faq/content/charged-fixed-commission-spanish-stocks-34486848
+Sweden,SFB,,no single-country proxy in panel,https://www.interactivebrokers.com/en/accounts/fees/SFBStkFees.php?nhf=T
+Switzerland,EBS,EWL,proxy tested,https://www.interactivebrokers.com/en/accounts/fees/EBS-StkeEtfFees.php?nhf=T
+United Kingdom,London Stock Exchange,EWU,proxy tested,https://www.interactivebrokers.com/en/accounts/fees/LSEstkfees.php?nhf=T
+Israel,Tel Aviv,,no single-country proxy in panel,https://www.interactivebrokers.com/en/accounts/fees/TelAvivStkFees.php?nhf=T
+Saudi Arabia,Tadawul,,no single-country proxy in panel,https://www.interactivebrokers.com/en/accounts/fees/TADAWULStkFees.php
+United Arab Emirates,ADX and DFM,,no single-country proxy in panel,https://www.interactivebrokers.com/en/accounts/fees/adx.php?nhf=T
+Australia,ASX,EWA,excluded - non-session rows,https://www.interactivebrokers.com/en/accounts/fees/ASX-Fees.php
+Hong Kong,SEHK,EWH,excluded - missing volume,https://www.interactivebrokers.com/en/accounts/fees/SEHK-StkFees.php?nhf=T
+Mainland China,Northbound Stock Connect via Hong Kong to Shanghai and Shenzhen,FXI,proxy tested,https://www.interactivebrokers.com/en/accounts/fees/SEHKNTL-Fees.php?nhf=T
+India,NSE (restricted eligibility),INDA,excluded - disputed closes,https://www.interactivebrokers.com/en/accounts/fees/indiaStockExchangeFees.php?nhf=T
+Japan,Tokyo Stock Exchange,EWJ,excluded - non-session rows,https://www.interactivebrokers.com/en/accounts/fees/TSE-JP-StkFees.php?nhf=T
+Malaysia,Malaysia Stock Exchange,EWM,excluded - missing volume,https://www.interactivebrokers.com/en/accounts/fees/MALAYSIA-StkFees.php
+Singapore,Singapore Exchange,EWS,proxy tested,https://www.interactivebrokers.com/en/accounts/fees/SGX-StkFees.php?nhf=T
+South Korea,Korea Exchange and NXT,EWY,proxy tested,https://www.interactivebrokers.com/en/accounts/fees/KOREA-StkFees.php
+Taiwan,Taiwan Stock Exchange and Taipei Exchange,EWT,proxy tested,https://www.interactivebrokers.com/en/accounts/fees/TAIWAN-StkFees.php?nhf=T
