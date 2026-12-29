@@ -112,10 +112,12 @@ def simulator(p, e, y, clock):
 
 
 def select(grid, net, short, additional=None):
-    from . import increment, tail
+    from . import increment, stability, tail
 
     allowed = panel.CLOCK if short else screen.CLOCK
-    if additional is not None and (short or additional not in (increment.NAMES, tail.NAMES)):
+    if additional is not None and (
+        short or additional not in (increment.NAMES, stability.NAMES, tail.NAMES)
+    ):
         raise ValueError("Unregistered family")
     if additional == increment.NAMES:
         prior = pd.read_csv(RESULTS / "TRANSFER_full_grid.csv", float_precision="round_trip")

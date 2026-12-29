@@ -109,3 +109,33 @@ def test_precise_pre_split_limit_and_missing_session():
     assert account.lots[day, 0] == 2 and account.limits[day, 0] == 264.71
     with pytest.raises(ValueError, match="history"):
         book.Accounts(p.drop(index=panel.CLOCK[100]), {}, panel.CLOCK)
+
+
+def test_explanatory_controls_and_attribution():
+    controls = pd.read_csv(study.RESULTS / "TRANSFER_diagnostics.csv", float_precision="round_trip")
+    contrib = pd.read_csv(study.RESULTS / "TRANSFER_attribution.csv", float_precision="round_trip")
+    original = csv("increment", "grid")
+    peak = "difference_42_free"
+    names = {"retest", peak, "constant", "lagged", "smh_only", "without_smh_change"}
+    assert len(controls) == 24 and not controls.duplicated(["name", "case"]).any()
+    assert set(controls.case) == set(study.replay.SCENARIOS) == set(contrib.case)
+    assert controls.min_cash.min() >= 0 and controls.max_gross.max() <= 1
+    assert controls.daily_error.max() < 1e-12 and (controls.fills <= controls.orders).all()
+    components = ["SMH", "QQQ", "GLD", "TLT", "UUP", "fees"]
+    np.testing.assert_allclose(contrib[components].sum(axis=1), contrib.net_bp, rtol=0, atol=1e-10)
+    assert (contrib.loc[contrib.year < 2019, components] == 0).all().all()
+    for case, rows in controls.groupby("case"):
+        assert set(rows.name) == names
+        scores = rows.set_index("name")
+        base = original.loc[original.case == case].set_index("name")
+        for name in ("retest", peak):
+            pd.testing.assert_series_equal(
+                scores.loc[name, base.columns], base.loc[name], check_exact=True
+            )
+        target = scores.mean_smh_target_after_start
+        assert target[peak] == target.smh_only and target.retest == target.without_smh_change
+        assert target.constant > target.retest
+        linked = contrib.loc[contrib.case == case]
+        assert list(linked.year) == list(range(2017, 2027))
+        expected = 1e4 * (base.loc[peak, "cagr"] - base.loc["retest", "cagr"])
+        assert abs(linked.net_bp.sum() - expected) < 1e-8
