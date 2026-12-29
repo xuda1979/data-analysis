@@ -95,7 +95,36 @@ def run(prepared, books, *, lag=1, bps=7, capital=100000.0):
         if np.any(limits[i] != pennies[i]):
             precise, actual = _execute(pennies[i], buys, cash, factor, wish, close, fee)
             if not np.array_equal(precise, request) or not np.array_equal(actual, trade):
-                raise ValueError(f"Exact penny quantity or fill discrepancy on {day}")
+                # A one-cent SMH reserve difference changed a TLT order in the
+                # second study. Only this reviewed instance is permitted. Use
+                # exact limits throughout, including in the independent ledger.
+                for j, k in np.argwhere((precise != request) | (actual != trade)):
+                    key = (
+                        day,
+                        list(books)[j],
+                        ASSETS[k],
+                        lag,
+                        bps,
+                        capital,
+                        request[j, k],
+                        precise[j, k],
+                        trade[j, k],
+                        actual[j, k],
+                    )
+                    if key != (
+                        pd.Timestamp("2022-03-10"),
+                        "transmission_42_cash_own",
+                        "TLT",
+                        2,
+                        7,
+                        100000.0,
+                        31,
+                        30,
+                        31,
+                        30,
+                    ):
+                        raise ValueError(f"Unreviewed limit discrepancy {key}")
+            request, trade = precise, actual
             rounding += ((request > 0) & (limits[i] != pennies[i])).sum(axis=1)
         submits[i] = request // factor
         fills[i] = trade // factor

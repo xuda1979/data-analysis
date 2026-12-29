@@ -43,7 +43,12 @@ extern "C" int physical(int days, const double* closes, const double* weights,
             if (!std::isfinite(size) || size < 0. || size >= 1.e17) return -2;
             orders[j] = (final ? 0 : static_cast<Shares>(size)) - held[j];
             changes += std::abs(orders[j]) * prev;
-            ceiling[j] = std::floor(prev * 1.03 * 100.) / 100.;
+            // This archive prints at most seven decimals. Compute cents
+            // using integer arithmetic, independent of Python Decimal.
+            if (prev > 1.e7) return -5;
+            const Shares ticks = std::llround(prev * 10000000.);
+            if (std::abs(prev * 10000000. - ticks) > 1.e-4) return -6;
+            ceiling[j] = ((ticks * 103) / 10000000) / 100.;
             if (orders[j] > 0) reserve += orders[j] * ceiling[j];
         }
         if (!final && changes < band * equity) orders.fill(0);

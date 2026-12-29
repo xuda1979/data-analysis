@@ -185,9 +185,19 @@ def rank(table, net):
 
 def uncertainty(net, y, pick):
     family = net.drop(columns=DIAGNOSTICS).rename(columns={"retest": "guard"})
+    # An unchanged portfolio has an identically zero gain on every draw.
+    # Its contribution to the simultaneous maximum is zero. Do not divide
+    # by its zero bootstrap standard deviation. Keep it in the trial count.
+    identical = [key for key in family.columns[2:] if family[key].equals(family.guard)]
+    if pick in identical:
+        raise ValueError("Reported portfolio never diverges from Retest")
+    active = family.drop(columns=identical)
     out = []
     for b in (21, 63):
-        info = intervals.estimates(family, y, pick, b)
+        info = intervals.estimates(active, y, pick, b)
+        if identical:
+            info["identical_to_retest"] = identical
+            info["family_size"] += len(identical)
         info["retest"] = info.pop("guard")
         info["simultaneous_gain_vs_retest"] = info.pop("simultaneous_sharpe_gain_vs_guard")
         out.append(info)

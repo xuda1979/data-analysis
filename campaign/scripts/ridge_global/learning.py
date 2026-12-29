@@ -19,7 +19,15 @@ def outcomes(prices, events):
                     cash.at[d, s] += amount
     # Country funds have no in-window splits. The SMH comparator is quoted
     # in adjusted units on both sides of its split. It is a passive comparison.
-    filled = p[rule.COUNTRY] < np.floor(p[rule.COUNTRY].shift(1) * 1.03 * 100) / 100
+    observed = p[rule.COUNTRY]
+    rounded = (observed * 10_000_000).round()
+    if (rounded - observed * 10_000_000).abs().max().max() > 1e-4:
+        raise ValueError("Unexpected quote precision")
+    limits = (rounded.astype(np.int64) * 103 // 10_000_000) / 100
+    filled = observed < limits.shift(1)
+    legacy = observed < np.floor(observed.shift(1) * 1.03 * 100) / 100
+    if not filled.equals(legacy):
+        raise ValueError("Review paired eligibility at a cent boundary")
     paired = (filled & filled.shift(1, fill_value=False)).shift(10, fill_value=False)
     income = cash.rolling(10).sum()
     buy = p.shift(10)
