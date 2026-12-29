@@ -129,6 +129,6 @@ def diagnostics(p, base):
     )
     for name, portion in (("equal", zero + 0.1), ("momentum", refresh((momentum <= 3) / 3))):
         t = 0.85 * base.loc[FIRST:]
-        t[COUNTRY] = 0.15 * portion
+        t[COUNTRY] = (0.95 * 0.15) * portion
         t["IEF"] = 0.0
         yield name, t
