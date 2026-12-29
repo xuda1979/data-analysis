@@ -112,7 +112,14 @@ def simulator(p, e, y, clock):
 
 
 def select(grid, net, short, additional=None):
+    from . import increment, tail
+
     allowed = panel.CLOCK if short else screen.CLOCK
+    if additional is not None and (short or additional not in (increment.NAMES, tail.NAMES)):
+        raise ValueError("Unregistered family")
+    if additional == increment.NAMES:
+        prior = pd.read_csv(RESULTS / "TRANSFER_full_grid.csv", float_precision="round_trip")
+        state = prior[prior.case == "standard"].set_index("name")
     if additional is not None:
         candidates = additional
         names = CONTROLS + additional
@@ -174,6 +181,11 @@ def select(grid, net, short, additional=None):
             for other in ("price", "placebo"):
                 control = g.loc[(name.replace("volume", other), "standard")]
                 tests[other] = std.cagr > control.cagr and std.excess_sharpe > control.excess_sharpe
+        if additional == increment.NAMES:
+            horizon = name.split("_")[1]
+            tests["parent"] = (
+                std.excess_sharpe > state.at[f"state_{horizon}_liquid", "excess_sharpe"]
+            )
         info[name] = {
             "failed": [k for k, v in tests.items() if not v],
             "worst": float(frame.excess_sharpe.min()),
