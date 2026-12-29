@@ -114,11 +114,12 @@ def evaluate(p, e, rates, w, ohlc, measure=score):
     return pd.DataFrame(records), pd.DataFrame(paths, index=CLOCK).rename_axis("date"), leaders
 
 
-def rank(table, net):
+def rank(table, net, *, count=66):
     cases = set(replay.SCENARIOS)
     if (
-        len(table) != 272
-        or table.name.nunique() != 68
+        count not in (66, 90)
+        or len(table) != 4 * (count + 2)
+        or table.name.nunique() != count + 2
         or table.duplicated(["name", "case"]).any()
         or not all(set(x.case) == cases for _, x in table.groupby("name"))
         or not np.isfinite(table.drop(columns=["name", "case"])).all().all()
@@ -128,7 +129,7 @@ def rank(table, net):
         or not np.isfinite(net).all().all()
         or (net <= -1).any().any()
     ):
-        raise ValueError("Expected all 66 proposals, two controls and all four cases")
+        raise ValueError("Expected all proposals, two controls and all four cases")
     base = table[table.name == "response"].set_index("case")
     results = {}
     for key in net.columns[2:]:
