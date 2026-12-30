@@ -11,17 +11,25 @@ from ..ridge_resources import digital, follow, panel
 from ..ridge_resources.study import RESULTS
 from . import paths, rule, study
 
+DIGESTS = {
+    "first": "254e407f808ee348887d73a6e6f29b3726ebea1f4335a941d5376325ada25264",
+    "paths": "f3c51281da08f57e13c0e073d62883df6be48f24d3be2403fc3f3d50a025c9d8",
+}
 
-def prior(source):
+
+def prior(source, group="first"):
+    if etf.digest(source / "all.csv") != DIGESTS[group]:
+        raise ValueError("Different prior daily paths")
+    names = rule.NAMES if group == "first" else paths.NAMES
     for file in ("grid.csv", "daily.csv", "attribution.csv", "stress.csv", "decision.json"):
-        if etf.digest(source / file) != etf.digest(RESULTS / ("FUNDING_first_" + file)):
+        if etf.digest(source / file) != etf.digest(RESULTS / (f"FUNDING_{group}_" + file)):
             raise ValueError("Unreproduced prior trial " + file)
     table = pd.read_csv(source / "grid.csv", float_precision="round_trip")
     net = pd.read_csv(
         source / "all.csv", parse_dates=True, index_col="date", float_precision="round_trip"
     )
     study.validate(net, table)
-    recomputed = study.screen(table, net, rule.NAMES)
+    recomputed = study.screen(table, net, names)
     recorded = json.loads((source / "decision.json").read_text())
     if recomputed["eligible"] or any(recorded[k] != v for k, v in recomputed.items()):
         raise ValueError("Previous decisions changed")

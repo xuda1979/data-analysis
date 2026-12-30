@@ -18,7 +18,8 @@ NAMES = [k + "_defense" for k in rule.PARENTS] + [
 ]
 
 
-def labels(p, events):
+def holding_paths(p, events):
+    """Net mark returns from entry+1 to entry+H. Add ex-dates strictly after entry."""
     r = resources.returns(p, events)[model.NAMES]
     scaled = r.rolling(63).std().clip(lower=0.0025).to_numpy() * np.sqrt(H)
     price = p.loc[CLOCK, model.NAMES]
@@ -34,6 +35,11 @@ def labels(p, events):
     marks = windows(price)
     earned = windows(cash)[:, :, 1:].cumsum(axis=2)
     net = (marks[:, :, 1:] * (1 - 0.0014) + earned) / (marks[:, :, :1] * (1 + 0.0014)) - 1
+    return net, scaled
+
+
+def labels(p, events):
+    net, scaled = holding_paths(p, events)
     low = np.minimum(net, 0.0)
     peak = np.maximum.accumulate(np.maximum(net, 0.0), axis=2)
     out = {}
@@ -57,14 +63,14 @@ def forecasts(p, events, parent):
     return x, y, scores
 
 
-def defense(target, p, r):
+def defense(target, p, r, width=0.015):
     q = target.to_numpy(copy=True)
     changes = p.pct_change(fill_method=None).loc[r.index].to_numpy()
     for j, (move, earned) in enumerate(zip(changes, r.to_numpy(), strict=True), 3):
         last = q[j - 1]
         passive = last[2:] * (1 + move[2:]) / (1 + last @ earned)
         wanted = q[j, 2:]
-        other = np.where(wanted == 0, 0.0, np.clip(passive, wanted - 0.015, wanted + 0.015))
+        other = np.where(wanted == 0, 0.0, np.clip(passive, wanted - width, wanted + width))
         available = max(0.95 - q[j, :2].sum(), 0.0)
         q[j, 2:] = other * min(1.0, available / max(1e-15, other.sum()))
     return pd.DataFrame(q, index=target.index, columns=target.columns)
@@ -77,6 +83,11 @@ def switch(target, score, act):
     edges = np.clip(6 * (s[:, None, :] - s[:, :, None]) - 0.1, 0.0, 1.0)
     if act == "sell":
         edges[:, :, :5] = 0.0
+    elif act == "split":
+        edges[:, :2, 2:5] = 0.0
+        edges[:, 2:5, :2] = 0.0
+    elif act != "shift":
+        raise ValueError("Unknown funding rule")
     sent = 0.2 * pool[:, :, None] * edges / np.maximum(1.0, edges.sum(axis=2, keepdims=True))
     result = target.copy()
     result.loc[CLOCK, model.NAMES] = (pool + sent.sum(axis=1) - sent.sum(axis=2))[:, :5]

@@ -17,7 +17,7 @@ def controls(books):
     return {k: books[k] for k in rule.BASES[:-1]} | {"event": books[energy.EVENT]}
 
 
-def screen(grid, net, names):
+def screen(grid, net, names, previous=None):
     cols = rule.BASES + names
     if (
         list(net) != cols
@@ -47,6 +47,12 @@ def screen(grid, net, names):
                 gates[other + "_drawdown"] = main.drawdown < match.loc["standard", "drawdown"]
             else:
                 gates[other + "_drawdown"] = (t.drawdown < match.drawdown).all()
+        if previous is not None:
+            gates.update(
+                previous_growth=main.cagr > previous.cagr,
+                previous_sharpe=main.excess_sharpe > previous.excess_sharpe,
+                previous_drawdown=main.drawdown < previous.drawdown,
+            )
         logs = np.log1p(net[key]) - np.log1p(net.retest)
         annual = logs.groupby(logs.index.year).sum()
         omit = np.expm1(annual.sum() - annual)
@@ -126,7 +132,7 @@ def attribute(data, chosen):
     return pd.DataFrame(stats)
 
 
-def run(data, bases, trials, names, audit, out, prior=None):
+def run(data, bases, trials, names, audit, out, prior=None, previous=None):
     if list(trials) != names or list(bases) != rule.BASES:
         raise ValueError("Unexpected study family")
     books = bases | trials
@@ -140,7 +146,7 @@ def run(data, bases, trials, names, audit, out, prior=None):
         print("Reconciled", case, flush=True)
     grid = pd.concat(rows, ignore_index=True)
     validate(standard, grid)
-    doc = screen(grid, standard, names)
+    doc = screen(grid, standard, names, previous)
     picks = list(
         dict.fromkeys(doc["eligible"][:1] + [doc["highest_minimum"], doc["highest_standard"]])
     )
