@@ -3,6 +3,7 @@
 from itertools import product
 
 import numpy as np
+import pandas as pd
 
 from ..ridge_resources import digital
 from ..ridge_resources.panel import CLOCK
