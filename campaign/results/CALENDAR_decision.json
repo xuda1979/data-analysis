@@ -1,0 +1,26 @@
+{
+  "checks": {
+    "reference_cagr": true,
+    "reference_drawdown": true,
+    "reference_excess_sharpe": true,
+    "retest_cagr": false,
+    "retest_drawdown": false,
+    "retest_excess_sharpe": false,
+    "placebo": false,
+    "gain": false,
+    "early": false,
+    "late": true,
+    "turnover": true
+  },
+  "qualified": false,
+  "paired95": {
+    "21": [
+      -0.03136591464444807,
+      0.016510208890077243
+    ],
+    "63": [
+      -0.03379991308591602,
+      0.019907107546121634
+    ]
+  }
+}

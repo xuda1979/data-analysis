@@ -1,0 +1,25 @@
+# Global country rotation study
+
+December 29, 2026. Freeze the candidate definitions before running the search. This is a follow-up to a private feasibility study that used the intraday breadth of twelve country ETFs only as a signal. That single rule reduced standard excess Sharpe from 1.641 to 1.633 on this same development window. It is excluded from selection. Keep every existing registration and the failed holdout intact.
+
+## Question
+
+Can owning liquid, US-listed country funds alongside Ridge Retest improve net growth, drawdown and excess Sharpe together? Use USD trades on US sessions. This does not simulate trading on the local exchanges. Prices are public observations from the repository's pre-extension archive. Only closes are used for country signals and execution. Check the complete US calendar, split history, ex-dates, payment dates and latest overlapping closes against another source. Never add prices, carry forward absent evidence or drop a failed day.
+
+Use the full January 3, 2017 through August 28, 2026 common window of 2,427 sessions. Retest uses its original warmup from 2007 and inputs pinned through December 24, 2026. Cut the panel at the common archive boundary before generating targets. International signals use closes since January 2015. EWA, EWI and EWJ have non-session observations. EWH, EWM and EWQ lack volume. INDA and EWK have overlapping closing price conflicts. The country panel contains EWG, EWP, EWL and EWU in Europe, EWT, EWY, EWS and FXI in Asia, and EWZ and EWW in Latin America. IEF is a US intermediate Treasury duration comparison. Stop for missing cash evidence.
+
+## Rules
+
+Use the accompanying rule.py as the exact specification. Use price changes for signals and actual dated cash distributions for accounting. The four country measures examine persistent country-specific moves after market and dollar effects, resilience to losses in US growth stocks, transmission of regional shocks across sessions, and strength in a country relative to its region after an adverse oil-sector or dollar move. The last is an ETF sector signal. No oil spot or futures positions. A common positive trend and liquidity test precedes purchases. Select up to one leader per region. Hold the country target fraction for five sessions between decisions. Test 42 and 126 sessions. Finance with up to 15 percentage points of idle budget or a proportional transfer from SMH and QQQ. Cross with and without a conditional transfer of part of TLT to IEF. This gives 32 candidates.
+
+Also disclose four diagnostic controls, excluded from selection. Use the duration transfer alone at both horizons, a 15% proportional country allocation split equally across all ten funds and a 15% proportional allocation to three price momentum leaders. Report Retest and the frozen matched long-only ETF reference on identical dates. No change to the separate original or Retest accounts. Fresh $100,000 cash balances, 95% target budget, whole shares, prior-close sizing, limit-on-close purchases, market-on-close sales, original settlement delays, no leverage or cash yield. Dividends accrue at ex-date and become spendable after payment. Liquidate at the fixed end. Charge 7 and 14 bp per side, each with one and two sessions of lag. Use the original 8% turnover threshold, zero for the reference. Only compare like with like.
+
+## Decisions
+
+Nominate at most one new rule. Require strictly higher elapsed-day CAGR and excess Sharpe and lower maximum drawdown than Retest and the reference in all four settings. Require a standard excess Sharpe gain of at least 0.03 over Retest, higher excess Sharpe in both 2017–2021 and 2022 onward, no more than 10% higher annual turnover, and positive relative wealth after omitting any one calendar year's log contribution. Rank by minimum full-window excess Sharpe across settings then label. If none qualify, show the highest ranked rejection. Also identify the maximum standard excess Sharpe. Do not promote a diagnostic.
+
+Use 5,000 paired 21- and 63-session circular block samples per reported candidate, conditional simultaneous Sharpe intervals for these 32 rules, additional capital, execution and regional sensitivity checks, independent order and daily accounting, and exact penny verification. Earlier research, adaptive selection, survivorship, stale marks and unmodeled costs limit inference. A credible candidate would require separate registration before scoring its own first 252 untouched sessions. Only that full independent comparison against a fresh matched reference can meet the two Sharpe thresholds of 2, higher CAGR and lower maximum drawdown. Never use forward outcomes in this study.
+
+### Preflight correction
+
+The allocation check stopped before the first simulation. The equal and momentum diagnostics originally mixed 85% of a 95% book with 15% of total capital, allowing 95.75%. Give the two country baskets 15% of the 95% budget (14.25% of capital) so a full allocation remains at 95%. No candidate, criterion or evaluation date changed.

@@ -1,0 +1,7 @@
+# Separate development follow-up
+
+The first independent execution ledger returned no qualifiers in the 66-rule study. Keep its decision and failed tests intact. This next design is an adaptive follow-up to the high standard Sharpe and lag sensitivity of the opening-gap transfers. All dates are still development. No further selection rounds in this study.
+
+Do changes in traded price ranges persist beyond one auction? Compare today's entire range with each of the preceding 21 or 63 ranges for SMH, XLV and XLP. Count the fraction entirely below today's low minus the fraction entirely above today's high. Equal endpoints count as overlap. Average five closes. Test broad confirmation, semiconductor leadership and a split between growth weakness and defensive strength. Use idle cash capped at 15 points or up to one quarter of UUP. Buy SMH in the first two states and GLD in the third.
+
+Apply these 12 proposals to each of range_gold_42 and area+range+retain+wait with the original first-stage leaders. The latter had the highest standard Sharpe. Retain the same costs, dates, controls, gates and ranking as PLAN.md. Choose at most one of these 24 by minimum full-period excess Sharpe. Include all 90 proposals in simultaneous intervals. Both the new family and the parent choices use previously inspected results. Confidence intervals conditional on those choices understate total research uncertainty. Do not use forward returns here.

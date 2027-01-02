@@ -1,0 +1,90 @@
+// Standalone development ledger. Physical exchange shares and independently
+// accumulated daily P&L rather than NAV from a sum of account balances.
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <vector>
+
+namespace {
+constexpr int width = 16;
+using Shares = std::int64_t;
+using Lots = std::array<Shares, width>;
+}  // namespace
+
+extern "C" int physical(int days, const double* closes, const double* weights,
+                        const double* income, const int* paid, const int* wait,
+                        int split, double fee, double band, double initial,
+                        double* results, Shares* sent, Shares* filled) {
+    Lots held{};
+    std::vector<double> release(days + 5, 0.);
+    double equity = initial, available = initial;
+    for (int i = 0; i < days; ++i) {
+        // The history expresses a pre-split SMH share as two adjusted units.
+        // Double the carried shares before computing split-day entitlements.
+        if (i == split) held[0] *= 2;
+        available += release[i];
+        const bool final = (i + 1 == days);
+        double pnl = 0., reserve = 0., changes = 0.;
+        std::array<double, width> mark{}, ceiling{};
+        Lots orders{};
+        for (int j = 0; j < width; ++j) {
+            const int k = i * width + j;
+            const double units = (j == 0 && i < split) ? 2. : 1.;
+            const double prev = closes[k] * units;
+            mark[j] = closes[k + width] * units;
+            const double due = held[j] * (income[k] * units);
+            pnl += held[j] * (mark[j] - prev) + due;
+            if (due > 0. && paid[k] < days) {
+                if (paid[k] <= i) return -1;
+                release[paid[k]] += due;
+            }
+            const double size = weights[k] * equity / prev;
+            if (!std::isfinite(size) || size < 0. || size >= 1.e17) return -2;
+            orders[j] = (final ? 0 : static_cast<Shares>(size)) - held[j];
+            changes += std::abs(orders[j]) * prev;
+            // This archive prints at most seven decimals. Compute cents
+            // using integer arithmetic, independent of Python Decimal.
+            if (prev > 1.e7) return -5;
+            const Shares ticks = std::llround(prev * 10000000.);
+            if (std::abs(prev * 10000000. - ticks) > 1.e-4) return -6;
+            ceiling[j] = ((ticks * 103) / 10000000) / 100.;
+            if (orders[j] > 0) reserve += orders[j] * ceiling[j];
+        }
+        if (!final && changes < band * equity) orders.fill(0);
+        const double scale = reserve > 0. ? std::min(1., available / (reserve * (1. + fee))) : 1.;
+        int submissions = 0, executions = 0;
+        double volume = 0., gross = 0.;
+        for (int j = 0; j < width; ++j) {
+            const int k = i * width + j;
+            Shares qty = orders[j];
+            if (qty > 0) qty = static_cast<Shares>(qty * scale);
+            sent[k] = qty;
+            submissions += qty != 0;
+            if (qty > 0 && mark[j] >= ceiling[j]) qty = 0;
+            filled[k] = qty;
+            executions += qty != 0;
+            const double value = qty * mark[j];
+            if (qty > 0) available -= value * (1. + fee);
+            if (qty < 0) release[i + wait[i]] -= value * (1. - fee);
+            held[j] += qty;
+            if (held[j] < 0 || (final && held[j] != 0)) return -3;
+            volume += std::abs(value);
+            gross += held[j] * mark[j];
+        }
+        pnl -= fee * volume;
+        const double next = equity + pnl;
+        if (!std::isfinite(next) || available < -1.e-7 || next < gross - 1.e-6 || next <= 0.)
+            return -4;
+        double* row = results + 7 * i;
+        row[0] = pnl / equity;
+        row[1] = volume / equity;
+        row[2] = fee * volume;
+        row[3] = available;
+        row[4] = gross / next;
+        row[5] = submissions;
+        row[6] = executions;
+        equity = next;
+    }
+    return 0;
+}

@@ -1,0 +1,805 @@
+{
+  "eligible": [],
+  "highest_minimum": "event_equal_residual_surrender_raw",
+  "highest_standard": "event_equal_spread_surrender_raw",
+  "checks": {
+    "event_policy_spread_lasting_raw": {
+      "failed": [
+        "retest_drawdown",
+        "event_drawdown",
+        "previous_growth",
+        "previous_sharpe",
+        "previous_drawdown",
+        "turnover"
+      ],
+      "standard": 1.770944725965269,
+      "worst": 1.6046038113314909,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.12368682247976107
+    },
+    "event_policy_spread_lasting_half": {
+      "failed": [
+        "retest_drawdown",
+        "event_sharpe",
+        "event_drawdown",
+        "previous_growth",
+        "previous_sharpe",
+        "previous_drawdown"
+      ],
+      "standard": 1.7580511022390277,
+      "worst": 1.5982414010239943,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.1075631455790104
+    },
+    "event_policy_spread_blend_raw": {
+      "failed": [
+        "retest_drawdown",
+        "previous_growth",
+        "previous_sharpe",
+        "previous_drawdown",
+        "turnover"
+      ],
+      "standard": 1.784561337703213,
+      "worst": 1.619597271415649,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.13399965698932584
+    },
+    "event_policy_spread_blend_half": {
+      "failed": [
+        "retest_drawdown",
+        "event_sharpe",
+        "previous_growth",
+        "previous_sharpe"
+      ],
+      "standard": 1.7624848450804496,
+      "worst": 1.6135212666893153,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.11084974595356267
+    },
+    "event_policy_residual_surrender_raw": {
+      "failed": [
+        "retest_drawdown",
+        "event_drawdown",
+        "previous_growth",
+        "previous_sharpe",
+        "previous_drawdown",
+        "turnover"
+      ],
+      "standard": 1.781389980765569,
+      "worst": 1.6361867358070667,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.11506915192701167
+    },
+    "event_policy_residual_surrender_half": {
+      "failed": [
+        "retest_drawdown",
+        "previous_growth",
+        "previous_sharpe"
+      ],
+      "standard": 1.77877504813865,
+      "worst": 1.634696188001187,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.10728335380624045
+    },
+    "event_policy_residual_lasting_raw": {
+      "failed": [
+        "retest_drawdown",
+        "event_drawdown",
+        "previous_growth",
+        "previous_sharpe",
+        "previous_drawdown",
+        "turnover"
+      ],
+      "standard": 1.7676199944838387,
+      "worst": 1.613084399621097,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.11536842849015604
+    },
+    "event_policy_residual_lasting_half": {
+      "failed": [
+        "retest_drawdown",
+        "event_growth",
+        "event_sharpe",
+        "event_drawdown",
+        "previous_growth",
+        "previous_sharpe",
+        "previous_drawdown"
+      ],
+      "standard": 1.7551908189847762,
+      "worst": 1.5920876583442742,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.10153042299811861
+    },
+    "event_policy_residual_blend_raw": {
+      "failed": [
+        "retest_drawdown",
+        "event_drawdown",
+        "previous_growth",
+        "previous_sharpe",
+        "previous_drawdown",
+        "turnover"
+      ],
+      "standard": 1.7791612759025486,
+      "worst": 1.6184562455652622,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.12410504382609823
+    },
+    "event_policy_residual_blend_half": {
+      "failed": [
+        "retest_drawdown",
+        "event_sharpe",
+        "previous_growth",
+        "previous_sharpe"
+      ],
+      "standard": 1.764354241719591,
+      "worst": 1.6238258301837842,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.10880121258253986
+    },
+    "event_equal_spread_surrender_raw": {
+      "failed": [
+        "retest_drawdown",
+        "event_drawdown",
+        "previous_sharpe",
+        "previous_drawdown",
+        "turnover"
+      ],
+      "standard": 1.7976040476357478,
+      "worst": 1.6370989305210053,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.1761903505959623
+    },
+    "event_equal_spread_surrender_half": {
+      "failed": [
+        "retest_drawdown",
+        "event_drawdown",
+        "previous_sharpe",
+        "previous_drawdown"
+      ],
+      "standard": 1.7887532247549163,
+      "worst": 1.6309078121753473,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.17214240002825226
+    },
+    "event_equal_spread_lasting_raw": {
+      "failed": [
+        "retest_drawdown",
+        "event_drawdown",
+        "previous_growth",
+        "previous_sharpe",
+        "previous_drawdown",
+        "turnover"
+      ],
+      "standard": 1.7738170862760207,
+      "worst": 1.6093039983939983,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.1436975325001139
+    },
+    "event_equal_spread_lasting_half": {
+      "failed": [
+        "retest_drawdown",
+        "event_sharpe",
+        "event_drawdown",
+        "previous_growth",
+        "previous_sharpe",
+        "previous_drawdown"
+      ],
+      "standard": 1.7743283511278063,
+      "worst": 1.601835861056447,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.14500192904310102
+    },
+    "event_equal_spread_blend_raw": {
+      "failed": [
+        "retest_drawdown",
+        "event_drawdown",
+        "previous_sharpe",
+        "previous_drawdown",
+        "turnover"
+      ],
+      "standard": 1.78084735886838,
+      "worst": 1.6186744977519019,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.16090592697533146
+    },
+    "event_equal_spread_blend_half": {
+      "failed": [
+        "retest_drawdown",
+        "event_sharpe",
+        "event_drawdown",
+        "previous_growth",
+        "previous_sharpe",
+        "previous_drawdown"
+      ],
+      "standard": 1.7697185154068267,
+      "worst": 1.601432739337891,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.1512620874805946
+    },
+    "event_equal_residual_surrender_raw": {
+      "failed": [
+        "retest_drawdown",
+        "previous_sharpe",
+        "previous_drawdown",
+        "turnover"
+      ],
+      "standard": 1.7910340411419612,
+      "worst": 1.6425458712916694,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.16249064254005138
+    },
+    "event_equal_residual_surrender_half": {
+      "failed": [
+        "retest_drawdown",
+        "event_drawdown",
+        "previous_sharpe",
+        "previous_drawdown"
+      ],
+      "standard": 1.7866003230002825,
+      "worst": 1.6214366336037722,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.16193766544219557
+    },
+    "event_equal_residual_lasting_raw": {
+      "failed": [
+        "retest_drawdown",
+        "event_drawdown",
+        "previous_growth",
+        "previous_sharpe",
+        "previous_drawdown",
+        "turnover"
+      ],
+      "standard": 1.7719776248341819,
+      "worst": 1.606420466388601,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.13792130169109357
+    },
+    "event_equal_residual_lasting_half": {
+      "failed": [
+        "retest_drawdown",
+        "event_sharpe",
+        "event_drawdown",
+        "previous_growth",
+        "previous_sharpe",
+        "previous_drawdown"
+      ],
+      "standard": 1.7617640074015697,
+      "worst": 1.596393507463237,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.12505912080563525
+    },
+    "event_equal_residual_blend_raw": {
+      "failed": [
+        "retest_drawdown",
+        "event_drawdown",
+        "previous_sharpe",
+        "previous_drawdown",
+        "turnover"
+      ],
+      "standard": 1.7789699012515459,
+      "worst": 1.618952960279396,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.15498647362073578
+    },
+    "event_equal_residual_blend_half": {
+      "failed": [
+        "retest_drawdown",
+        "event_sharpe",
+        "event_drawdown",
+        "previous_growth",
+        "previous_sharpe",
+        "previous_drawdown"
+      ],
+      "standard": 1.7705755559103722,
+      "worst": 1.5989721674160597,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.14540110516615082
+    },
+    "event_world_spread_surrender_raw": {
+      "failed": [
+        "retest_drawdown",
+        "event_drawdown",
+        "previous_growth",
+        "previous_sharpe",
+        "previous_drawdown",
+        "turnover"
+      ],
+      "standard": 1.782019776142717,
+      "worst": 1.62182208448091,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.1304327047727706
+    },
+    "event_world_spread_surrender_half": {
+      "failed": [
+        "retest_drawdown",
+        "event_drawdown",
+        "previous_growth",
+        "previous_sharpe",
+        "previous_drawdown"
+      ],
+      "standard": 1.784389653516593,
+      "worst": 1.6089314659432983,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.13527568603494178
+    },
+    "event_world_spread_lasting_raw": {
+      "failed": [
+        "retest_drawdown",
+        "event_sharpe",
+        "event_drawdown",
+        "previous_growth",
+        "previous_sharpe",
+        "previous_drawdown",
+        "turnover"
+      ],
+      "standard": 1.7621104484593646,
+      "worst": 1.6014302080388787,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.12297213859933753
+    },
+    "event_world_spread_lasting_half": {
+      "failed": [
+        "retest_drawdown",
+        "event_sharpe",
+        "event_drawdown",
+        "previous_growth",
+        "previous_sharpe",
+        "previous_drawdown"
+      ],
+      "standard": 1.7576842598072147,
+      "worst": 1.5955821799671845,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.11169894516069245
+    },
+    "event_world_spread_blend_raw": {
+      "failed": [
+        "retest_drawdown",
+        "event_drawdown",
+        "previous_growth",
+        "previous_sharpe",
+        "previous_drawdown",
+        "turnover"
+      ],
+      "standard": 1.7732016962916368,
+      "worst": 1.607618117872728,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.1337402059077509
+    },
+    "event_world_spread_blend_half": {
+      "failed": [
+        "retest_drawdown",
+        "event_sharpe",
+        "event_drawdown",
+        "previous_growth",
+        "previous_sharpe",
+        "previous_drawdown"
+      ],
+      "standard": 1.7623393080007272,
+      "worst": 1.6128434884036074,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.12618061429129623
+    },
+    "event_world_residual_surrender_raw": {
+      "failed": [
+        "retest_drawdown",
+        "event_drawdown",
+        "previous_growth",
+        "previous_sharpe",
+        "previous_drawdown",
+        "turnover"
+      ],
+      "standard": 1.774692806383391,
+      "worst": 1.6259148988285834,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.1172162895960783
+    },
+    "event_world_residual_surrender_half": {
+      "failed": [
+        "retest_drawdown",
+        "previous_growth",
+        "previous_sharpe"
+      ],
+      "standard": 1.7751493448962705,
+      "worst": 1.620465706579893,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.12330144266873293
+    },
+    "event_world_residual_lasting_raw": {
+      "failed": [
+        "retest_drawdown",
+        "event_sharpe",
+        "event_drawdown",
+        "previous_growth",
+        "previous_sharpe",
+        "previous_drawdown",
+        "turnover"
+      ],
+      "standard": 1.7597534916036894,
+      "worst": 1.596833587356514,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.11352336212442261
+    },
+    "event_world_residual_lasting_half": {
+      "failed": [
+        "retest_drawdown",
+        "event_sharpe",
+        "event_drawdown",
+        "previous_growth",
+        "previous_sharpe",
+        "previous_drawdown"
+      ],
+      "standard": 1.7516659809148494,
+      "worst": 1.5904421724111364,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.10208983477145436
+    },
+    "event_world_residual_blend_raw": {
+      "failed": [
+        "retest_drawdown",
+        "event_drawdown",
+        "previous_growth",
+        "previous_sharpe",
+        "previous_drawdown",
+        "turnover"
+      ],
+      "standard": 1.7697177638442585,
+      "worst": 1.60987479930377,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.1219120691215106
+    },
+    "event_world_residual_blend_half": {
+      "failed": [
+        "retest_drawdown",
+        "event_sharpe",
+        "event_drawdown",
+        "previous_growth",
+        "previous_sharpe",
+        "previous_drawdown"
+      ],
+      "standard": 1.7577684959368707,
+      "worst": 1.5954940360903982,
+      "omitted": 2025,
+      "minimum_relative_wealth": 0.11483087349091517
+    }
+  },
+  "audit": {
+    "proposals": 36,
+    "decisions_per_rule": 2430,
+    "max_feature_error": 5.96189764223709e-14,
+    "max_label_error": 3.019806626980426e-14,
+    "max_score_error": 3.497202527569243e-15,
+    "max_abs_error": 6.772360450213455e-15,
+    "paired_refits": 552,
+    "partial_refits": 552,
+    "last_mature_origin": "2026-06-26",
+    "unavailable_tail": 44
+  },
+  "intervals": {
+    "event_equal_residual_surrender_raw": [
+      {
+        "samples": 5000,
+        "block": 21,
+        "excess_sharpe": [
+          1.2230524268439649,
+          2.3471243665765993
+        ],
+        "reference": {
+          "cagr_gain": [
+            -0.006541270056068946,
+            0.11629793017941938
+          ],
+          "drawdown_reduction": [
+            -0.007883957135354188,
+            0.15481424519824133
+          ],
+          "sharpe_gain": [
+            0.2038583510987345,
+            0.8859924069594715
+          ]
+        },
+        "family_size": 131,
+        "ties": [],
+        "retest": {
+          "cagr_gain": [
+            0.005961707271053571,
+            0.05178862707984676
+          ],
+          "drawdown_reduction": [
+            -0.022890238300660656,
+            0.0356270049903741
+          ],
+          "sharpe_gain": [
+            0.016158222273379104,
+            0.29221509654275496
+          ]
+        },
+        "simultaneous_gain": [
+          -0.04682315868531481,
+          0.34718977109086013
+        ]
+      },
+      {
+        "samples": 5000,
+        "block": 63,
+        "excess_sharpe": [
+          1.2720466578308036,
+          2.305212297082105
+        ],
+        "reference": {
+          "cagr_gain": [
+            -0.008921954817847593,
+            0.11828662698825392
+          ],
+          "drawdown_reduction": [
+            -0.009466702733036349,
+            0.11576479969363242
+          ],
+          "sharpe_gain": [
+            0.20385792849852133,
+            0.8903496129640383
+          ]
+        },
+        "family_size": 131,
+        "ties": [],
+        "retest": {
+          "cagr_gain": [
+            0.007956721635537213,
+            0.05077699441745708
+          ],
+          "drawdown_reduction": [
+            -0.023229253238441563,
+            0.02461814607926485
+          ],
+          "sharpe_gain": [
+            0.03594657296111005,
+            0.2672931155896135
+          ]
+        },
+        "simultaneous_gain": [
+          -0.02060236488718359,
+          0.3209689772927289
+        ]
+      }
+    ],
+    "event_equal_spread_surrender_raw": [
+      {
+        "samples": 5000,
+        "block": 21,
+        "excess_sharpe": [
+          1.2312046128645289,
+          2.358355146204305
+        ],
+        "reference": {
+          "cagr_gain": [
+            -0.005267385983959383,
+            0.11799725036385962
+          ],
+          "drawdown_reduction": [
+            -0.007537610982617591,
+            0.15497034069811697
+          ],
+          "sharpe_gain": [
+            0.2140071071302653,
+            0.8900955570878734
+          ]
+        },
+        "family_size": 131,
+        "ties": [],
+        "retest": {
+          "cagr_gain": [
+            0.00712394905761372,
+            0.05321433103688445
+          ],
+          "drawdown_reduction": [
+            -0.022884488502147967,
+            0.03570796405315221
+          ],
+          "sharpe_gain": [
+            0.023277325281538964,
+            0.2960474302698476
+          ]
+        },
+        "simultaneous_gain": [
+          -0.03986601107360063,
+          0.3533726364667191
+        ]
+      },
+      {
+        "samples": 5000,
+        "block": 63,
+        "excess_sharpe": [
+          1.2824275528520923,
+          2.310970531070287
+        ],
+        "reference": {
+          "cagr_gain": [
+            -0.007620955740552984,
+            0.12057131289872845
+          ],
+          "drawdown_reduction": [
+            -0.010359751957642434,
+            0.11593965803517207
+          ],
+          "sharpe_gain": [
+            0.2117291420617227,
+            0.9006229439427702
+          ]
+        },
+        "family_size": 131,
+        "ties": [],
+        "retest": {
+          "cagr_gain": [
+            0.009017234244792812,
+            0.05249399668151655
+          ],
+          "drawdown_reduction": [
+            -0.023373883822900916,
+            0.02479359814479424
+          ],
+          "sharpe_gain": [
+            0.0399748149876495,
+            0.27698289734197246
+          ]
+        },
+        "simultaneous_gain": [
+          -0.015301353450667687,
+          0.32880797884378615
+        ]
+      }
+    ]
+  },
+  "paired": {
+    "event_equal_residual_surrender_raw": [
+      {
+        "samples": 5000,
+        "block": 21,
+        "excess_sharpe": [
+          1.2230524268439649,
+          2.3471243665765993
+        ],
+        "reference": {
+          "cagr_gain": [
+            -0.006541270056068946,
+            0.11629793017941938
+          ],
+          "drawdown_reduction": [
+            -0.007883957135354188,
+            0.15481424519824133
+          ],
+          "sharpe_gain": [
+            0.2038583510987345,
+            0.8859924069594715
+          ]
+        },
+        "parent_name": "event",
+        "parent": {
+          "cagr_gain": [
+            -7.833378403930534e-06,
+            0.015193648746542531
+          ],
+          "drawdown_reduction": [
+            -0.010543653583864623,
+            0.00869221998516262
+          ],
+          "sharpe_gain": [
+            -0.02046168163010817,
+            0.0688279855994186
+          ]
+        }
+      },
+      {
+        "samples": 5000,
+        "block": 63,
+        "excess_sharpe": [
+          1.2720466578308036,
+          2.305212297082105
+        ],
+        "reference": {
+          "cagr_gain": [
+            -0.008921954817847593,
+            0.11828662698825392
+          ],
+          "drawdown_reduction": [
+            -0.009466702733036349,
+            0.11576479969363242
+          ],
+          "sharpe_gain": [
+            0.20385792849852133,
+            0.8903496129640383
+          ]
+        },
+        "parent_name": "event",
+        "parent": {
+          "cagr_gain": [
+            -2.93941428914644e-06,
+            0.014977643778611558
+          ],
+          "drawdown_reduction": [
+            -0.010416201765820839,
+            0.00756698209345069
+          ],
+          "sharpe_gain": [
+            -0.016671335897563686,
+            0.06512028738421806
+          ]
+        }
+      }
+    ],
+    "event_equal_spread_surrender_raw": [
+      {
+        "samples": 5000,
+        "block": 21,
+        "excess_sharpe": [
+          1.2312046128645289,
+          2.358355146204305
+        ],
+        "reference": {
+          "cagr_gain": [
+            -0.005267385983959383,
+            0.11799725036385962
+          ],
+          "drawdown_reduction": [
+            -0.007537610982617591,
+            0.15497034069811697
+          ],
+          "sharpe_gain": [
+            0.2140071071302653,
+            0.8900955570878734
+          ]
+        },
+        "parent_name": "event",
+        "parent": {
+          "cagr_gain": [
+            0.0017214517341393705,
+            0.016362233271553898
+          ],
+          "drawdown_reduction": [
+            -0.010207028298657148,
+            0.008643635309782866
+          ],
+          "sharpe_gain": [
+            -0.011991234704953025,
+            0.07532252499277439
+          ]
+        }
+      },
+      {
+        "samples": 5000,
+        "block": 63,
+        "excess_sharpe": [
+          1.2824275528520923,
+          2.310970531070287
+        ],
+        "reference": {
+          "cagr_gain": [
+            -0.007620955740552984,
+            0.12057131289872845
+          ],
+          "drawdown_reduction": [
+            -0.010359751957642434,
+            0.11593965803517207
+          ],
+          "sharpe_gain": [
+            0.2117291420617227,
+            0.9006229439427702
+          ]
+        },
+        "parent_name": "event",
+        "parent": {
+          "cagr_gain": [
+            0.001747643873502744,
+            0.016528303924270456
+          ],
+          "drawdown_reduction": [
+            -0.010624432143576869,
+            0.006309807903215188
+          ],
+          "sharpe_gain": [
+            -0.008848209477814522,
+            0.06934244568228179
+          ]
+        }
+      }
+    ]
+  }
+}

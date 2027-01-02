@@ -1,0 +1,5 @@
+# Is the timing of the digital signal informative?
+
+The 36 oil and gas candidates failed. The event rule with the highest standard Sharpe remains a rejected development result. Its gain versus the commodity parent is small. No more candidates are eligible. Test whether deliberately stale versions reproduce the change in results. This is an explanation of the prior maximum, with no model selection and no changes to any decision.
+
+Use the one-day common event with both actions on the 126-session spare commodity portfolio. Shift the already agreed, five-session average event score by 5, 21, 63 and 126 US sessions, setting leading scores to zero. Do not move or replace any observed price. Apply each older score to the parent's present targets and unused budget. Include the parent and unshifted event. Rerun all four settings on the same full development clock with both ledgers. Compare only with the prior decision and do not promote a placebo. These are dependent observations and do not constitute a formal statistical test.

@@ -1,0 +1,19 @@
+# Commodity and country portfolios · December 30, 2026
+
+Do liquid exposures outside the original five holdings improve the comparison after trading costs? Use the complete [Global](../../GLOBAL.md) calendar of 2,427 sessions from January 3, 2017 to August 28, 2026. New assets use archived closes and volume from 2015. Verify the original warmup from 2007, the [commodity evidence](COMMODITIES.md) and all dated payments. Keep all earlier decisions including the failed holdout and rejected incremental model. These experiments use only development observations. The later live accounts remain separate.
+
+Start with two possible portfolios. Use Retest and, as a stronger research control, the 42-session incremental proposal in [Transfer](../../TRANSFER.md) rebuilt on this same prefix. For each, compare owning silver and a broad commodity trust alone as additions with letting those two compete against ten country funds. Use the ordering in rule.py. Currency conversion and underlying futures rolls enter through USD fund prices. All orders are for the actual US-listed shares.
+
+Every five sessions starting January 3, 2017, measure the last 63 or 126 one-day returns including ex-date income. Require a full window starting no earlier than January 3. Compare three scores.
+
+- Trend is the sum of changes divided by sample daily volatility and the square root of the count.
+- Protection averages trend with the same measure on days when SMH and QQQ together lost money and GLD and TLT together also lost money.
+- Follow-through averages trend with the same measure on days following a positive equal-weight country return within the window.
+
+For the two conditional measures keep full-window volatility, normalize by the square root of the selected count and give zero conditional credit below five observations. Require positive trend and positive score. Require prior 21-day median dollar volume of at least $20 million for each country fund and silver, $5 million for GSG. Use the two highest scores, breaking ties by original order. Each receives 7.5% times the smaller of one and half its score, times the smaller of one and 1% divided by volatility. Carry these desired percentages for five sessions. Each day either scale the additions down proportionally to fit unused space up to 95%, or fund them by shrinking the original targets by the fraction of the 95% budget used. The design yields 48 candidates.
+
+## Decision
+
+Keep all [Transfer requirements](../ridge_transfer/PLAN.md) including the 0.05 minimum excess Sharpe gain, materiality, turnover, both time segments and yearly deletions. Also require strictly better CAGR and excess Sharpe than the corresponding parent at all four settings. Require positive standard contribution after fees from the added holdings and no new order above 1% of that asset's prior 21-session median dollar volume at $100,000 in the four settings. Include final liquidations. At most one nomination, chosen by highest minimum excess Sharpe then name. Publish all outcomes. Report the highest minimum and highest standard excess Sharpe even if rejected, their stress tests and 5,000 paired circular block draws at both 21 and 63 sessions with simultaneous comparisons across 48 candidates and the incremental control.
+
+Use separate $100,000 cash accounts, whole shares, previous close sizing, exact penny purchase limits, market-on-close sales, original delays for settlement and payment, no borrowing or cash yield and forced liquidation. Keep the matched long-only reference unchanged at zero turnover threshold, others at 8%. Charge 7 or 14 bp per side crossed with one or two sessions of delay. Audit all orders and daily returns independently. Check the highest ranked and highest standard results at $10,000 and $1 million, 21 bp, lag three, and 21 bp with lag three. Retain failures. A nomination still needs preregistration and its own full 252 untouched sessions before any independent performance claim.

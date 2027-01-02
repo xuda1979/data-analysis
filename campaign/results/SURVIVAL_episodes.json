@@ -1,0 +1,123 @@
+{
+  "event_surrender_shift_raw": {
+    "peak": "2019-04-24",
+    "trough": "2019-05-20",
+    "drawdown": 0.10099314677912885
+  },
+  "event_equal_spread_surrender_raw": {
+    "peak": "2021-02-12",
+    "trough": "2021-05-12",
+    "drawdown": 0.10150987694268365,
+    "relative_wealth_return": 0.026717465398410356,
+    "vs_previous": {
+      "2017": {
+        "sessions": 251,
+        "relative_wealth_return": 0.0,
+        "relative_return_excluding_year": 0.026717465398410356
+      },
+      "2018": {
+        "sessions": 251,
+        "relative_wealth_return": 0.0,
+        "relative_return_excluding_year": 0.026717465398410356
+      },
+      "2019": {
+        "sessions": 252,
+        "relative_wealth_return": 0.00927397110029706,
+        "relative_return_excluding_year": 0.01728321030522231
+      },
+      "2020": {
+        "sessions": 253,
+        "relative_wealth_return": 0.0031630978058878713,
+        "relative_return_excluding_year": 0.023480097746857366
+      },
+      "2021": {
+        "sessions": 252,
+        "relative_wealth_return": 0.0015525718312748844,
+        "relative_return_excluding_year": 0.025125883827668748
+      },
+      "2022": {
+        "sessions": 251,
+        "relative_wealth_return": -0.00025048224473186705,
+        "relative_return_excluding_year": 0.026974704327633187
+      },
+      "2023": {
+        "sessions": 250,
+        "relative_wealth_return": 0.00720761681809467,
+        "relative_return_excluding_year": 0.019370235346263504
+      },
+      "2024": {
+        "sessions": 252,
+        "relative_wealth_return": 0.010666610837252689,
+        "relative_return_excluding_year": 0.015881453279495278
+      },
+      "2025": {
+        "sessions": 250,
+        "relative_wealth_return": -0.007518421455927948,
+        "relative_return_excluding_year": 0.03449523658117754
+      },
+      "2026": {
+        "sessions": 165,
+        "relative_wealth_return": 0.002434490420268084,
+        "relative_return_excluding_year": 0.024224001877630623
+      }
+    }
+  },
+  "event_raw_reversal_3_growth": {
+    "peak": "2021-02-12",
+    "trough": "2021-05-12",
+    "drawdown": 0.0971606852954946,
+    "relative_wealth_return": -0.012613676210106376,
+    "vs_previous": {
+      "2017": {
+        "sessions": 251,
+        "relative_wealth_return": 0.0010690918410659928,
+        "relative_return_excluding_year": -0.013668155537604693
+      },
+      "2018": {
+        "sessions": 251,
+        "relative_wealth_return": 0.00012143737200630638,
+        "relative_return_excluding_year": -0.012733567251169434
+      },
+      "2019": {
+        "sessions": 252,
+        "relative_wealth_return": -0.0010006099594904508,
+        "relative_return_excluding_year": -0.011624698039250068
+      },
+      "2020": {
+        "sessions": 253,
+        "relative_wealth_return": -0.00828987973650771,
+        "relative_return_excluding_year": -0.0043599398506187015
+      },
+      "2021": {
+        "sessions": 252,
+        "relative_wealth_return": 0.0022204067715983528,
+        "relative_return_excluding_year": -0.014801218256460177
+      },
+      "2022": {
+        "sessions": 251,
+        "relative_wealth_return": -0.00019352437506335566,
+        "relative_return_excluding_year": -0.012422555902410724
+      },
+      "2023": {
+        "sessions": 250,
+        "relative_wealth_return": -0.005052625939481339,
+        "relative_return_excluding_year": -0.007599447435865213
+      },
+      "2024": {
+        "sessions": 252,
+        "relative_wealth_return": 0.001036999029535853,
+        "relative_return_excluding_year": -0.013636534166944873
+      },
+      "2025": {
+        "sessions": 250,
+        "relative_wealth_return": 0.002312047783334277,
+        "relative_return_excluding_year": -0.014891294608749515
+      },
+      "2026": {
+        "sessions": 165,
+        "relative_wealth_return": -0.004851315565733788,
+        "relative_return_excluding_year": -0.0078002018851940965
+      }
+    }
+  }
+}
