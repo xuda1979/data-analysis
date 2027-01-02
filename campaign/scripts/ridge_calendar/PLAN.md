@@ -1,0 +1,9 @@
+# Calendar demand for Treasury duration
+
+January 2, 2027. One development proposal. No changes to registered evaluations. No forward files. Use the pinned 4,988-session history and score all 2,509 sessions from January 3, 2017 through December 24, 2026. Prior development rejections stand.
+
+A calendar effect could diversify semiconductor risk if bond index extension creates predictable buying pressure near month end. Test a fixed window without forecasting the last tradable date or using a future holiday list. At closes on calendar days 21 through 27 inclusive, allocate up to 10 percentage points of otherwise idle Retest capacity to TLT, capped at 95% total. Outside that window restore Retest targets. Do not force trades inside the normal 8% band. A single ineligible placebo uses days 7 through 13, exactly two weeks earlier. No tuning of dates, size, direction or funding. TLT is already traded. Report incremental TLT contribution separately from changes elsewhere.
+
+Use the unchanged whole-share ledger, splits, actual distributions, cash settlement, zero cash yield, prior-close sizing and closing auctions. Check every book under 7 and 14 bp per side with one and two sessions of delay, including final liquidation. Audit exact penny limits, orders and daily returns. Require higher CAGR, lower maximum drawdown and higher excess Sharpe than both Retest and the matched reference in all four settings. Also require higher standard excess Sharpe than the placebo, at least 0.03 improvement over Retest, improvements over Retest in each half (split at 2022), and turnover within 110% of Retest. Report paired 21- and 63-session circular block intervals for the standard excess Sharpe difference, 5,000 draws with seed 20270102. No alternative winner.
+
+Only a separate registration before future signals could start a new test. Confirmation requires both Sharpes at least 2 and strict growth and drawdown gains on the first 252 untouched matched sessions.
